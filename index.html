@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gradebook</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: #f0f2f5; color: #1c1e21;
+    max-width: 1200px; margin: 0 auto; padding: 24px 16px 60px;
+  }
+  h1 { font-size: 1.6rem; text-align: center; margin-bottom: 4px; }
+  .subtitle { text-align: center; color: #65676b; margin-bottom: 20px; font-size: .95rem; }
+  .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  label { display: block; font-size: .85rem; color: #65676b; margin-bottom: 4px; }
+  input, select { padding: 9px 12px; border: 1px solid #ccd0d5; border-radius: 8px; font-size: .95rem; font-family: inherit; background: #fff; }
+  input:focus, select:focus { outline: 2px solid #1877f2; border-color: transparent; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+  button { background: #1877f2; color: #fff; border: none; padding: 9px 18px; border-radius: 8px; font-size: .95rem; cursor: pointer; }
+  button:hover { background: #166fe5; }
+  button.secondary { background: #e4e6eb; color: #1c1e21; }
+  button.secondary:hover { background: #d8dadf; }
+  button.danger { background: #e4e6eb; color: #c0392b; padding: 4px 10px; font-size: .8rem; }
+  button.danger:hover { background: #f5d5d2; }
+  h2 { font-size: 1.1rem; margin-bottom: 12px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .85rem; min-width: 600px; }
+  th, td { padding: 6px 4px; border-bottom: 1px solid #e4e6eb; text-align: center; }
+  th { color: #65676b; font-weight: 600; font-size: .75rem; white-space: nowrap; }
+  td.name { text-align: left; font-weight: 500; white-space: nowrap; }
+  .grade-input { width: 44px; padding: 3px; text-align: center; border: 1px solid #ccd0d5; border-radius: 6px; font-size: .85rem; text-transform: uppercase; }
+  .avg { font-weight: 700; color: #1877f2; }
+  .empty { text-align: center; color: #8a8d91; padding: 20px; font-style: italic; }
+  .hint { font-size: .8rem; color: #8a8d91; margin-top: 8px; }
+  .grade-badge { display: inline-block; min-width: 30px; padding: 5px 8px; border-radius: 6px; font-weight: 700; font-size: .9rem; }
+  .g5 { background: #d4f5dd; color: #1e7e34; }
+  .g4 { background: #dbeafe; color: #1d4ed8; }
+  .g3 { background: #fff3cd; color: #946c00; }
+  .g2 { background: #fde2e1; color: #b42318; }
+  .gN { background: #e4e6eb; color: #65676b; }
+  .hidden { display: none; }
+  .login-box { max-width: 460px; margin: 30px auto; }
+  .error { color: #b42318; font-size: .85rem; margin-top: 8px; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 8px; flex-wrap: wrap; }
+  .who { font-size: .9rem; color: #65676b; }
+  .note { background: #fff3cd; border-radius: 8px; padding: 10px 12px; font-size: .85rem; color: #946c00; margin-bottom: 12px; }
+  .student-list-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #e4e6eb; }
+  .student-list-item:last-child { border-bottom: none; }
+  .badge-login { background: #f0f2f5; padding: 2px 8px; border-radius: 6px; font-size: .8rem; color: #65676b; margin-left: 8px; }
+  .date-box { background: #f0f2f5; padding: 6px 10px; border-radius: 8px; font-size: .85rem; display: inline-flex; gap: 6px; align-items: center; margin: 4px 4px 0 0; }
+  .date-box button { background: none; color: #c0392b; padding: 0 4px; font-size: .9rem; }
+  .saved-indicator { font-size: .8rem; color: #1e7e34; margin-left: 8px; opacity: 0; transition: opacity .3s; }
+  .saved-indicator.show { opacity: 1; }
+  .login-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+  .login-tab {
+    flex: 1; padding: 12px; border-radius: 10px; border: 2px solid #e4e6eb;
+    background: #f0f2f5; color: #65676b; font-weight: 600; cursor: pointer;
+    font-size: .95rem; transition: all .2s;
+  }
+  .login-tab:hover { background: #e4e6eb; }
+  .login-tab.active-teacher { background: #e7f0fe; border-color: #1877f2; color: #1877f2; }
+  .login-tab.active-student { background: #eaf7ec; border-color: #1e7e34; color: #1e7e34; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <h1>Gradebook</h1>
+  <p class="subtitle">Sign in</p>
+
+  <div class="card login-box">
+    <div class="login-tabs">
+      <button class="login-tab active-student" id="tabStudentLogin" onclick="switchLoginTab('student')">🎓 Ученик</button>
+      <button class="login-tab" id="tabTeacherLogin" onclick="switchLoginTab('teacher')">👩‍🏫 Учитель</button>
+    </div>
+
+    <label>Логин</label>
+    <input id="loginUser" style="width:100%;margin-bottom:12px" placeholder="Введите логин">
+    <label>Пароль</label>
+    <input id="loginPass" type="password" style="width:100%;margin-bottom:12px" placeholder="Введите пароль">
+    <button onclick="login()" style="width:100%">Войти</button>
+    <p id="loginError" class="error hidden"></p>
+
+    <p class="hint" id="loginHintStudent">
+      Вход для ученика: введите логин и пароль, которые выдал учитель.
+    </p>
+    <p class="hint hidden" id="loginHintTeacher">
+      Первый вход учителя: логин <b>teacher</b>, пароль <b>12345</b>.<br>
+      После входа система попросит сменить их.
+    </p>
+  </div>
+</div>
+
+<!-- CHANGE CREDENTIALS -->
+<div id="changeScreen" class="hidden">
+  <h1>Смена данных учителя</h1>
+  <div class="card login-box">
+    <div class="note" id="changeNote">Задайте новый логин и пароль.</div>
+    <label>Новый логин</label>
+    <input id="newLogin" style="width:100%;margin-bottom:12px">
+    <label>Новый пароль</label>
+    <input id="newPass" type="password" style="width:100%;margin-bottom:12px">
+    <label>Повторите пароль</label>
+    <input id="newPass2" type="password" style="width:100%;margin-bottom:12px">
+    <button onclick="saveTeacherCreds()" style="width:100%">Сохранить</button>
+    <p id="changeError" class="error hidden"></p>
+    <button class="secondary" onclick="cancelChange()" style="width:100%;margin-top:8px" id="cancelChangeBtn">Отмена</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appScreen" class="hidden">
+  <div class="topbar">
+    <div class="who">
+      <span id="whoAmI"></span>
+      <span id="savedIndicator" class="saved-indicator">✓ Сохранено</span>
+    </div>
+    <div>
+      <button class="secondary" id="changeCredsBtn" onclick="openChange()">Сменить логин/пароль</button>
+      <button class="secondary" onclick="logout()">Выйти</button>
+    </div>
+  </div>
+
+  <!-- TEACHER -->
+  <div id="teacherPanel">
+
+    <div class="card">
+      <h2>👥 Ученики</h2>
+      <div class="row" style="margin-bottom:12px">
+        <div style="flex:1;min-width:160px">
+          <label>ФИО ученика</label>
+          <input id="studentName" placeholder="Иванов Иван" style="width:100%">
+        </div>
+        <div style="min-width:130px">
+          <label>Логин</label>
+          <input id="studentLogin" placeholder="ivanov" style="width:100%">
+        </div>
+        <div style="min-width:130px">
+          <label>Пароль</label>
+          <input id="studentPass" placeholder="123" style="width:100%">
+        </div>
+        <button onclick="addStudent()">Добавить ученика</button>
+      </div>
+      <div id="studentList"></div>
+    </div>
+
+    <div class="card">
+      <h2>📚 Предметы</h2>
+      <div class="row" style="margin-bottom:12px">
+        <div style="flex:1;min-width:200px">
+          <label>Название предмета</label>
+          <input id="subjectName" placeholder="Математика" style="width:100%">
+        </div>
+        <button onclick="addSubject()">Добавить предмет</button>
+      </div>
+      <div id="subjectList"></div>
+    </div>
+
+    <div class="card">
+      <h2>📅 Даты уроков (2 четверть)</h2>
+      <div class="row" style="margin-bottom:8px">
+        <div>
+          <label>Дата</label>
+          <input id="lessonDate" type="date" style="width:160px">
+        </div>
+        <button onclick="addDate()">Добавить дату</button>
+      </div>
+      <div id="datesList"></div>
+      <p class="hint">Добавьте даты всех уроков 2-й четверти.</p>
+    </div>
+
+    <div class="card">
+      <h2>📝 Оценки — 2 четверть</h2>
+      <div class="row" style="margin-bottom:12px">
+        <div>
+          <label>Предмет</label>
+          <select id="subjectSelect" onchange="renderGradeTable()" style="min-width:180px"></select>
+        </div>
+      </div>
+      <div class="table-wrap" id="tableWrap"></div>
+      <p class="hint">Оценки: 2–5 или Н (нет на уроке). Н не учитывается в среднем балле.</p>
+    </div>
+  </div>
+
+  <!-- STUDENT -->
+  <div id="studentPanel" class="hidden">
+    <h1>Мои оценки</h1>
+    <p class="subtitle" id="studentTitle"></p>
+    <div class="card" id="studentGrades"></div>
+  </div>
+</div>
+
+<script>
+const KEY = 'gradebook_v4';
+let state = JSON.parse(localStorage.getItem(KEY) || 'null');
+
+if (!state) {
+  state = {
+    teacher: { login: 'teacher', pass: '12345', mustChange: true },
+    students: [],
+    subjects: [],
+    dates: [],
+    grades: {}
+  };
+  save();
+}
+if (!state.teacher) { state.teacher = { login: 'teacher', pass: '12345', mustChange: true }; save(); }
+if (!state.students) state.students = [];
+if (!state.subjects) state.subjects = [];
+if (!state.dates) state.dates = [];
+if (!state.grades) state.grades = {};
+
+let currentUser = null;
+let changeMode = null;
+let loginTab = 'student';
+
+function save() {
+  localStorage.setItem(KEY, JSON.stringify(state));
+  showSaved();
+}
+
+function showSaved() {
+  const el = document.getElementById('savedIndicator');
+  if (!el) return;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 1500);
+}
+
+/* ---------- ВКЛАДКИ ВХОДА ---------- */
+function switchLoginTab(tab) {
+  loginTab = tab;
+  const tabS = document.getElementById('tabStudentLogin');
+  const tabT = document.getElementById('tabTeacherLogin');
+  const hintS = document.getElementById('loginHintStudent');
+  const hintT = document.getElementById('loginHintTeacher');
+
+  if (tab === 'student') {
+    tabS.className = 'login-tab active-student';
+    tabT.className = 'login-tab';
+    hintS.classList.remove('hidden');
+    hintT.classList.add('hidden');
+  } else {
+    tabS.className = 'login-tab';
+    tabT.className = 'login-tab active-teacher';
+    hintS.classList.add('hidden');
+    hintT.classList.remove('hidden');
+  }
+  document.getElementById('loginError').classList.add('hidden');
+}
+
+/* ---------- LOGIN ---------- */
+function login() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  const err = document.getElementById('loginError');
+
+  if (loginTab === 'teacher') {
+    if (u === state.teacher.login && p === state.teacher.pass) {
+      currentUser = { role: 'teacher' };
+      if (state.teacher.mustChange) openChange('first');
+      else showApp();
+      return;
+    }
+    err.textContent = 'Неверный логин или пароль учителя';
+    err.classList.remove('hidden');
+    return;
+  }
+
+  const st = state.students.find(s => s.login === u && s.pass === p);
+  if (st) {
+    currentUser = { role: 'student', name: st.name };
+    showApp();
+    return;
+  }
+  err.textContent = 'Неверный логин или пароль ученика';
+  err.classList.remove('hidden');
+}
+
+function logout() {
+  save();
+  currentUser = null;
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginError').classList.add('hidden');
+  document.getElementById('appScreen').classList.add('hidden');
+  document.getElementById('changeScreen').classList.add('hidden');
+  document.getElementById('loginScreen').classList.remove('hidden');
+}
+
+/* ---------- CHANGE CREDENTIALS ---------- */
+function openChange(mode) {
+  changeMode = mode || 'manual';
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('appScreen').classList.add('hidden');
+  document.getElementById('changeScreen').classList.remove('hidden');
+  const isFirst = changeMode === 'first';
+  document.getElementById('changeNote').textContent = isFirst
+    ? 'Одноразовый вход. Придумайте свой логин и пароль.'
+    : 'Введите новый логин и пароль.';
+  document.getElementById('cancelChangeBtn').style.display = isFirst ? 'none' : 'block';
+  document.getElementById('newLogin').value = '';
+  document.getElementById('newPass').value = '';
+  document.getElementById('newPass2').value = '';
+  document.getElementById('changeError').classList.add('hidden');
+}
+
+function cancelChange() {
+  if (changeMode === 'first') return;
+  document.getElementById('changeScreen').classList.add('hidden');
+  if (currentUser) showApp();
+  else document.getElementById('loginScreen').classList.remove('hidden');
+}
+
+function saveTeacherCreds() {
+  const login = document.getElementById('newLogin').value.trim();
+  const pass = document.getElementById('newPass').value;
+  const pass2 = document.getElementById('newPass2').value;
+  if (!login || !pass) return showErr('Заполните логин и пароль');
+  if (login.length < 3) return showErr('Логин слишком короткий (мин. 3 символа)');
+  if (pass.length < 5) return showErr('Пароль слишком короткий (мин. 5 символов)');
+  if (pass !== pass2) return showErr('Пароли не совпадают');
+  if (login === 'teacher' && pass === '12345') return showErr('Нельзя оставить одноразовые данные');
+  state.teacher.login = login;
+  state.teacher.pass = pass;
+  state.teacher.mustChange = false;
+  save();
+  document.getElementById('changeScreen').classList.add('hidden');
+  currentUser = { role: 'teacher' };
+  showApp();
+}
+
+function showErr(msg) {
+  const err = document.getElementById('changeError');
+  err.textContent = msg;
+  err.classList.remove('hidden');
+}
+
+function showApp() {
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('changeScreen').classList.add('hidden');
+  document.getElementById('appScreen').classList.remove('hidden');
+  const isTeacher = currentUser.role === 'teacher';
+  document.getElementById('teacherPanel').classList.toggle('hidden', !isTeacher);
+  document.getElementById('studentPanel').classList.toggle('hidden', isTeacher);
+  document.getElementById('changeCredsBtn').style.display = isTeacher ? 'inline-block' : 'none';
+  if (isTeacher) {
+    document.getElementById('whoAmI').textContent = '👩‍🏫 Учитель (' + state.teacher.login + ')';
+    renderTeacher();
+  } else {
+    document.getElementById('whoAmI').textContent = '🎓 ' + currentUser.name;
+    renderStudent();
+  }
+}
+
+/* ---------- STUDENTS ---------- */
+function addStudent() {
+  const name = document.getElementById('studentName').value.trim();
+  const login = document.getElementById('studentLogin').value.trim();
+  const pass = document.getElementById('studentPass').value.trim();
+  if (!name || !login || !pass) return alert('Заполните ФИО, логин и пароль');
+  if (state.students.some(s => s.name === name)) return alert('Ученик с таким ФИО уже есть');
+  if (state.students.some(s => s.login === login) || login === state.teacher.login) return alert('Этот логин уже занят');
+  state.students.push({ name, login, pass });
+  document.getElementById('studentName').value = '';
+  document.getElementById('studentLogin').value = '';
+  document.getElementById('studentPass').value = '';
+  save(); renderTeacher();
+}
+
+function removeStudent(name) {
+  if (!confirm('Удалить ученика "' + name + '"?')) return;
+  state.students = state.students.filter(s => s.name !== name);
+  Object.keys(state.grades).forEach(k => {
+    if (k.startsWith(name + '||')) delete state.grades[k];
+  });
+  save(); renderTeacher();
+}
+
+function renderStudentList() {
+  const box = document.getElementById('studentList');
+  if (!state.students.length) { box.innerHTML = '<p class="empty">Учеников пока нет.</p>'; return; }
+  box.innerHTML = state.students.map(st => `
+    <div class="student-list-item">
+      <div>
+        <b>${esc(st.name)}</b>
+        <span class="badge-login">логин: ${esc(st.login)}</span>
+        <span class="badge-login">пароль: ${esc(st.pass)}</span>
+      </div>
+      <button class="danger" onclick="removeStudent('${escAttr(st.name)}')">Удалить</button>
+    </div>
+  `).join('');
+}
+
+/* ---------- SUBJECTS ---------- */
+function addSubject() {
+  const el = document.getElementById('subjectName');
+  const name = el.value.trim();
+  if (!name) return;
+  if (state.subjects.includes(name)) return alert('Такой предмет уже есть');
+  state.subjects.push(name);
+  el.value = '';
+  save(); renderTeacher();
+}
+
+function removeSubject(name) {
+  if (!confirm('Удалить предмет "' + name + '"?')) return;
+  state.subjects = state.subjects.filter(s => s !== name);
+  Object.keys(state.grades).forEach(k => {
+    if (k.split('||')[1] === name) delete state.grades[k];
+  });
+  save(); renderTeacher();
+}
+
+function renderSubjectList() {
+  const box = document.getElementById('subjectList');
+  if (!state.subjects.length) { box.innerHTML = '<p class="empty">Предметов пока нет.</p>'; return; }
+  box.innerHTML = state.subjects.map(sub => `
+    <div class="student-list-item">
+      <div><b>${esc(sub)}</b></div>
+      <button class="danger" onclick="removeSubject('${escAttr(sub)}')">Удалить</button>
+    </div>
+  `).join('');
+}
+
+/* ---------- DATES ---------- */
+function addDate() {
+  const el = document.getElementById('lessonDate');
+  const d = el.value;
+  if (!d) return;
+  if (state.dates.includes(d)) return alert('Эта дата уже добавлена');
+  state.dates.push(d);
+  state.dates.sort();
+  el.value = '';
+  save(); renderTeacher();
+}
+
+function removeDate(d) {
+  if (!confirm('Удалить дату ' + fmtDate(d) + '?')) return;
+  state.dates = state.dates.filter(x => x !== d);
+  Object.keys(state.grades).forEach(k => {
+    if (k.split('||')[2] === d) delete state.grades[k];
+  });
+  save(); renderTeacher();
+}
+
+function renderDatesList() {
+  const box = document.getElementById('datesList');
+  if (!state.dates.length) { box.innerHTML = '<p class="empty">Дат пока нет. Добавьте даты уроков.</p>'; return; }
+  box.innerHTML = state.dates.map(d => `
+    <span class="date-box">${fmtDate(d)}<button onclick="removeDate('${d}')">✕</button></span>
+  `).join('');
+}
+
+function fmtDate(iso) {
+  const [y, m, d] = iso.split('-');
+  return d + '.' + m;
+}
+
+/* ---------- GRADES ---------- */
+function normalizeGrade(v) {
+  let s = v.trim();
+  if (!s) return '';
+  if (/^[2-5]$/.test(s)) return s;
+  if (s === 'Н' || s === 'н' || s.toUpperCase() === 'N') return 'Н';
+  return null;
+}
+
+function setGrade(student, subject, date, value) {
+  const key = student + '||' + subject + '||' + date;
+  const v = normalizeGrade(value);
+  if (v === null) return alert('Введите оценку 2, 3, 4, 5 или Н (нет на уроке)');
+  if (v === '') delete state.grades[key];
+  else state.grades[key] = v;
+  save(); renderGradeTable();
+}
+
+function averageFor(student, subject) {
+  const vals = state.dates
+    .map(d => state.grades[student + '||' + subject + '||' + d])
+    .filter(v => v && /^[2-5]$/.test(v))
+    .map(Number);
+  if (!vals.length) return '—';
+  return (vals.reduce((a,b) => a + b, 0) / vals.length).toFixed(2);
+}
+
+function renderGradeTable() {
+  const sel = document.getElementById('subjectSelect');
+  const prev = sel.value;
+  sel.innerHTML = state.subjects.map(s => `<option value="${escAttr(s)}">${esc(s)}</option>`).join('');
+  if (state.subjects.includes(prev)) sel.value = prev;
+
+  const subject = sel.value;
+  const wrap = document.getElementById('tableWrap');
+
+  if (!state.students.length || !state.subjects.length || !state.dates.length) {
+    wrap.innerHTML = '<p class="empty">Сначала добавьте учеников, предметы и даты уроков.</p>';
+    return;
+  }
+  if (!subject) { wrap.innerHTML = '<p class="empty">Выберите предмет.</p>'; return; }
+
+  let html = '<table><thead><tr><th style="text-align:left">Ученик</th>';
+  state.dates.forEach(d => html += `<th>${fmtDate(d)}</th>`);
+  html += '<th>Средний</th></tr></thead><tbody>';
+  state.students.forEach(st => {
+    html += `<tr><td class="name">${esc(st.name)}</td>`;
+    state.dates.forEach(d => {
+      const val = state.grades[st.name + '||' + subject + '||' + d] || '';
+      html += `<td><input class="grade-input" value="${escAttr(val)}"
+        onchange="setGrade('${escAttr(st.name)}','${escAttr(subject)}','${d}', this.value)"
+        onkeydown="if(event.key==='Enter'){this.blur()}"></td>`;
+    });
+    html += `<td class="avg">${averageFor(st.name, subject)}</td></tr>`;
+  });
+  html += '</tbody></table>';
+  wrap.innerHTML = html;
+}
+
+function renderTeacher() {
+  renderStudentList();
+  renderSubjectList();
+  renderDatesList();
+  renderGradeTable();
+}
+
+/* ---------- STUDENT ---------- */
+function renderStudent() {
+  const name = currentUser.name;
+  document.getElementById('studentTitle').textContent = name;
+  const box = document.getElementById('studentGrades');
+  if (!state.subjects.length) { box.innerHTML = '<p class="empty">Предметов пока нет.</p>'; return; }
+  let html = '<table><thead><tr><th style="text-align:left">Предмет</th>';
+  state.dates.forEach(d => html += `<th>${fmtDate(d)}</th>`);
+  html += '<th>Средний</th></tr></thead><tbody>';
+  state.subjects.forEach(sub => {
+    html += `<tr><td class="name">${esc(sub)}</td>`;
+    state.dates.forEach(d => {
+      const g = state.grades[name + '||' + sub + '||' + d];
+      html += '<td>';
+      if (g === 'Н') html += '<span class="grade-badge gN">Н</span>';
+      else if (g) html += `<span class="grade-badge g${g}">${g}</span>`;
+      else html += '<span style="color:#8a8d91">—</span>';
+      html += '</td>';
+    });
+    html += `<td class="avg">${averageFor(name, sub)}</td></tr>`;
+  });
+  html += '</tbody></table>';
+  box.innerHTML = html;
+}
+
+/* ---------- Helpers ---------- */
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function escAttr(s) { return esc(s).replace(/'/g, "\\'"); }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !document.getElementById('loginScreen').classList.contains('hidden')) login();
+});
+
+switchLoginTab('student');
+</script>
+</body>
+</html>
