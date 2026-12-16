@@ -7,109 +7,129 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    background: linear-gradient(180deg, #dceaff 0%, #eef6ff 45%, #ffffff 100%);
-    color: #1c1e21; min-height: 100vh; padding: 24px 16px 60px; max-width: 1300px; margin: 0 auto;
-    position: relative;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    background: linear-gradient(180deg, #e9f1fb 0%, #f4f8ff 35%, #ffffff 100%);
+    color: #0f172a; min-height: 100vh; padding: 0 16px 60px; max-width: 1300px; margin: 0 auto;
   }
-  body::before {
-    content: ""; position: fixed; inset: 0; z-index: -2;
-    background:
-      radial-gradient(900px 500px at 80% -10%, rgba(0, 91, 255, 0.18), transparent 60%),
-      radial-gradient(700px 420px at 10% 15%, rgba(0, 170, 255, 0.14), transparent 60%),
-      radial-gradient(600px 400px at 50% 110%, rgba(120, 160, 255, 0.12), transparent 60%);
+  /* Шапка */
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 0; border-bottom: 1px solid #dbe7f5; margin-bottom: 18px;
   }
-  body::after {
-    content: ""; position: fixed; inset: 0; z-index: -1;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900'><path fill='none' stroke='%23005bff' stroke-opacity='0.10' stroke-width='2' d='M0 620 C240 520 420 760 720 640 C1020 520 1180 700 1440 600'/><path fill='none' stroke='%2300aaff' stroke-opacity='0.08' stroke-width='2' d='M0 720 C260 640 460 860 760 730 C1060 600 1220 800 1440 700'/></svg>");
-    background-size: cover; background-position: center; pointer-events: none;
-  }
-  h1 { font-size: 1.6rem; text-align: center; margin-bottom: 4px; color: #0f172a; }
-  .subtitle { text-align: center; color: #65676b; margin-bottom: 20px; font-size: .95rem; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; }
+  .logo .dot { width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #0d4cd3, #2b8cff); }
+  .logo .brand { color: #0d4cd3; }
+  .header-right { display: flex; align-items: center; gap: 14px; color: #475569; font-size: .9rem; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; background: #2b8cff; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+
+  h1 { font-size: 1.55rem; text-align: center; margin-bottom: 4px; color: #0f172a; }
+  .subtitle { text-align: center; color: #64748b; margin-bottom: 20px; font-size: .95rem; }
+
   .card {
-    background: rgba(255,255,255,.94); backdrop-filter: blur(8px);
-    border-radius: 16px; padding: 16px; margin-bottom: 16px;
-    box-shadow: 0 8px 28px rgba(0,91,255,.10);
-    border: 1px solid rgba(0,91,255,.10);
-    transition: transform .15s, box-shadow .15s;
+    background: rgba(255,255,255,.96);
+    border-radius: 16px; padding: 18px; margin-bottom: 16px;
+    box-shadow: 0 6px 24px rgba(13,76,211,.08);
+    border: 1px solid #e3ecf7;
+    transition: box-shadow .15s, transform .15s;
   }
-  .card:hover { transform: translateY(-1px); box-shadow: 0 12px 32px rgba(0,91,255,.14); }
-  label { display: block; font-size: .85rem; color: #65676b; margin-bottom: 4px; }
+  .card:hover { box-shadow: 0 10px 30px rgba(13,76,211,.12); }
+
+  label { display: block; font-size: .85rem; color: #64748b; margin-bottom: 4px; }
   input, select {
-    padding: 10px 12px; border: 1px solid #ccd0d5; border-radius: 10px;
-    font-size: .95rem; font-family: inherit; background: #fff;
+    padding: 10px 12px; border: 1px solid #cdd7e3; border-radius: 10px;
+    font-size: .95rem; font-family: inherit; background: #fff; color: #0f172a;
     transition: border-color .15s, box-shadow .15s;
   }
-  input:focus, select:focus { outline: none; border-color: #1877f2; box-shadow: 0 0 0 3px rgba(24,119,242,.15); }
+  input:focus, select:focus { outline: none; border-color: #0d4cd3; box-shadow: 0 0 0 3px rgba(13,76,211,.15); }
+
   .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+
   button {
-    background: linear-gradient(135deg, #1877f2, #2b8cff); color: #fff; border: none;
+    background: #0d4cd3; color: #fff; border: none;
     padding: 10px 18px; border-radius: 10px; font-size: .95rem; cursor: pointer; font-weight: 500;
-    box-shadow: 0 4px 14px rgba(24,119,242,.35);
-    transition: transform .1s, box-shadow .15s, filter .15s;
+    box-shadow: 0 4px 14px rgba(13,76,211,.30);
+    transition: background .15s, transform .1s, box-shadow .15s;
   }
-  button:hover { filter: brightness(1.05); box-shadow: 0 6px 18px rgba(24,119,242,.45); }
+  button:hover { background: #0b3fae; box-shadow: 0 6px 18px rgba(13,76,211,.40); }
   button:active { transform: translateY(1px); }
-  button.secondary { background: #e4e6eb; color: #1c1e21; box-shadow: none; }
-  button.secondary:hover { background: #d8dadf; }
+  button.secondary { background: #e6eefc; color: #0d4cd3; box-shadow: none; }
+  button.secondary:hover { background: #d9e6fa; }
   button.danger { background: #fde8e8; color: #b42318; padding: 4px 10px; font-size: .8rem; box-shadow: none; }
   button.danger:hover { background: #f5d5d2; }
-  h2 { font-size: 1.1rem; margin-bottom: 12px; color: #0f172a; }
+
+  h2 { font-size: 1.05rem; margin-bottom: 12px; color: #0f172a; }
   .table-wrap { overflow-x: auto; position: relative; border-radius: 12px; }
   table { width: 100%; border-collapse: collapse; font-size: .85rem; min-width: 700px; table-layout: fixed; }
-  th, td { padding: 6px 4px; border-bottom: 1px solid #e4e6eb; text-align: center; }
-  th { color: #475569; font-weight: 600; font-size: .75rem; white-space: nowrap; position: sticky; top: 0; z-index: 1; background: #eef3ff; }
+  th, td { padding: 6px 4px; border-bottom: 1px solid #e3ecf7; text-align: center; }
+  th { color: #475569; font-weight: 600; font-size: .75rem; white-space: nowrap; position: sticky; top: 0; z-index: 1; background: #eaf1fd; }
   td.name { text-align: left; font-weight: 500; white-space: nowrap; width: 150px; }
   table th:first-child,
   table td:first-child {
-    position: sticky; left: 0; background: #f8fbff; z-index: 2;
+    position: sticky; left: 0; background: #f5f9ff; z-index: 2;
     box-shadow: 2px 0 6px rgba(0,0,0,.06);
   }
-  table th:first-child { z-index: 3; background: #eef3ff; }
+  table th:first-child { z-index: 3; background: #eaf1fd; }
+
   .grade-input {
-    width: 44px; padding: 3px; text-align: center; border: 1px solid #ccd0d5;
+    width: 44px; padding: 3px; text-align: center; border: 1px solid #cdd7e3;
     border-radius: 6px; font-size: .85rem; text-transform: uppercase; background: #fff;
   }
-  .grade-input:focus { outline: none; border-color: #1877f2; box-shadow: 0 0 0 2px rgba(24,119,242,.2); }
-  .avg { font-weight: 700; color: #1877f2; }
+  .grade-input:focus { outline: none; border-color: #0d4cd3; box-shadow: 0 0 0 2px rgba(13,76,211,.2); }
+
+  .avg { font-weight: 700; color: #0d4cd3; }
   .final { font-weight: 700; color: #1e7e34; }
-  .empty { text-align: center; color: #8a8d91; padding: 20px; font-style: italic; }
-  .hint { font-size: .8rem; color: #8a8d91; margin-top: 8px; }
+  .empty { text-align: center; color: #94a3b8; padding: 20px; font-style: italic; }
+  .hint { font-size: .8rem; color: #94a3b8; margin-top: 8px; }
+
   .grade-badge { display: inline-block; min-width: 30px; padding: 5px 8px; border-radius: 8px; font-weight: 700; font-size: .9rem; }
   .g5 { background: #d4f5dd; color: #1e7e34; }
   .g4 { background: #dbeafe; color: #1d4ed8; }
   .g3 { background: #fff3cd; color: #946c00; }
   .g2 { background: #fde2e1; color: #b42318; }
   .gN { background: #e4e6eb; color: #65676b; }
+
   .hidden { display: none !important; }
-  .login-box { max-width: 460px; margin: 40px auto; }
+  .login-box { max-width: 460px; margin: 30px auto; }
   .error { color: #b42318; font-size: .85rem; margin-top: 8px; }
+
   .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 8px; flex-wrap: wrap; }
   .who { font-size: .9rem; color: #475569; font-weight: 500; }
-  .note { background: #fff3cd; border-radius: 8px; padding: 10px 12px; font-size: .85rem; color: #946c00; margin-bottom: 12px; }
-  .student-list-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #e4e6eb; }
+
+  .note { background: #fff7e0; border-radius: 8px; padding: 10px 12px; font-size: .85rem; color: #946c00; margin-bottom: 12px; }
+
+  .student-list-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #e3ecf7; }
   .student-list-item:last-child { border-bottom: none; }
-  .badge-login { background: #eef3ff; padding: 2px 8px; border-radius: 6px; font-size: .8rem; color: #475569; margin-left: 8px; }
+  .badge-login { background: #eaf1fd; padding: 2px 8px; border-radius: 6px; font-size: .8rem; color: #475569; margin-left: 8px; }
+
   .login-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
   .login-tab {
-    flex: 1; padding: 12px; border-radius: 12px; border: 2px solid #e4e6eb;
-    background: #f0f2f5; color: #65676b; font-weight: 600; cursor: pointer; font-size: .95rem;
+    flex: 1; padding: 12px; border-radius: 12px; border: 2px solid #e3ecf7;
+    background: #f4f8ff; color: #64748b; font-weight: 600; cursor: pointer; font-size: .95rem;
     transition: all .15s;
   }
-  .login-tab:hover { background: #e4e6eb; }
-  .login-tab.active-teacher { background: #e7f0fe; border-color: #1877f2; color: #1877f2; }
+  .login-tab:hover { background: #e6eefc; }
+  .login-tab.active-teacher { background: #e6eefc; border-color: #0d4cd3; color: #0d4cd3; }
   .login-tab.active-student { background: #eaf7ec; border-color: #1e7e34; color: #1e7e34; }
-  .topic-tag { font-size: .72rem; color: #475569; background: #eef3ff; padding: 3px 6px; border-radius: 6px; margin-top: 3px; display: block; }
+
+  .topic-tag { font-size: .72rem; color: #475569; background: #eaf1fd; padding: 3px 6px; border-radius: 6px; margin-top: 3px; display: block; }
   .date-del { background: none; color: #c0392b; padding: 0 4px; font-size: .85rem; cursor: pointer; border: none; }
   .date-del:hover { color: #a5281b; }
+
   @media (max-width: 600px) {
-    body { padding: 12px 8px 40px; }
+    body { padding: 0 10px 40px; }
     .card { padding: 12px; border-radius: 14px; }
     h1 { font-size: 1.3rem; }
+    .header { padding: 10px 0; }
   }
 </style>
 </head>
 <body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo"><div class="dot"></div><span class="brand">ГосДневник</span></div>
+  <div class="header-right"><span>Пользователям ⌄</span><div class="avatar">ДС</div></div>
+</div>
 
 <div id="loadingScreen" class="card login-box">
   <h1>Журнал оценок</h1>
@@ -536,137 +556,4 @@ function removeLesson(subject, date) {
 function normalizeGrade(v) {
   let s = v.trim();
   if (!s) return '';
-  if (/^[2-5]$/.test(s)) return s;
-  if (s === 'Н' || s === 'н' || s.toUpperCase() === 'N') return 'Н';
-  return null;
-}
-
-function setGrade(student, subject, date, value) {
-  if (!currentUser.admin && currentUser.subject !== subject) return alert('Вы можете ставить оценки только по своему предмету');
-  const key = student + '||' + subject + '||' + date;
-  const v = normalizeGrade(value);
-  if (v === null) return alert('Оценка 2, 3, 4, 5 или Н');
-  if (v === '') delete state.grades[key]; else state.grades[key] = v;
-  save(); renderJournal();
-}
-
-function setFinal(student, subject, quarter, value) {
-  if (!currentUser.admin && currentUser.subject !== subject) return alert('Вы можете ставить итоговые только по своему предмету');
-  const key = student + '||' + subject + '||' + quarter;
-  const v = normalizeGrade(value);
-  if (v === null) return alert('Итоговая 2, 3, 4, 5 или Н');
-  if (v === '') delete state.finals[key]; else state.finals[key] = v;
-  save(); renderJournal();
-}
-
-function averageFor(student, subject, quarter, dates) {
-  const vals = dates.map(d => state.grades[student + '||' + subject + '||' + d])
-    .filter(v => v && /^[2-5]$/.test(v)).map(Number);
-  if (!vals.length) return '—';
-  return (vals.reduce((a,b) => a + b, 0) / vals.length).toFixed(2);
-}
-
-function renderJournal() {
-  const sel = document.getElementById('subjectSelect');
-  const prev = sel.value;
-  let subjects = state.subjects.slice();
-  if (!currentUser.admin && currentUser.subject) {
-    subjects = subjects.filter(s => s.name === currentUser.subject);
-  }
-  sel.innerHTML = subjects.map(s => `<option value="${escAttr(s.name)}">${esc(s.name)}</option>`).join('');
-  if (!currentUser.admin && currentUser.subject) sel.value = currentUser.subject;
-  else if (subjects.some(s => s.name === prev)) sel.value = prev;
-  const subject = sel.value;
-  const quarter = document.getElementById('quarterSelect').value;
-  const wrap = document.getElementById('journalWrap');
-
-  if (!state.students.length || !subjects.length) {
-    wrap.innerHTML = '<p class="empty">Добавьте учеников и предметы.</p>'; return;
-  }
-  if (!subject) { wrap.innerHTML = '<p class="empty">Выберите предмет.</p>'; return; }
-
-  const dates = Object.keys(state.lessons)
-    .filter(k => k.split('||')[0] === subject && state.lessons[k].quarter === quarter)
-    .map(k => k.split('||')[1]).sort();
-
-  let html = '<table><thead><tr><th style="text-align:left">Ученик</th>';
-  dates.forEach(d => {
-    const lesson = state.lessons[subject + '||' + d] || {};
-    html += `<th>${fmtDate(d)} <button type="button" class="date-del" title="Удалить дату" onclick="removeLesson('${escAttr(subject)}','${d}')">✕</button>${lesson.topic ? `<span class="topic-tag">${esc(lesson.topic)}</span>` : ''}${lesson.hw ? `<span class="topic-tag">ДЗ: ${esc(lesson.hw)}</span>` : ''}</th>`;
-  });
-  html += '<th>Средний</th><th>Итоговая</th></tr></thead><tbody>';
-  state.students.forEach(st => {
-    html += `<tr><td class="name">${esc(st.name)}</td>`;
-    dates.forEach(d => {
-      const val = state.grades[st.name + '||' + subject + '||' + d] || '';
-      html += `<td><input class="grade-input" value="${escAttr(val)}"
-        onchange="setGrade('${escAttr(st.name)}','${escAttr(subject)}','${d}', this.value)"
-        onkeydown="if(event.key==='Enter'){this.blur()}"></td>`;
-    });
-    const fin = state.finals[st.name + '||' + subject + '||' + quarter] || '';
-    html += `<td class="avg">${averageFor(st.name, subject, quarter, dates)}</td>`;
-    html += `<td><input class="grade-input final" value="${escAttr(fin)}"
-      onchange="setFinal('${escAttr(st.name)}','${escAttr(subject)}','${quarter}', this.value)"
-      onkeydown="if(event.key==='Enter'){this.blur()}"></td></tr>`;
-  });
-  html += '</tbody></table>';
-  wrap.innerHTML = html;
-}
-
-function renderTeacher() {
-  renderTeacherList();
-  renderStudentList();
-  renderSubjectList();
-  renderJournal();
-}
-
-/* ---------- УЧЕНИК ---------- */
-function renderStudent() {
-  const name = currentUser.name;
-  document.getElementById('studentTitle').textContent = name;
-  const box = document.getElementById('studentJournal');
-  if (!state.subjects.length) { box.innerHTML = '<p class="empty">Предметов нет.</p>'; return; }
-
-  let html = '';
-  state.subjects.forEach(sub => {
-    const subject = sub.name;
-    const datesByQuarter = {};
-    Object.keys(state.lessons).forEach(k => {
-      const [s, d] = k.split('||');
-      if (s !== subject) return;
-      const q = state.lessons[k].quarter || '2';
-      (datesByQuarter[q] = datesByQuarter[q] || []).push(d);
-    });
-    Object.keys(datesByQuarter).forEach(q => {
-      datesByQuarter[q].sort();
-      const dates = datesByQuarter[q];
-      html += `<h3 style="margin:12px 0 6px;font-size:1rem">${esc(subject)} — ${q} четверть</h3>`;
-      html += '<div class="table-wrap"><table><thead><tr><th>Дата</th><th>Оценка</th><th>Тема</th><th>ДЗ</th></tr></thead><tbody>';
-      dates.forEach(d => {
-        const g = state.grades[name + '||' + subject + '||' + d];
-        const lesson = state.lessons[subject + '||' + d] || {};
-        html += `<tr><td>${fmtDate(d)}</td><td>`;
-        if (g === 'Н') html += '<span class="grade-badge gN">Н</span>';
-        else if (g) html += `<span class="grade-badge g${g}">${g}</span>`;
-        else html += '—';
-        html += `</td><td>${esc(lesson.topic || '')}</td><td>${esc(lesson.hw || '')}</td></tr>`;
-      });
-      html += '</tbody></table></div>';
-      html += `<p style="text-align:right;margin-top:4px">Средний: <b class="avg">${averageFor(name, subject, q, dates)}</b></p>`;
-    });
-  });
-  box.innerHTML = html || '<p class="empty">Пока нет данных.</p>';
-}
-
-function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function escAttr(s) { return esc(s).replace(/'/g, "\\'"); }
-function fmtDate(iso) { const [,m,d] = iso.split('-'); return d + '.' + m; }
-
-document.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && !document.getElementById('loginScreen').classList.contains('hidden')) login();
-});
-
-switchLoginTab('student');
-</script>
-</body>
-</html>
+  if (/^[2-5]$/.test(s
