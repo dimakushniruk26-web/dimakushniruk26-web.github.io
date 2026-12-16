@@ -10,19 +10,27 @@
     font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
     background: linear-gradient(180deg, #e9f1fb 0%, #f4f8ff 35%, #ffffff 100%);
     color: #0f172a; min-height: 100vh; padding: 0 16px 60px; max-width: 1300px; margin: 0 auto;
+    position: relative;
   }
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -2;
+    background:
+      radial-gradient(900px 500px at 80% -10%, rgba(0, 91, 255, 0.18), transparent 60%),
+      radial-gradient(700px 420px at 10% 15%, rgba(0, 170, 255, 0.14), transparent 60%),
+      radial-gradient(600px 400px at 50% 110%, rgba(120, 160, 255, 0.12), transparent 60%);
+  }
+  body::after {
+    content: ""; position: fixed; inset: 0; z-index: -1;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900'><path fill='none' stroke='%23005bff' stroke-opacity='0.10' stroke-width='2' d='M0 620 C240 520 420 760 720 640 C1020 520 1180 700 1440 600'/><path fill='none' stroke='%2300aaff' stroke-opacity='0.08' stroke-width='2' d='M0 720 C260 640 460 860 760 730 C1060 600 1220 800 1440 700'/></svg>");
+    background-size: cover; background-position: center; pointer-events: none;
+  }
+
   .header {
     display: flex; align-items: center; justify-content: space-between;
     padding: 14px 0; border-bottom: 1px solid #dbe7f5; margin-bottom: 18px;
   }
   .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; }
-  .logo .dot {
-    width: 34px; height: 34px; border-radius: 8px;
-    background: linear-gradient(135deg, #0d4cd3, #2b8cff);
-    display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 3px 10px rgba(13,76,211,.35);
-  }
-  .logo .dot svg { width: 24px; height: 24px; }
+  .logo .dot { width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #0d4cd3, #2b8cff); }
   .logo .brand { color: #0d4cd3; }
   .header-right { display: flex; align-items: center; gap: 14px; color: #475569; font-size: .9rem; }
   .avatar {
@@ -118,27 +126,8 @@
 
 <!-- HEADER -->
 <div class="header">
-  <div class="logo">
-    <div class="dot">
-      <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-        <path d="M32 6 L56 16 L56 36 C56 48 46 56 32 60 C18 56 8 48 8 36 L8 16 Z"
-              fill="#ffffff" stroke="#dbe7f5" stroke-width="2"/>
-        <path d="M32 12 L50 20 L50 36 C50 45 42 51 32 54 C22 51 14 45 14 36 L14 20 Z"
-              fill="#c9dcff"/>
-        <!-- двуглавый орёл (упрощённо) -->
-        <g fill="#0d4cd3">
-          <circle cx="26" cy="28" r="3.2"/>
-          <circle cx="38" cy="28" r="3.2"/>
-          <path d="M26 31 L38 31 L36 35 L34 33 L32 35 L30 33 L28 35 Z"/>
-          <path d="M18 34 L26 36 L24 40 L18 38 Z"/>
-          <path d="M46 34 L38 36 L40 40 L46 38 Z"/>
-          <path d="M32 36 L34 44 L32 48 L30 44 Z"/>
-        </g>
-      </svg>
-    </div>
-    <span class="brand">ГосДневник</span>
-  </div>
-  <div class="header-right"><span>Пользователям ⌄</span><div class="avatar" id="avatar">ДС</div></div>
+  <div class="logo"><div class="dot"></div><span class="brand">ГосДневник</span></div>
+  <div class="header-right"><span>Пользователям ⌄</span><div class="avatar">ДС</div></div>
 </div>
 
 <div id="loadingScreen" class="card login-box">
@@ -333,22 +322,6 @@ function save() {
 }
 window.addEventListener('beforeunload', () => { if (state) stateRef.set(state); });
 
-function initials(name) {
-  if (!name) return 'ДС';
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (!parts.length) return 'ДС';
-  if (parts.length === 1) return parts[0].slice(0,2).toUpperCase();
-  return (parts[0][0] + parts[1][0]).toUpperCase();
-}
-
-function updateAvatar() {
-  const el = document.getElementById('avatar');
-  if (!el) return;
-  if (currentUser && currentUser.name) el.textContent = initials(currentUser.name);
-  else if (currentUser && currentUser.login) el.textContent = currentUser.login.slice(0,2).toUpperCase();
-  else el.textContent = 'ДС';
-}
-
 let loginTab = 'student';
 function switchLoginTab(tab) {
   loginTab = tab;
@@ -387,8 +360,6 @@ function logout() {
   document.getElementById('loginScreen').classList.remove('hidden');
   document.getElementById('appScreen').classList.add('hidden');
   document.getElementById('changeScreen').classList.add('hidden');
-  const av = document.getElementById('avatar');
-  if (av) av.textContent = 'ДС';
 }
 
 function openChange() {
@@ -441,7 +412,6 @@ function showApp() {
     document.getElementById('whoAmI').textContent = '🎓 ' + currentUser.name;
     renderStudent();
   }
-  updateAvatar();
 }
 
 /* ---------- УЧИТЕЛЯ (только admin) ---------- */
