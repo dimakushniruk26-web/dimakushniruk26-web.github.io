@@ -133,18 +133,16 @@
   <!-- TEACHER -->
   <div id="teacherPanel">
 
-    <div class="card" id="teachersCard">
+    <!-- УЧИТЕЛЯ (только для администратора) -->
+    <div class="card hidden" id="teachersCard">
       <h2>👩‍🏫 Учителя</h2>
-      <div id="teachersAdminBox">
-        <div class="row" style="margin-bottom:12px">
-          <div style="flex:1;min-width:150px"><label>ФИО</label><input id="teacherName" placeholder="Петрова Анна" style="width:100%"></div>
-          <div style="min-width:110px"><label>Логин</label><input id="teacherLogin" placeholder="anna" style="width:100%"></div>
-          <div style="min-width:110px"><label>Пароль</label><input id="teacherPass" placeholder="12345" style="width:100%"></div>
-          <button type="button" onclick="addTeacher()">Добавить учителя</button>
-        </div>
+      <div class="row" style="margin-bottom:12px">
+        <div style="flex:1;min-width:150px"><label>ФИО</label><input id="teacherName" placeholder="Петрова Анна" style="width:100%"></div>
+        <div style="min-width:110px"><label>Логин</label><input id="teacherLogin" placeholder="anna" style="width:100%"></div>
+        <div style="min-width:110px"><label>Пароль</label><input id="teacherPass" placeholder="12345" style="width:100%"></div>
+        <button type="button" onclick="addTeacher()">Добавить учителя</button>
       </div>
       <div id="teacherList"></div>
-      <p class="hint" id="teachersHint">Добавлять и удалять учителей может только администратор.</p>
     </div>
 
     <div class="card">
@@ -200,6 +198,7 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
 <script>
 const firebaseConfig = {
   apiKey: "AIzaSyCIQ0MwIYJeReSJNHBJZoVUWuZT19MIzJs",
@@ -235,8 +234,6 @@ stateRef.once('value').then(snap => {
   normalize();
   document.getElementById('loadingScreen').classList.add('hidden');
   document.getElementById('loginScreen').classList.remove('hidden');
-}).catch(err => {
-  alert('Ошибка подключения: ' + err.message);
 });
 
 stateRef.on('value', snap => {
@@ -250,6 +247,8 @@ stateRef.on('value', snap => {
 function normalize() {
   if (!state.teachers || !state.teachers.length)
     state.teachers = [{ name: 'Администратор', login: ADMIN_LOGIN, pass: ADMIN_PASS, admin: true }];
+  if (!state.teachers.some(t => t.admin)) state.teachers[0].admin = true;
+  state.teachers.forEach(t => { if (typeof t.admin === 'undefined') t.admin = false; });
   if (!state.students) state.students = [];
   if (!state.subjects) state.subjects = [];
   if (!state.lessons) state.lessons = {};
@@ -385,6 +384,7 @@ function showApp() {
   document.getElementById('changeCredsBtn').style.display = isTeacher ? 'inline-block' : 'none';
   if (isTeacher) {
     document.getElementById('whoAmI').textContent = '👩‍🏫 ' + (currentUser.admin ? 'Администратор' : 'Учитель') + ' (' + currentUser.login + ')';
+    document.getElementById('teachersCard').classList.toggle('hidden', !currentUser.admin);
     renderTeacher();
   } else {
     document.getElementById('whoAmI').textContent = '🎓 ' + currentUser.name;
@@ -392,7 +392,7 @@ function showApp() {
   }
 }
 
-/* ---------- УЧИТЕЛЯ ---------- */
+/* ---------- УЧИТЕЛЯ (только admin) ---------- */
 function addTeacher() {
   if (!currentUser || !currentUser.admin) return alert('Только администратор может добавлять учителей');
   const name = document.getElementById('teacherName').value.trim();
@@ -417,6 +417,7 @@ function removeTeacher(login) {
 }
 
 function renderTeacherList() {
+  if (!currentUser || !currentUser.admin) return;
   const box = document.getElementById('teacherList');
   if (!state.teachers.length) { box.innerHTML = '<p class="empty">Учителей нет.</p>'; return; }
   box.innerHTML = state.teachers.map(t => `
