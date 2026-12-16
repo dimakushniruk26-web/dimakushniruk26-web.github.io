@@ -62,8 +62,6 @@
   .login-tab.active-teacher { background: #e7f0fe; border-color: #1877f2; color: #1877f2; }
   .login-tab.active-student { background: #eaf7ec; border-color: #1e7e34; color: #1e7e34; }
   .topic-tag { font-size: .72rem; color: #65676b; background: #f5f7fa; padding: 3px 6px; border-radius: 6px; margin-top: 3px; display: block; }
-  .date-del { background: none; color: #c0392b; padding: 0 4px; font-size: .85rem; cursor: pointer; border: none; }
-  .date-del:hover { color: #a5281b; }
 </style>
 </head>
 <body>
@@ -457,16 +455,6 @@ function addLesson() {
   document.getElementById('lessonHw').value = '';
 }
 
-function removeLesson(subject, date) {
-  if (!confirm('Удалить дату ' + fmtDate(date) + ' и все оценки за этот урок?')) return;
-  delete state.lessons[subject + '||' + date];
-  Object.keys(state.grades).forEach(k => {
-    const parts = k.split('||');
-    if (parts[1] === subject && parts[2] === date) delete state.grades[k];
-  });
-  save(); renderJournal();
-}
-
 /* ---------- ОЦЕНКИ ---------- */
 function normalizeGrade(v) {
   let s = v.trim();
@@ -520,7 +508,7 @@ function renderJournal() {
   let html = '<table><thead><tr><th style="text-align:left">Ученик</th>';
   dates.forEach(d => {
     const lesson = state.lessons[subject + '||' + d] || {};
-    html += `<th>${fmtDate(d)} <button type="button" class="date-del" title="Удалить дату" onclick="removeLesson('${escAttr(subject)}','${d}')">✕</button>${lesson.topic ? `<span class="topic-tag">${esc(lesson.topic)}</span>` : ''}${lesson.hw ? `<span class="topic-tag">ДЗ: ${esc(lesson.hw)}</span>` : ''}</th>`;
+    html += `<th>${fmtDate(d)}${lesson.topic ? `<span class="topic-tag">${esc(lesson.topic)}</span>` : ''}${lesson.hw ? `<span class="topic-tag">ДЗ: ${esc(lesson.hw)}</span>` : ''}</th>`;
   });
   html += '<th>Средний</th><th>Итоговая</th></tr></thead><tbody>';
   state.students.forEach(st => {
