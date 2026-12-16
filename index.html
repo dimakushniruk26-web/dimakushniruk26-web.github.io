@@ -24,7 +24,7 @@
   }
   .logo .dot svg { width: 24px; height: 24px; }
   .logo .brand { color: #0d4cd3; }
-  .header-right { display: flex; align-items: center; gap: 14px; color: #475569; font-size: .9rem; }
+  .header-right { display: flex; align-items: center; gap: 14px; }
   .avatar {
     width: 36px; height: 36px; border-radius: 50%; background: #2b8cff; color: #fff;
     display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .85rem;
@@ -116,7 +116,7 @@
 </head>
 <body>
 
-<!-- HEADER -->
+<!-- HEADER (без «Пользователям») -->
 <div class="header">
   <div class="logo">
     <div class="dot">
@@ -125,7 +125,6 @@
               fill="#ffffff" stroke="#dbe7f5" stroke-width="2"/>
         <path d="M32 12 L50 20 L50 36 C50 45 42 51 32 54 C22 51 14 45 14 36 L14 20 Z"
               fill="#c9dcff"/>
-        <!-- двуглавый орёл (упрощённо) -->
         <g fill="#0d4cd3">
           <circle cx="26" cy="28" r="3.2"/>
           <circle cx="38" cy="28" r="3.2"/>
@@ -138,7 +137,9 @@
     </div>
     <span class="brand">ГосДневник</span>
   </div>
-  <div class="header-right"><span>Пользователям ⌄</span><div class="avatar" id="avatar">ДС</div></div>
+  <div class="header-right">
+    <div class="avatar" id="avatar">ДС</div>
+  </div>
 </div>
 
 <div id="loadingScreen" class="card login-box">
@@ -546,176 +547,3 @@ function removeSubject(name) {
 
 function renderSubjectList() {
   const box = document.getElementById('subjectList');
-  if (!state.subjects.length) { box.innerHTML = '<p class="empty">Предметов нет.</p>'; return; }
-  box.innerHTML = state.subjects.map(sub => `
-    <div class="student-list-item">
-      <div><b>${esc(sub.name)}</b></div>
-      ${currentUser.admin ? `<button type="button" class="danger" onclick="removeSubject('${escAttr(sub.name)}')">Удалить</button>` : ''}
-    </div>`).join('');
-}
-
-/* ---------- УРОКИ ---------- */
-function addLesson() {
-  let subject = document.getElementById('subjectName').value.trim();
-  const date = document.getElementById('lessonDate').value;
-  const topic = document.getElementById('lessonTopic').value.trim();
-  const hw = document.getElementById('lessonHw').value.trim();
-  const quarter = document.getElementById('quarterSelect').value;
-  if (!currentUser.admin && currentUser.subject) subject = currentUser.subject;
-  if (!subject || !date) return alert('Введите предмет и дату урока');
-  if (!state.subjects.some(s => s.name === subject)) state.subjects.push({ name: subject });
-  state.lessons[subject + '||' + date] = { topic, hw, quarter };
-  save(); renderTeacher();
-  document.getElementById('lessonTopic').value = '';
-  document.getElementById('lessonHw').value = '';
-}
-
-function removeLesson(subject, date) {
-  if (!currentUser.admin && currentUser.subject !== subject) return alert('Вы можете удалять даты только по своему предмету');
-  if (!confirm('Удалить дату ' + fmtDate(date) + ' и все оценки за этот урок?')) return;
-  delete state.lessons[subject + '||' + date];
-  Object.keys(state.grades).forEach(k => {
-    const parts = k.split('||');
-    if (parts[1] === subject && parts[2] === date) delete state.grades[k];
-  });
-  save(); renderJournal();
-}
-
-/* ---------- ОЦЕНКИ ---------- */
-function normalizeGrade(v) {
-  let s = v.trim();
-  if (!s) return '';
-  if (/^[2-5]$/.test(s)) return s;
-  if (s === 'Н' || s === 'н' || s.toUpperCase() === 'N') return 'Н';
-  return null;
-}
-
-function setGrade(student, subject, date, value) {
-  if (!currentUser.admin && currentUser.subject !== subject) return alert('Вы можете ставить оценки только по своему предмету');
-  const key = student + '||' + subject + '||' + date;
-  const v = normalizeGrade(value);
-  if (v === null) return alert('Оценка 2, 3, 4, 5 или Н');
-  if (v === '') delete state.grades[key]; else state.grades[key] = v;
-  save(); renderJournal();
-}
-
-function setFinal(student, subject, quarter, value) {
-  if (!currentUser.admin && currentUser.subject !== subject) return alert('Вы можете ставить итоговые только по своему предмету');
-  const key = student + '||' + subject + '||' + quarter;
-  const v = normalizeGrade(value);
-  if (v === null) return alert('Итоговая 2, 3, 4, 5 или Н');
-  if (v === '') delete state.finals[key]; else state.finals[key] = v;
-  save(); renderJournal();
-}
-
-function averageFor(student, subject, quarter, dates) {
-  const vals = dates.map(d => state.grades[student + '||' + subject + '||' + d])
-    .filter(v => v && /^[2-5]$/.test(v)).map(Number);
-  if (!vals.length) return '—';
-  return (vals.reduce((a,b) => a + b, 0) / vals.length).toFixed(2);
-}
-
-function renderJournal() {
-  const sel = document.getElementById('subjectSelect');
-  const prev = sel.value;
-  let subjects = state.subjects.slice();
-  if (!currentUser.admin && currentUser.subject) {
-    subjects = subjects.filter(s => s.name === currentUser.subject);
-  }
-  sel.innerHTML = subjects.map(s => `<option value="${escAttr(s.name)}">${esc(s.name)}</option>`).join('');
-  if (!currentUser.admin && currentUser.subject) sel.value = currentUser.subject;
-  else if (subjects.some(s => s.name === prev)) sel.value = prev;
-  const subject = sel.value;
-  const quarter = document.getElementById('quarterSelect').value;
-  const wrap = document.getElementById('journalWrap');
-
-  if (!state.students.length || !subjects.length) {
-    wrap.innerHTML = '<p class="empty">Добавьте учеников и предметы.</p>'; return;
-  }
-  if (!subject) { wrap.innerHTML = '<p class="empty">Выберите предмет.</p>'; return; }
-
-  const dates = Object.keys(state.lessons)
-    .filter(k => k.split('||')[0] === subject && state.lessons[k].quarter === quarter)
-    .map(k => k.split('||')[1]).sort();
-
-  let html = '<table><thead><tr><th style="text-align:left">Ученик</th>';
-  dates.forEach(d => {
-    const lesson = state.lessons[subject + '||' + d] || {};
-    html += `<th>${fmtDate(d)} <button type="button" class="date-del" title="Удалить дату" onclick="removeLesson('${escAttr(subject)}','${d}')">✕</button>${lesson.topic ? `<span class="topic-tag">${esc(lesson.topic)}</span>` : ''}${lesson.hw ? `<span class="topic-tag">ДЗ: ${esc(lesson.hw)}</span>` : ''}</th>`;
-  });
-  html += '<th>Средний</th><th>Итоговая</th></tr></thead><tbody>';
-  state.students.forEach(st => {
-    html += `<tr><td class="name">${esc(st.name)}</td>`;
-    dates.forEach(d => {
-      const val = state.grades[st.name + '||' + subject + '||' + d] || '';
-      html += `<td><input class="grade-input" value="${escAttr(val)}"
-        onchange="setGrade('${escAttr(st.name)}','${escAttr(subject)}','${d}', this.value)"
-        onkeydown="if(event.key==='Enter'){this.blur()}"></td>`;
-    });
-    const fin = state.finals[st.name + '||' + subject + '||' + quarter] || '';
-    html += `<td class="avg">${averageFor(st.name, subject, quarter, dates)}</td>`;
-    html += `<td><input class="grade-input final" value="${escAttr(fin)}"
-      onchange="setFinal('${escAttr(st.name)}','${escAttr(subject)}','${quarter}', this.value)"
-      onkeydown="if(event.key==='Enter'){this.blur()}"></td></tr>`;
-  });
-  html += '</tbody></table>';
-  wrap.innerHTML = html;
-}
-
-function renderTeacher() {
-  renderTeacherList();
-  renderStudentList();
-  renderSubjectList();
-  renderJournal();
-}
-
-/* ---------- УЧЕНИК ---------- */
-function renderStudent() {
-  const name = currentUser.name;
-  document.getElementById('studentTitle').textContent = name;
-  const box = document.getElementById('studentJournal');
-  if (!state.subjects.length) { box.innerHTML = '<p class="empty">Предметов нет.</p>'; return; }
-
-  let html = '';
-  state.subjects.forEach(sub => {
-    const subject = sub.name;
-    const datesByQuarter = {};
-    Object.keys(state.lessons).forEach(k => {
-      const [s, d] = k.split('||');
-      if (s !== subject) return;
-      const q = state.lessons[k].quarter || '2';
-      (datesByQuarter[q] = datesByQuarter[q] || []).push(d);
-    });
-    Object.keys(datesByQuarter).forEach(q => {
-      datesByQuarter[q].sort();
-      const dates = datesByQuarter[q];
-      html += `<h3 style="margin:12px 0 6px;font-size:1rem">${esc(subject)} — ${q} четверть</h3>`;
-      html += '<div class="table-wrap"><table><thead><tr><th>Дата</th><th>Оценка</th><th>Тема</th><th>ДЗ</th></tr></thead><tbody>';
-      dates.forEach(d => {
-        const g = state.grades[name + '||' + subject + '||' + d];
-        const lesson = state.lessons[subject + '||' + d] || {};
-        html += `<tr><td>${fmtDate(d)}</td><td>`;
-        if (g === 'Н') html += '<span class="grade-badge gN">Н</span>';
-        else if (g) html += `<span class="grade-badge g${g}">${g}</span>`;
-        else html += '—';
-        html += `</td><td>${esc(lesson.topic || '')}</td><td>${esc(lesson.hw || '')}</td></tr>`;
-      });
-      html += '</tbody></table></div>';
-      html += `<p style="text-align:right;margin-top:4px">Средний: <b class="avg">${averageFor(name, subject, q, dates)}</b></p>`;
-    });
-  });
-  box.innerHTML = html || '<p class="empty">Пока нет данных.</p>';
-}
-
-function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function escAttr(s) { return esc(s).replace(/'/g, "\\'"); }
-function fmtDate(iso) { const [,m,d] = iso.split('-'); return d + '.' + m; }
-
-document.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && !document.getElementById('loginScreen').classList.contains('hidden')) login();
-});
-
-switchLoginTab('student');
-</script>
-</body>
-</html>
