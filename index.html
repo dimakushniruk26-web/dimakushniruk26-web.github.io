@@ -562,3 +562,28 @@ function renderStudent() {
       dates.forEach(d => {
         const g = state.grades[name + '||' + subject + '||' + d];
         const lesson = state.lessons[subject + '||' + d] || {};
+        html += `<tr><td>${fmtDate(d)}</td><td>`;
+        if (g === 'Н') html += '<span class="grade-badge gN">Н</span>';
+        else if (g) html += `<span class="grade-badge g${g}">${g}</span>`;
+        else html += '—';
+        html += `</td><td>${esc(lesson.topic || '')}</td><td>${esc(lesson.hw || '')}</td></tr>`;
+      });
+      html += '</tbody></table></div>';
+      html += `<p style="text-align:right;margin-top:4px">Средний: <b class="avg">${averageFor(name, subject, q, dates)}</b></p>`;
+    });
+  });
+  box.innerHTML = html || '<p class="empty">Пока нет данных.</p>';
+}
+
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function escAttr(s) { return esc(s).replace(/'/g, "\\'"); }
+function fmtDate(iso) { const [,m,d] = iso.split('-'); return d + '.' + m; }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !document.getElementById('loginScreen').classList.contains('hidden')) login();
+});
+
+switchLoginTab('student');
+</script>
+</body>
+</html>
