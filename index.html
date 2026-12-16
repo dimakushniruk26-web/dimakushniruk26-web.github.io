@@ -121,7 +121,7 @@
 <!-- APP -->
 <div id="appScreen" class="hidden">
   <div class="topbar">
-    <div class="who"><span id="whoAmI"></span><span id="savedIndicator" class="saved-indicator">✓ Сохранено</span></div>
+    <div class="who"><span id="whoAmI"></span></div>
     <div>
       <button type="button" class="secondary" id="changeCredsBtn" onclick="openChange()">Сменить логин/пароль</button>
       <button type="button" class="secondary" onclick="logout()">Выйти</button>
@@ -197,7 +197,7 @@ const firebaseConfig = {
 
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
-const stateRef = db.ref('gradebook_v3');
+const stateRef = db.ref('gradebook_v4');
 
 let state = null;
 let currentUser = null;
@@ -562,8 +562,3 @@ function renderStudent() {
       dates.forEach(d => {
         const g = state.grades[name + '||' + subject + '||' + d];
         const lesson = state.lessons[subject + '||' + d] || {};
-        html += `<tr><td>${fmtDate(d)}</td><td>`;
-        if (g === 'Н') html += '<span class="grade-badge gN">Н</span>';
-        else if (g) html += `<span class="grade-badge g${g}">${g}</span>`;
-        else html += '—';
-        html += `</td><td>${esc(lesson.topic || '')}</td
