@@ -6,10 +6,32 @@
 <title>Журнал оценок</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #f0f2f5; color: #1c1e21; max-width: 1300px; margin: 0 auto; padding: 24px 16px 60px; }
+  body {
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: linear-gradient(180deg, #e8f1ff 0%, #f4f8ff 40%, #ffffff 100%);
+    color: #1c1e21; min-height: 100vh; position: relative;
+    padding: 24px 16px 60px; max-width: 1300px; margin: 0 auto;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -2;
+    background:
+      radial-gradient(900px 500px at 80% -10%, rgba(0, 91, 255, 0.18), transparent 60%),
+      radial-gradient(700px 420px at 10% 15%, rgba(0, 170, 255, 0.14), transparent 60%),
+      radial-gradient(600px 400px at 50% 110%, rgba(120, 160, 255, 0.12), transparent 60%);
+  }
+  body::after {
+    content: ""; position: fixed; inset: 0; z-index: -1;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900'><path fill='none' stroke='%23005bff' stroke-opacity='0.10' stroke-width='2' d='M0 620 C240 520 420 760 720 640 C1020 520 1180 700 1440 600'/><path fill='none' stroke='%2300aaff' stroke-opacity='0.08' stroke-width='2' d='M0 720 C260 640 460 860 760 730 C1060 600 1220 800 1440 700'/></svg>");
+    background-size: cover; background-position: center; pointer-events: none;
+  }
   h1 { font-size: 1.6rem; text-align: center; margin-bottom: 4px; }
   .subtitle { text-align: center; color: #65676b; margin-bottom: 20px; font-size: .95rem; }
-  .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .card {
+    background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(6px);
+    border-radius: 14px; padding: 16px; margin-bottom: 16px;
+    box-shadow: 0 6px 24px rgba(0, 91, 255, 0.08);
+    border: 1px solid rgba(0, 91, 255, 0.08);
+  }
   label { display: block; font-size: .85rem; color: #65676b; margin-bottom: 4px; }
   input, select { padding: 9px 12px; border: 1px solid #ccd0d5; border-radius: 8px; font-size: .95rem; font-family: inherit; background: #fff; }
   input:focus, select:focus { outline: 2px solid #1877f2; border-color: transparent; }
@@ -77,7 +99,7 @@
     <button type="button" class="secondary" onclick="openRegister()" style="width:100%;margin-top:8px">Регистрация</button>
     <p id="loginError" class="error hidden"></p>
     <p class="hint" id="loginHintStudent">Вход для ученика: по логину или номеру телефона.</p>
-    <p class="hint hidden" id="loginHintTeacher">Одноразовый вход учителя: <b>teacher</b> / <b>12345</b>. После входа система попросит сменить.</p>
+    <p class="hint hidden" id="loginHintTeacher">Администратор: <b>Administrator991</b> / <b>Admin2026!</b>. После входа система попросит сменить.</p>
   </div>
 </div>
 
@@ -130,6 +152,22 @@
 
   <!-- TEACHER -->
   <div id="teacherPanel">
+
+    <!-- УЧИТЕЛЯ (только для admin) -->
+    <div class="card" id="teachersCard">
+      <h2>👩‍🏫 Учителя</h2>
+      <div id="teachersAdminBox">
+        <div class="row" style="margin-bottom:12px">
+          <div style="flex:1;min-width:150px"><label>ФИО</label><input id="teacherName" placeholder="Петрова Анна" style="width:100%"></div>
+          <div style="min-width:110px"><label>Логин</label><input id="teacherLogin" placeholder="anna" style="width:100%"></div>
+          <div style="min-width:110px"><label>Пароль</label><input id="teacherPass" placeholder="12345" style="width:100%"></div>
+          <button type="button" onclick="addTeacher()">Добавить учителя</button>
+        </div>
+      </div>
+      <div id="teacherList"></div>
+      <p class="hint" id="teachersHint">Добавлять и удалять учителей может только администратор.</p>
+    </div>
+
     <div class="card">
       <h2>👥 Ученики</h2>
       <div class="row" style="margin-bottom:12px">
@@ -197,7 +235,10 @@ const firebaseConfig = {
 
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
-const stateRef = db.ref('gradebook_v4');
+const stateRef = db.ref('gradebook_v6');
+
+const ADMIN_LOGIN = 'Administrator991';
+const ADMIN_PASS  = 'Admin2026!';
 
 let state = null;
 let currentUser = null;
@@ -210,7 +251,7 @@ stateRef.once('value').then(snapshot => {
   if (data) state = data;
   else {
     state = {
-      teacher: { login: 'teacher', pass: '12345', mustChange: true },
+      teachers: [{ name: 'Администратор', login: ADMIN_LOGIN, pass: ADMIN_PASS, mustChange: true, admin: true }],
       students: [], subjects: [], lessons: {}, grades: {}, finals: {}
     };
     stateRef.set(state);
@@ -232,7 +273,11 @@ stateRef.on('value', snapshot => {
 });
 
 function normalizeState() {
-  if (!state.teacher) state.teacher = { login: 'teacher', pass: '12345', mustChange: true };
+  if (!state.teachers || !state.teachers.length) {
+    state.teachers = [{ name: 'Администратор', login: ADMIN_LOGIN, pass: ADMIN_PASS, mustChange: true, admin: true }];
+  }
+  if (!state.teachers.some(t => t.admin)) state.teachers[0].admin = true;
+  state.teachers.forEach(t => { if (typeof t.admin === 'undefined') t.admin = false; });
   if (!state.students) state.students = [];
   if (!state.subjects) state.subjects = [];
   if (!state.lessons) state.lessons = {};
@@ -265,9 +310,10 @@ function login() {
   const err = document.getElementById('loginError');
 
   if (loginTab === 'teacher') {
-    if (u === state.teacher.login && p === state.teacher.pass) {
-      currentUser = { role: 'teacher' };
-      if (state.teacher.mustChange) openChange('first');
+    const t = state.teachers.find(t => t.login === u && t.pass === p);
+    if (t) {
+      currentUser = { role: 'teacher', login: t.login, name: t.name, admin: !!t.admin };
+      if (t.mustChange) openChange('first');
       else showApp();
       return;
     }
@@ -306,7 +352,7 @@ function registerStudent() {
   if (pass.length < 5) return showErr('Пароль минимум 5 символов');
   if (pass !== pass2) return showErr('Пароли не совпадают');
   if (state.students.some(s => s.name === name)) return showErr('Ученик с таким ФИО уже есть');
-  if (state.students.some(s => s.login === login) || login === state.teacher.login) return showErr('Логин уже занят');
+  if (state.students.some(s => s.login === login) || state.teachers.some(t => t.login === login)) return showErr('Логин уже занят');
   if (state.students.some(s => s.phone === phone)) return showErr('Телефон уже используется');
 
   state.students.push({ name, phone, login, pass });
@@ -332,7 +378,7 @@ function openChange(mode) {
   document.getElementById('changeScreen').classList.remove('hidden');
   const isFirst = changeMode === 'first';
   document.getElementById('changeNote').textContent = isFirst
-    ? 'Одноразовый вход. Придумайте свой логин и пароль.'
+    ? 'Первый вход. Придумайте свой логин и пароль.'
     : 'Введите новый логин и пароль.';
   document.getElementById('cancelChangeBtn').style.display = isFirst ? 'none' : 'block';
   document.getElementById('newLogin').value = '';
@@ -357,11 +403,15 @@ function saveTeacherCreds() {
   if (login.length < 3) return showErr('Логин слишком короткий');
   if (pass.length < 5) return showErr('Пароль слишком короткий');
   if (pass !== pass2) return showErr('Пароли не совпадают');
-  if (login === 'teacher' && pass === '12345') return showErr('Нельзя оставить одноразовые данные');
-  state.teacher = { login, pass, mustChange: false };
+  if (login === ADMIN_LOGIN && pass === ADMIN_PASS) return showErr('Нельзя оставить одноразовые данные');
+  if (state.teachers.some(t => t.login === login && t.login !== currentUser.login)) return showErr('Логин занят');
+  if (state.students.some(s => s.login === login)) return showErr('Логин занят учеником');
+
+  const t = state.teachers.find(t => t.login === currentUser.login);
+  if (t) { t.login = login; t.pass = pass; t.mustChange = false; }
   save();
   document.getElementById('changeScreen').classList.add('hidden');
-  currentUser = { role: 'teacher' };
+  currentUser = { role: 'teacher', login, name: currentUser.name, admin: currentUser.admin };
   showApp();
 }
 
@@ -375,7 +425,7 @@ function showApp() {
   document.getElementById('studentPanel').classList.toggle('hidden', isTeacher);
   document.getElementById('changeCredsBtn').style.display = isTeacher ? 'inline-block' : 'none';
   if (isTeacher) {
-    document.getElementById('whoAmI').textContent = '👩‍🏫 Учитель (' + state.teacher.login + ')';
+    document.getElementById('whoAmI').textContent = '👩‍🏫 ' + (currentUser.admin ? 'Администратор' : 'Учитель') + ' (' + currentUser.login + ')';
     renderTeacher();
   } else {
     document.getElementById('whoAmI').textContent = '🎓 ' + currentUser.name;
@@ -383,6 +433,41 @@ function showApp() {
   }
 }
 
+/* ---------- УЧИТЕЛЯ (только admin) ---------- */
+function addTeacher() {
+  if (!currentUser || !currentUser.admin) return alert('Добавлять учителей может только администратор');
+  const name = document.getElementById('teacherName').value.trim();
+  const login = document.getElementById('teacherLogin').value.trim();
+  const pass = document.getElementById('teacherPass').value.trim();
+  if (!name || !login || !pass) return alert('Заполните ФИО, логин и пароль');
+  if (state.teachers.some(t => t.login === login)) return alert('Логин уже занят');
+  if (state.students.some(s => s.login === login)) return alert('Логин занят учеником');
+  state.teachers.push({ name, login, pass, mustChange: false, admin: false });
+  ['teacherName','teacherLogin','teacherPass'].forEach(id => document.getElementById(id).value = '');
+  save(); renderTeacher();
+}
+
+function removeTeacher(login) {
+  if (!currentUser || !currentUser.admin) return alert('Удалять учителей может только администратор');
+  if (login === currentUser.login) return alert('Нельзя удалить самого себя');
+  const t = state.teachers.find(t => t.login === login);
+  if (t && t.admin) return alert('Нельзя удалить администратора');
+  if (!confirm('Удалить учителя "' + login + '"?')) return;
+  state.teachers = state.teachers.filter(t => t.login !== login);
+  save(); renderTeacher();
+}
+
+function renderTeacherList() {
+  const box = document.getElementById('teacherList');
+  if (!state.teachers.length) { box.innerHTML = '<p class="empty">Учителей нет.</p>'; return; }
+  box.innerHTML = state.teachers.map(t => `
+    <div class="student-list-item">
+      <div><b>${esc(t.name || 'Учитель')}</b>${t.admin ? '<span class="badge-login">админ</span>' : ''}<span class="badge-login">лог: ${esc(t.login)}</span><span class="badge-login">пар: ${esc(t.pass)}</span></div>
+      ${t.admin ? '' : `<button type="button" class="danger" onclick="removeTeacher('${escAttr(t.login)}')">Удалить</button>`}
+    </div>`).join('');
+}
+
+/* ---------- УЧЕНИКИ ---------- */
 function addStudent() {
   const name = document.getElementById('studentName').value.trim();
   const phone = document.getElementById('studentPhone').value.trim();
@@ -390,7 +475,7 @@ function addStudent() {
   const pass = document.getElementById('studentPass').value.trim();
   if (!name || !login || !pass) return alert('Заполните ФИО, логин и пароль');
   if (state.students.some(s => s.name === name)) return alert('Ученик уже есть');
-  if (state.students.some(s => s.login === login) || login === state.teacher.login) return alert('Логин занят');
+  if (state.students.some(s => s.login === login) || state.teachers.some(t => t.login === login)) return alert('Логин занят');
   state.students.push({ name, phone, login, pass });
   ['studentName','studentPhone','studentLogin','studentPass'].forEach(id => document.getElementById(id).value = '');
   save(); renderTeacher();
@@ -414,6 +499,7 @@ function renderStudentList() {
     </div>`).join('');
 }
 
+/* ---------- ПРЕДМЕТЫ ---------- */
 function addSubject() {
   const el = document.getElementById('subjectName');
   const name = el.value.trim();
@@ -442,148 +528,10 @@ function renderSubjectList() {
     </div>`).join('');
 }
 
+/* ---------- УРОКИ ---------- */
 function addLesson() {
   const subject = document.getElementById('subjectName').value.trim();
   const date = document.getElementById('lessonDate').value;
   const topic = document.getElementById('lessonTopic').value.trim();
   const hw = document.getElementById('lessonHw').value.trim();
-  const quarter = document.getElementById('quarterSelect').value;
-  if (!subject || !date) return alert('Введите предмет и дату урока');
-
-  if (!state.subjects.some(s => s.name === subject)) {
-    state.subjects.push({ name: subject });
-  }
-  state.lessons[subject + '||' + date] = { topic, hw, quarter };
-  save(); renderTeacher();
-  document.getElementById('lessonTopic').value = '';
-  document.getElementById('lessonHw').value = '';
-}
-
-function normalizeGrade(v) {
-  let s = v.trim();
-  if (!s) return '';
-  if (/^[2-5]$/.test(s)) return s;
-  if (s === 'Н' || s === 'н' || s.toUpperCase() === 'N') return 'Н';
-  return null;
-}
-
-function setGrade(student, subject, date, value) {
-  const key = student + '||' + subject + '||' + date;
-  const v = normalizeGrade(value);
-  if (v === null) return alert('Оценка 2, 3, 4, 5 или Н');
-  if (v === '') delete state.grades[key]; else state.grades[key] = v;
-  save(); renderJournal();
-}
-
-function setFinal(student, subject, quarter, value) {
-  const key = student + '||' + subject + '||' + quarter;
-  const v = normalizeGrade(value);
-  if (v === null) return alert('Итоговая 2, 3, 4, 5 или Н');
-  if (v === '') delete state.finals[key]; else state.finals[key] = v;
-  save(); renderJournal();
-}
-
-function averageFor(student, subject, quarter, dates) {
-  const vals = dates.map(d => state.grades[student + '||' + subject + '||' + d])
-    .filter(v => v && /^[2-5]$/.test(v)).map(Number);
-  if (!vals.length) return '—';
-  return (vals.reduce((a,b) => a + b, 0) / vals.length).toFixed(2);
-}
-
-function renderJournal() {
-  const sel = document.getElementById('subjectSelect');
-  const prev = sel.value;
-  sel.innerHTML = state.subjects.map(s => `<option value="${escAttr(s.name)}">${esc(s.name)}</option>`).join('');
-  if (state.subjects.some(s => s.name === prev)) sel.value = prev;
-  const subject = sel.value;
-  const quarter = document.getElementById('quarterSelect').value;
-  const wrap = document.getElementById('journalWrap');
-
-  if (!state.students.length || !state.subjects.length) {
-    wrap.innerHTML = '<p class="empty">Добавьте учеников и предметы.</p>'; return;
-  }
-  if (!subject) { wrap.innerHTML = '<p class="empty">Выберите предмет.</p>'; return; }
-
-  const dates = Object.keys(state.lessons)
-    .filter(k => k.split('||')[0] === subject && state.lessons[k].quarter === quarter)
-    .map(k => k.split('||')[1]).sort();
-
-  let html = '<table><thead><tr><th style="text-align:left">Ученик</th>';
-  dates.forEach(d => {
-    const lesson = state.lessons[subject + '||' + d] || {};
-    html += `<th>${fmtDate(d)}${lesson.topic ? `<span class="topic-tag">${esc(lesson.topic)}</span>` : ''}${lesson.hw ? `<span class="topic-tag">ДЗ: ${esc(lesson.hw)}</span>` : ''}</th>`;
-  });
-  html += '<th>Средний</th><th>Итоговая</th></tr></thead><tbody>';
-  state.students.forEach(st => {
-    html += `<tr><td class="name">${esc(st.name)}</td>`;
-    dates.forEach(d => {
-      const val = state.grades[st.name + '||' + subject + '||' + d] || '';
-      html += `<td><input class="grade-input" value="${escAttr(val)}"
-        onchange="setGrade('${escAttr(st.name)}','${escAttr(subject)}','${d}', this.value)"
-        onkeydown="if(event.key==='Enter'){this.blur()}"></td>`;
-    });
-    const fin = state.finals[st.name + '||' + subject + '||' + quarter] || '';
-    html += `<td class="avg">${averageFor(st.name, subject, quarter, dates)}</td>`;
-    html += `<td><input class="grade-input final" value="${escAttr(fin)}"
-      onchange="setFinal('${escAttr(st.name)}','${escAttr(subject)}','${quarter}', this.value)"
-      onkeydown="if(event.key==='Enter'){this.blur()}"></td></tr>`;
-  });
-  html += '</tbody></table>';
-  wrap.innerHTML = html;
-}
-
-function renderTeacher() {
-  renderStudentList();
-  renderSubjectList();
-  renderJournal();
-}
-
-function renderStudent() {
-  const name = currentUser.name;
-  document.getElementById('studentTitle').textContent = name;
-  const box = document.getElementById('studentJournal');
-  if (!state.subjects.length) { box.innerHTML = '<p class="empty">Предметов нет.</p>'; return; }
-
-  let html = '';
-  state.subjects.forEach(sub => {
-    const subject = sub.name;
-    const datesByQuarter = {};
-    Object.keys(state.lessons).forEach(k => {
-      const [s, d] = k.split('||');
-      if (s !== subject) return;
-      const q = state.lessons[k].quarter || '2';
-      (datesByQuarter[q] = datesByQuarter[q] || []).push(d);
-    });
-    Object.keys(datesByQuarter).forEach(q => {
-      datesByQuarter[q].sort();
-      const dates = datesByQuarter[q];
-      html += `<h3 style="margin:12px 0 6px;font-size:1rem">${esc(subject)} — ${q} четверть</h3>`;
-      html += '<div class="table-wrap"><table><thead><tr><th>Дата</th><th>Оценка</th><th>Тема</th><th>ДЗ</th></tr></thead><tbody>';
-      dates.forEach(d => {
-        const g = state.grades[name + '||' + subject + '||' + d];
-        const lesson = state.lessons[subject + '||' + d] || {};
-        html += `<tr><td>${fmtDate(d)}</td><td>`;
-        if (g === 'Н') html += '<span class="grade-badge gN">Н</span>';
-        else if (g) html += `<span class="grade-badge g${g}">${g}</span>`;
-        else html += '—';
-        html += `</td><td>${esc(lesson.topic || '')}</td><td>${esc(lesson.hw || '')}</td></tr>`;
-      });
-      html += '</tbody></table></div>';
-      html += `<p style="text-align:right;margin-top:4px">Средний: <b class="avg">${averageFor(name, subject, q, dates)}</b></p>`;
-    });
-  });
-  box.innerHTML = html || '<p class="empty">Пока нет данных.</p>';
-}
-
-function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function escAttr(s) { return esc(s).replace(/'/g, "\\'"); }
-function fmtDate(iso) { const [,m,d] = iso.split('-'); return d + '.' + m; }
-
-document.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && !document.getElementById('loginScreen').classList.contains('hidden')) login();
-});
-
-switchLoginTab('student');
-</script>
-</body>
-</html>
+  const quarter = document.getElementById('quarterSelect').
