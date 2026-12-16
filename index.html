@@ -30,9 +30,14 @@
     padding: 14px 0; border-bottom: 1px solid #dbe7f5; margin-bottom: 18px;
   }
   .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; }
-  .logo .dot { width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #0d4cd3, #2b8cff); }
+  .logo .dot {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: linear-gradient(135deg, #0d4cd3, #2b8cff);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 10px rgba(13,76,211,.35);
+  }
+  .logo .dot svg { width: 26px; height: 26px; }
   .logo .brand { color: #0d4cd3; }
-  .header-right { display: flex; align-items: center; gap: 14px; color: #475569; font-size: .9rem; }
 
   h1 { font-size: 1.55rem; text-align: center; margin-bottom: 4px; color: #0f172a; }
   .subtitle { text-align: center; color: #64748b; margin-bottom: 20px; font-size: .95rem; }
@@ -120,9 +125,30 @@
 </head>
 <body>
 
-<!-- HEADER (без «ДС» и без «Пользователям») -->
+<!-- HEADER -->
 <div class="header">
-  <div class="logo"><div class="dot"></div><span class="brand">ГосДневник</span></div>
+  <div class="logo">
+    <div class="dot">
+      <!-- Герб России (упрощённый SVG) -->
+      <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <path d="M32 5 L57 15 L57 36 C57 49 46 57 32 61 C18 57 7 49 7 36 L7 15 Z"
+              fill="#ffffff" stroke="#c9dcff" stroke-width="2"/>
+        <path d="M32 10 L51 18 L51 36 C51 46 43 53 32 56 C21 53 13 46 13 36 L13 18 Z"
+              fill="#f2f7ff"/>
+        <g fill="#0d4cd3">
+          <circle cx="25" cy="27" r="3.3"/>
+          <circle cx="39" cy="27" r="3.3"/>
+          <path d="M25 30 L39 30 L37 34 L35 32 L32 34 L29 32 L27 34 Z"/>
+          <path d="M16 33 L25 35 L23 39 L16 37 Z"/>
+          <path d="M48 33 L39 35 L41 39 L48 37 Z"/>
+          <path d="M32 35 L34 43 L32 48 L30 43 Z"/>
+          <path d="M27 50 L32 46 L37 50 L32 52 Z"/>
+        </g>
+        <path d="M24 12 L32 9 L40 12 L38 16 L32 14 L26 16 Z" fill="#0d4cd3" opacity=".85"/>
+      </svg>
+    </div>
+    <span class="brand">ГосДневник</span>
+  </div>
 </div>
 
 <div id="loadingScreen" class="card login-box">
