@@ -2,286 +2,344 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Журнал оценок</title>
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
-background: linear-gradient(180deg, #e9f1fb 0%, #f4f8ff 35%, #ffffff 100%);
-color: #0f172a; min-height: 100vh; padding: 0 16px 60px; max-width: 1300px; margin: 0 auto;
-position: relative;
-}
-body::before {
-content: ""; position: fixed; inset: 0; z-index: -2;
-background:
-radial-gradient(900px 500px at 80% -10%, rgba(0, 91, 255, 0.18), transparent 60%),
-radial-gradient(700px 420px at 10% 15%, rgba(0, 170, 255, 0.14), transparent 60%),
-radial-gradient(600px 400px at 50% 110%, rgba(120, 160, 255, 0.12), transparent 60%);
-}
-body::after {
-content: ""; position: fixed; inset: 0; z-index: -1;
-background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900'><path fill='none' stroke='%23005bff' stroke-opacity='0.10' stroke-width='2' d='M0 620 C240 520 420 760 720 640 C1020 520 1180 700 1440 600'/><path fill='none' stroke='%2300aaff' stroke-opacity='0.08' stroke-width='2' d='M0 720 C260 640 460 860 760 730 C1060 600 1220 800 1440 700'/></svg>");
-background-size: cover; background-position: center; pointer-events: none;
-}
-.header {
-display: flex; align-items: center; justify-content: space-between;
-padding: 14px 0; border-bottom: 1px solid #dbe7f5; margin-bottom: 18px;
-}
-.logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; }
-.logo .dot {
-width: 34px; height: 34px; border-radius: 8px;
-background: linear-gradient(135deg, #0d4cd3, #2b8cff);
-display: flex; align-items: center; justify-content: center;
-box-shadow: 0 3px 10px rgba(13,76,211,.35);
-}
-.logo .dot svg { width: 24px; height: 24px; }
-.logo .brand { color: #0d4cd3; }
-.header-right { display: flex; align-items: center; gap: 14px; color: #475569; font-size: .9rem; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    background: linear-gradient(180deg, #e9f1fb 0%, #f4f8ff 35%, #ffffff 100%);
+    color: #0f172a; min-height: 100vh; padding: 0 16px 60px; max-width: 1300px; margin: 0 auto;
+    position: relative;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -2;
+    background:
+      radial-gradient(900px 500px at 80% -10%, rgba(0, 91, 255, 0.18), transparent 60%),
+      radial-gradient(700px 420px at 10% 15%, rgba(0, 170, 255, 0.14), transparent 60%),
+      radial-gradient(600px 400px at 50% 110%, rgba(120, 160, 255, 0.12), transparent 60%);
+  }
+  body::after {
+    content: ""; position: fixed; inset: 0; z-index: -1;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900'><path fill='none' stroke='%23005bff' stroke-opacity='0.10' stroke-width='2' d='M0 620 C240 520 420 760 720 640 C1020 520 1180 700 1440 600'/><path fill='none' stroke='%2300aaff' stroke-opacity='0.08' stroke-width='2' d='M0 720 C260 640 460 860 760 730 C1060 600 1220 800 1440 700'/></svg>");
+    background-size: cover; background-position: center; pointer-events: none;
+  }
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 0; border-bottom: 1px solid #dbe7f5; margin-bottom: 18px;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; }
+  .logo .dot {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: linear-gradient(135deg, #0d4cd3, #2b8cff);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 10px rgba(13,76,211,.35);
+  }
+  .logo .dot svg { width: 24px; height: 24px; }
+  .logo .brand { color: #0d4cd3; }
+  .header-right { display: flex; align-items: center; gap: 14px; color: #475569; font-size: .9rem; }
 
-h1 { font-size: 1.55rem; text-align: center; margin-bottom: 4px; color: #0f172a; }
-.subtitle { text-align: center; color: #64748b; margin-bottom: 20px; font-size: .95rem; }
-.card {
-background: rgba(255,255,255,.96); border-radius: 16px; padding: 18px; margin-bottom: 16px;
-box-shadow: 0 6px 24px rgba(13,76,211,.08); border: 1px solid #e3ecf7;
-transition: box-shadow .15s;
-}
-.card:hover { box-shadow: 0 10px 30px rgba(13,76,211,.12); }
-label { display: block; font-size: .85rem; color: #64748b; margin-bottom: 4px; }
-input, select {
-padding: 10px 12px; border: 1px solid #cdd7e3; border-radius: 10px;
-font-size: .95rem; font-family: inherit; background: #fff; color: #0f172a;
-transition: border-color .15s, box-shadow .15s;
-}
-input:focus, select:focus { outline: none; border-color: #0d4cd3; box-shadow: 0 0 0 3px rgba(13,76,211,.15); }
-.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
-button {
-background: #0d4cd3; color: #fff; border: none; padding: 10px 18px; border-radius: 10px;
-font-size: .95rem; cursor: pointer; font-weight: 500;
-box-shadow: 0 4px 14px rgba(13,76,211,.30);
-transition: background .15s, transform .1s;
-}
-button:hover { background: #0b3fae; }
-button:active { transform: translateY(1px); }
-button:disabled { opacity: .6; cursor: not-allowed; }
-button.secondary { background: #e6eefc; color: #0d4cd3; box-shadow: none; }
-button.secondary:hover { background: #d9e6fa; }
-button.danger { background: #fde8e8; color: #b42318; padding: 4px 10px; font-size: .8rem; box-shadow: none; }
-button.danger:hover { background: #f5d5d2; }
-h2 { font-size: 1.05rem; margin-bottom: 12px; color: #0f172a; }
-.table-wrap { overflow-x: auto; position: relative; border-radius: 12px; }
-table { width: 100%; border-collapse: collapse; font-size: .85rem; min-width: 700px; table-layout: fixed; }
-th, td { padding: 6px 4px; border-bottom: 1px solid #e3ecf7; text-align: center; }
-th { color: #475569; font-weight: 600; font-size: .75rem; white-space: nowrap; position: sticky; top: 0; z-index: 1; background: #eaf1fd; }
-td.name { text-align: left; font-weight: 500; white-space: nowrap; width: 150px; }
-table th:first-child,
-table td:first-child {
-position: sticky; left: 0; background: #f5f9ff; z-index: 2;
-box-shadow: 2px 0 6px rgba(0,0,0,.06);
-}
-table th:first-child { z-index: 3; background: #eaf1fd; }
-.grade-input {
-width: 44px; padding: 3px; text-align: center; border: 1px solid #cdd7e3;
-border-radius: 6px; font-size: .85rem; text-transform: uppercase; background: #fff;
-}
-.grade-input:focus { outline: none; border-color: #0d4cd3; box-shadow: 0 0 0 2px rgba(13,76,211,.2); }
-.avg { font-weight: 700; color: #0d4cd3; }
-.final { font-weight: 700; color: #1e7e34; }
-.empty { text-align: center; color: #94a3b8; padding: 20px; font-style: italic; }
-.hint { font-size: .8rem; color: #94a3b8; margin-top: 8px; }
-.grade-badge { display: inline-block; min-width: 30px; padding: 5px 8px; border-radius: 8px; font-weight: 700; font-size: .9rem; }
-.g5 { background: #d4f5dd; color: #1e7e34; }
-.g4 { background: #dbeafe; color: #1d4ed8; }
-.g3 { background: #fff3cd; color: #946c00; }
-.g2 { background: #fde2e1; color: #b42318; }
-.gN { background: #e4e6eb; color: #65676b; }
-.hidden { display: none !important; }
-.login-box { max-width: 460px; margin: 30px auto; }
-.error { color: #b42318; font-size: .85rem; margin-top: 8px; }
-.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 8px; flex-wrap: wrap; }
-.who { font-size: .9rem; color: #475569; font-weight: 500; }
-.note { background: #fff7e0; border-radius: 8px; padding: 10px 12px; font-size: .85rem; color: #946c00; margin-bottom: 12px; }
-.student-list-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #e3ecf7; }
-.student-list-item:last-child { border-bottom: none; }
-.badge-login { background: #eaf1fd; padding: 2px 8px; border-radius: 6px; font-size: .8rem; color: #475569; margin-left: 8px; }
-.login-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
-.login-tab {
-flex: 1; padding: 12px; border-radius: 12px; border: 2px solid #e3ecf7;
-background: #f4f8ff; color: #64748b; font-weight: 600; cursor: pointer; font-size: .95rem;
-transition: all .15s;
-}
-.login-tab:hover { background: #e6eefc; }
-.login-tab.active-teacher { background: #e6eefc; border-color: #0d4cd3; color: #0d4cd3; }
-.login-tab.active-student { background: #eaf7ec; border-color: #1e7e34; color: #1e7e34; }
-.topic-tag { font-size: .72rem; color: #475569; background: #eaf1fd; padding: 3px 6px; border-radius: 6px; margin-top: 3px; display: block; }
-.date-del { background: none; color: #c0392b; padding: 0 4px; font-size: .85rem; cursor: pointer; border: none; }
-.date-del:hover { color: #a5281b; }
+  h1 { font-size: 1.55rem; text-align: center; margin-bottom: 4px; color: #0f172a; }
+  .subtitle { text-align: center; color: #64748b; margin-bottom: 20px; font-size: .95rem; }
+  .card {
+    background: rgba(255,255,255,.96); border-radius: 16px; padding: 18px; margin-bottom: 16px;
+    box-shadow: 0 6px 24px rgba(13,76,211,.08); border: 1px solid #e3ecf7;
+    transition: box-shadow .15s;
+  }
+  .card:hover { box-shadow: 0 10px 30px rgba(13,76,211,.12); }
+  label { display: block; font-size: .85rem; color: #64748b; margin-bottom: 4px; }
+  input, select {
+    padding: 10px 12px; border: 1px solid #cdd7e3; border-radius: 10px;
+    font-size: .95rem; font-family: inherit; background: #fff; color: #0f172a;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus, select:focus { outline: none; border-color: #0d4cd3; box-shadow: 0 0 0 3px rgba(13,76,211,.15); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+  button {
+    background: #0d4cd3; color: #fff; border: none; padding: 10px 18px; border-radius: 10px;
+    font-size: .95rem; cursor: pointer; font-weight: 500;
+    box-shadow: 0 4px 14px rgba(13,76,211,.30);
+    transition: background .15s, transform .1s;
+  }
+  button:hover { background: #0b3fae; }
+  button:active { transform: translateY(1px); }
+  button:disabled { opacity: .6; cursor: not-allowed; }
+  button.secondary { background: #e6eefc; color: #0d4cd3; box-shadow: none; }
+  button.secondary:hover { background: #d9e6fa; }
+  button.danger { background: #fde8e8; color: #b42318; padding: 4px 10px; font-size: .8rem; box-shadow: none; }
+  button.danger:hover { background: #f5d5d2; }
+  h2 { font-size: 1.05rem; margin-bottom: 12px; color: #0f172a; }
+  .table-wrap { overflow-x: auto; position: relative; border-radius: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: .85rem; min-width: 700px; table-layout: fixed; }
+  th, td { padding: 6px 4px; border-bottom: 1px solid #e3ecf7; text-align: center; }
+  th { color: #475569; font-weight: 600; font-size: .75rem; white-space: nowrap; position: sticky; top: 0; z-index: 1; background: #eaf1fd; }
+  td.name { text-align: left; font-weight: 500; white-space: nowrap; width: 150px; }
+  table th:first-child,
+  table td:first-child {
+    position: sticky; left: 0; background: #f5f9ff; z-index: 2;
+    box-shadow: 2px 0 6px rgba(0,0,0,.06);
+  }
+  table th:first-child { z-index: 3; background: #eaf1fd; }
+  .avg { font-weight: 700; color: #0d4cd3; }
+  .final { font-weight: 700; color: #1e7e34; }
+  .empty { text-align: center; color: #94a3b8; padding: 20px; font-style: italic; }
+  .hint { font-size: .8rem; color: #94a3b8; margin-top: 8px; }
+  .grade-badge { display: inline-block; min-width: 30px; padding: 5px 8px; border-radius: 8px; font-weight: 700; font-size: .9rem; }
+  .g5 { background: #d4f5dd; color: #1e7e34; }
+  .g4 { background: #dbeafe; color: #1d4ed8; }
+  .g3 { background: #fff3cd; color: #946c00; }
+  .g2 { background: #fde2e1; color: #b42318; }
+  .gN { background: #e4e6eb; color: #65676b; }
+  .hidden { display: none !important; }
+  .login-box { max-width: 460px; margin: 30px auto; }
+  .error { color: #b42318; font-size: .85rem; margin-top: 8px; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 8px; flex-wrap: wrap; }
+  .who { font-size: .9rem; color: #475569; font-weight: 500; }
+  .note { background: #fff7e0; border-radius: 8px; padding: 10px 12px; font-size: .85rem; color: #946c00; margin-bottom: 12px; }
+  .student-list-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #e3ecf7; }
+  .student-list-item:last-child { border-bottom: none; }
+  .badge-login { background: #eaf1fd; padding: 2px 8px; border-radius: 6px; font-size: .8rem; color: #475569; margin-left: 8px; }
+  .login-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+  .login-tab {
+    flex: 1; padding: 12px; border-radius: 12px; border: 2px solid #e3ecf7;
+    background: #f4f8ff; color: #64748b; font-weight: 600; cursor: pointer; font-size: .95rem;
+    transition: all .15s;
+  }
+  .login-tab:hover { background: #e6eefc; }
+  .login-tab.active-teacher { background: #e6eefc; border-color: #0d4cd3; color: #0d4cd3; }
+  .login-tab.active-student { background: #eaf7ec; border-color: #1e7e34; color: #1e7e34; }
+  .topic-tag { font-size: .72rem; color: #475569; background: #eaf1fd; padding: 3px 6px; border-radius: 6px; margin-top: 3px; display: block; }
+  .date-del { background: none; color: #c0392b; padding: 0 4px; font-size: .85rem; cursor: pointer; border: none; }
+  .date-del:hover { color: #a5281b; }
 
-.subjects-pick {
-display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 8px;
-border: 1px solid #cdd7e3; border-radius: 10px; background: #fff; min-height: 42px;
-}
-.subjects-pick label {
-display: inline-flex; align-items: center; gap: 4px;
-margin: 0; padding: 3px 8px; border-radius: 8px; font-size: .85rem;
-background: #f4f8ff; color: #0f172a; cursor: pointer;
-}
-.subjects-pick input[type=checkbox] { width: auto; margin: 0; }
+  .subjects-pick {
+    display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 8px;
+    border: 1px solid #cdd7e3; border-radius: 10px; background: #fff; min-height: 42px;
+  }
+  .subjects-pick label {
+    display: inline-flex; align-items: center; gap: 4px;
+    margin: 0; padding: 3px 8px; border-radius: 8px; font-size: .85rem;
+    background: #f4f8ff; color: #0f172a; cursor: pointer;
+  }
+  .subjects-pick input[type=checkbox] { width: auto; margin: 0; }
 
-@media (max-width: 600px) {
-body { padding: 0 10px 40px; }
-.card { padding: 12px; border-radius: 14px; }
-h1 { font-size: 1.3rem; }
-.header { padding: 10px 0; }
-}
+  /* Кнопки оценок вместо input (не вызывают клавиатуру) */
+  .grade-btn {
+    min-width: 44px; height: 34px; padding: 0 8px; border-radius: 8px;
+    border: 1px solid #cdd7e3; background: #fff; color: #0f172a;
+    font-weight: 700; font-size: .9rem; cursor: pointer;
+    box-shadow: none; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .grade-btn:hover { background: #f4f8ff; }
+  .grade-btn.g5 { background: #d4f5dd; color: #1e7e34; border-color: #b6e6c4; }
+  .grade-btn.g4 { background: #dbeafe; color: #1d4ed8; border-color: #bfdbfe; }
+  .grade-btn.g3 { background: #fff3cd; color: #946c00; border-color: #ffe69c; }
+  .grade-btn.g2 { background: #fde2e1; color: #b42318; border-color: #f8c4c2; }
+  .grade-btn.gN { background: #e4e6eb; color: #65676b; border-color: #d0d2d6; }
+  .grade-btn.final { border-width: 2px; border-color: #1e7e34; }
+
+  /* Всплывающее окно выбора оценки */
+  .grade-popup-overlay {
+    position: fixed; inset: 0; background: rgba(15,23,42,.35);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1000; padding: 16px;
+  }
+  .grade-popup {
+    background: #fff; border-radius: 16px; padding: 16px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.25); max-width: 340px; width: 100%;
+    animation: popIn .15s ease-out;
+  }
+  @keyframes popIn {
+    from { transform: scale(.92); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .grade-popup-title {
+    font-size: .95rem; font-weight: 600; margin-bottom: 12px;
+    color: #0f172a; text-align: center;
+  }
+  .grade-popup-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  }
+  .grade-popup-grid button {
+    padding: 14px 0; font-size: 1.1rem; font-weight: 700;
+    border-radius: 10px; box-shadow: none;
+  }
+  .grade-popup-grid .p5 { background: #d4f5dd; color: #1e7e34; }
+  .grade-popup-grid .p5:hover { background: #b6e6c4; }
+  .grade-popup-grid .p4 { background: #dbeafe; color: #1d4ed8; }
+  .grade-popup-grid .p4:hover { background: #bfdbfe; }
+  .grade-popup-grid .p3 { background: #fff3cd; color: #946c00; }
+  .grade-popup-grid .p3:hover { background: #ffe69c; }
+  .grade-popup-grid .p2 { background: #fde2e1; color: #b42318; }
+  .grade-popup-grid .p2:hover { background: #f8c4c2; }
+  .grade-popup-grid .pN { background: #e4e6eb; color: #65676b; }
+  .grade-popup-grid .pN:hover { background: #d0d2d6; }
+  .grade-popup-grid .pClear { background: #f1f5f9; color: #64748b; }
+  .grade-popup-grid .pClear:hover { background: #e2e8f0; }
+
+  @media (max-width: 600px) {
+    body { padding: 0 10px 40px; }
+    .card { padding: 12px; border-radius: 14px; }
+    h1 { font-size: 1.3rem; }
+    .header { padding: 10px 0; }
+    .grade-btn { min-width: 38px; height: 32px; font-size: .85rem; }
+  }
 </style>
 </head>
 <body>
 
 <!-- HEADER -->
 <div class="header">
-<div class="logo">
-<div class="dot">
-<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-<g fill="#ffffff">
-<path d="M8 30 C14 22 22 24 26 30 C24 24 18 20 10 22 Z"/>
-<path d="M56 30 C50 22 42 24 38 30 C40 24 46 20 54 22 Z"/>
-<circle cx="26" cy="22" r="3"/>
-<circle cx="38" cy="22" r="3"/>
-<path d="M23 22 L19 24 L23 25 Z"/>
-<path d="M41 22 L45 24 L41 25 Z"/>
-<path d="M32 20 L38 30 L36 42 L32 46 L28 42 L26 30 Z"/>
-<path d="M26 18 L28 14 L30 18 Z"/>
-<path d="M34 18 L36 14 L38 18 Z"/>
-<path d="M32 44 L34 52 L32 56 L30 52 Z"/>
-</g>
-<circle cx="22" cy="36" r="1.8" fill="#ffffff"/>
-<circle cx="42" cy="36" r="1.8" fill="#ffffff"/>
-</svg>
-</div>
-<span class="brand">ГосДневник</span>
-</div>
+  <div class="logo">
+    <div class="dot">
+      <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <g fill="#ffffff">
+          <path d="M8 30 C14 22 22 24 26 30 C24 24 18 20 10 22 Z"/>
+          <path d="M56 30 C50 22 42 24 38 30 C40 24 46 20 54 22 Z"/>
+          <circle cx="26" cy="22" r="3"/>
+          <circle cx="38" cy="22" r="3"/>
+          <path d="M23 22 L19 24 L23 25 Z"/>
+          <path d="M41 22 L45 24 L41 25 Z"/>
+          <path d="M32 20 L38 30 L36 42 L32 46 L28 42 L26 30 Z"/>
+          <path d="M26 18 L28 14 L30 18 Z"/>
+          <path d="M34 18 L36 14 L38 18 Z"/>
+          <path d="M32 44 L34 52 L32 56 L30 52 Z"/>
+        </g>
+        <circle cx="22" cy="36" r="1.8" fill="#ffffff"/>
+        <circle cx="42" cy="36" r="1.8" fill="#ffffff"/>
+      </svg>
+    </div>
+    <span class="brand">ГосДневник</span>
+  </div>
 </div>
 
 <div id="loadingScreen" class="card login-box">
-<h1>Журнал оценок</h1>
-<p class="subtitle" id="loadingText">Подключение к облаку...</p>
+  <h1>Журнал оценок</h1>
+  <p class="subtitle" id="loadingText">Подключение к облаку...</p>
 </div>
 
 <!-- LOGIN -->
 <div id="loginScreen" class="hidden">
-<h1>Журнал оценок</h1>
-<p class="subtitle">Вход в систему</p>
-<div class="card login-box">
-<div class="login-tabs">
-<button type="button" class="login-tab active-student" id="tabStudentLogin" onclick="switchLoginTab('student')">🎓 Ученик</button>
-<button type="button" class="login-tab" id="tabTeacherLogin" onclick="switchLoginTab('teacher')">👩‍🏫 Учитель</button>
-</div>
-<label>Логин или телефон</label>
-<input id="loginUser" style="width:100%;margin-bottom:12px" placeholder="Логин или номер телефона">
-<label>Пароль</label>
-<input id="loginPass" type="password" style="width:100%;margin-bottom:12px" placeholder="Введите пароль">
-<button type="button" id="loginBtn" onclick="login()" style="width:100%">Войти</button>
-<p id="loginError" class="error hidden"></p>
-<p class="hint" id="loginHintStudent">Вход для ученика: по логину или номеру телефона.</p>
-<p class="hint hidden" id="loginHintTeacher">Администратор: <b>Administrator991</b> / <b>Admin2026!</b></p>
-</div>
+  <h1>Журнал оценок</h1>
+  <p class="subtitle">Вход в систему</p>
+  <div class="card login-box">
+    <div class="login-tabs">
+      <button type="button" class="login-tab active-student" id="tabStudentLogin" onclick="switchLoginTab('student')">🎓 Ученик</button>
+      <button type="button" class="login-tab" id="tabTeacherLogin" onclick="switchLoginTab('teacher')">👩‍🏫 Учитель</button>
+    </div>
+    <label>Логин или телефон</label>
+    <input id="loginUser" style="width:100%;margin-bottom:12px" placeholder="Логин или номер телефона">
+    <label>Пароль</label>
+    <input id="loginPass" type="password" style="width:100%;margin-bottom:12px" placeholder="Введите пароль">
+    <button type="button" id="loginBtn" onclick="login()" style="width:100%">Войти</button>
+    <p id="loginError" class="error hidden"></p>
+    <p class="hint" id="loginHintStudent">Вход для ученика: по логину или номеру телефона.</p>
+    <p class="hint hidden" id="loginHintTeacher">Администратор: <b>Administrator991</b> / <b>Admin2026!</b></p>
+  </div>
 </div>
 
 <!-- CHANGE CREDENTIALS -->
 <div id="changeScreen" class="hidden">
-<h1>Смена данных учителя</h1>
-<div class="card login-box">
-<div class="note" id="changeNote">Задайте новый логин и пароль.</div>
-<label>Новый логин</label>
-<input id="newLogin" style="width:100%;margin-bottom:10px">
-<label>Новый пароль</label>
-<input id="newPass" type="password" style="width:100%;margin-bottom:10px">
-<label>Повторите пароль</label>
-<input id="newPass2" type="password" style="width:100%;margin-bottom:10px">
-<button type="button" onclick="saveTeacherCreds()" style="width:100%">Сохранить</button>
-<p id="changeError" class="error hidden"></p>
-<button type="button" class="secondary" onclick="cancelChange()" style="width:100%;margin-top:8px" id="cancelChangeBtn">Отмена</button>
-</div>
+  <h1>Смена данных учителя</h1>
+  <div class="card login-box">
+    <div class="note" id="changeNote">Задайте новый логин и пароль.</div>
+    <label>Новый логин</label>
+    <input id="newLogin" style="width:100%;margin-bottom:10px">
+    <label>Новый пароль</label>
+    <input id="newPass" type="password" style="width:100%;margin-bottom:10px">
+    <label>Повторите пароль</label>
+    <input id="newPass2" type="password" style="width:100%;margin-bottom:10px">
+    <button type="button" onclick="saveTeacherCreds()" style="width:100%">Сохранить</button>
+    <p id="changeError" class="error hidden"></p>
+    <button type="button" class="secondary" onclick="cancelChange()" style="width:100%;margin-top:8px" id="cancelChangeBtn">Отмена</button>
+  </div>
 </div>
 
 <!-- APP -->
 <div id="appScreen" class="hidden">
-<div class="topbar">
-<div class="who"><span id="whoAmI"></span></div>
-<div>
-<button type="button" class="secondary" id="changeCredsBtn" onclick="openChange()">Сменить логин/пароль</button>
-<button type="button" class="secondary" onclick="logout()">Выйти</button>
-</div>
+  <div class="topbar">
+    <div class="who"><span id="whoAmI"></span></div>
+    <div>
+      <button type="button" class="secondary" id="changeCredsBtn" onclick="openChange()">Сменить логин/пароль</button>
+      <button type="button" class="secondary" onclick="logout()">Выйти</button>
+    </div>
+  </div>
+
+  <!-- TEACHER -->
+  <div id="teacherPanel">
+    <div class="card hidden" id="teachersCard">
+      <h2>👩‍🏫 Учителя</h2>
+      <div class="row" style="margin-bottom:12px">
+        <div style="flex:1;min-width:150px"><label>ФИО</label><input id="teacherName" placeholder="Петрова Анна" style="width:100%"></div>
+        <div style="min-width:110px"><label>Логин</label><input id="teacherLogin" placeholder="anna" style="width:100%"></div>
+        <div style="min-width:110px"><label>Пароль</label><input id="teacherPass" placeholder="12345" style="width:100%"></div>
+        <button type="button" onclick="addTeacher()">Добавить учителя</button>
+      </div>
+      <div style="margin-bottom:12px">
+        <label>Предметы учителя (до 5)</label>
+        <div class="subjects-pick" id="teacherSubjectsPick"></div>
+      </div>
+      <div id="teacherList"></div>
+      <p class="hint">Выберите до 5 предметов для учителя. Учитель увидит и сможет редактировать только свои предметы.</p>
+    </div>
+
+    <div class="card">
+      <h2>👥 Ученики</h2>
+      <div class="row" style="margin-bottom:12px">
+        <div style="flex:1;min-width:150px"><label>ФИО</label><input id="studentName" placeholder="Иванов Иван" style="width:100%"></div>
+        <div style="min-width:130px"><label>Телефон</label><input id="studentPhone" placeholder="+7..." style="width:100%"></div>
+        <div style="min-width:110px"><label>Логин</label><input id="studentLogin" placeholder="ivanov" style="width:100%"></div>
+        <div style="min-width:110px"><label>Пароль</label><input id="studentPass" placeholder="12345" style="width:100%"></div>
+        <button type="button" onclick="addStudent()">Добавить</button>
+      </div>
+      <div id="studentList"></div>
+    </div>
+
+    <div class="card">
+      <h2>📚 Предметы и уроки</h2>
+      <div class="row" style="margin-bottom:12px">
+        <div style="flex:1;min-width:150px" id="lessonSubjectWrap"><label>Предмет</label><input id="subjectName" placeholder="Алгебра" style="width:100%"></div>
+        <div style="min-width:130px"><label>Дата урока</label><input id="lessonDate" type="date" style="width:100%"></div>
+        <div style="min-width:140px"><label>Тема урока</label><input id="lessonTopic" placeholder="Квадратные уравнения" style="width:100%"></div>
+        <div style="min-width:140px"><label>Домашнее задание</label><input id="lessonHw" placeholder="№ 12–15" style="width:100%"></div>
+        <button type="button" onclick="addLesson()">Добавить урок</button>
+        <button type="button" class="secondary" id="addSubjectBtn" onclick="addSubject()">Добавить предмет</button>
+      </div>
+      <div id="subjectList"></div>
+    </div>
+
+    <div class="card">
+      <h2>📝 Журнал оценок</h2>
+      <div class="row" style="margin-bottom:12px">
+        <div style="min-width:160px" id="subjectSelectWrap"><label>Предмет</label><select id="subjectSelect" onchange="renderJournal()" style="width:100%"></select></div>
+        <div style="min-width:130px"><label>Четверть</label>
+          <select id="quarterSelect" onchange="renderJournal()" style="width:100%">
+            <option value="1">1 четверть</option>
+            <option value="2" selected>2 четверть</option>
+            <option value="3">3 четверть</option>
+            <option value="4">4 четверть</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap" id="journalWrap"></div>
+      <p class="hint">Нажмите на ячейку, чтобы выбрать оценку (2–5 или Н). Н не идёт в средний.</p>
+    </div>
+  </div>
+
+  <!-- STUDENT -->
+  <div id="studentPanel" class="hidden">
+    <h1>Мой дневник</h1>
+    <p class="subtitle" id="studentTitle"></p>
+    <div class="card" id="studentJournal"></div>
+  </div>
 </div>
 
-<!-- TEACHER -->
-<div id="teacherPanel">
-<div class="card hidden" id="teachersCard">
-<h2>👩‍🏫 Учителя</h2>
-<div class="row" style="margin-bottom:12px">
-<div style="flex:1;min-width:150px"><label>ФИО</label><input id="teacherName" placeholder="Петрова Анна" style="width:100%"></div>
-<div style="min-width:110px"><label>Логин</label><input id="teacherLogin" placeholder="anna" style="width:100%"></div>
-<div style="min-width:110px"><label>Пароль</label><input id="teacherPass" placeholder="12345" style="width:100%"></div>
-<button type="button" onclick="addTeacher()">Добавить учителя</button>
-</div>
-<div style="margin-bottom:12px">
-<label>Предметы учителя (до 5)</label>
-<div class="subjects-pick" id="teacherSubjectsPick"></div>
-</div>
-<div id="teacherList"></div>
-<p class="hint">Выберите до 5 предметов для учителя. Учитель увидит и сможет редактировать только свои предметы.</p>
-</div>
-
-<div class="card">
-<h2>👥 Ученики</h2>
-<div class="row" style="margin-bottom:12px">
-<div style="flex:1;min-width:150px"><label>ФИО</label><input id="studentName" placeholder="Иванов Иван" style="width:100%"></div>
-<div style="min-width:130px"><label>Телефон</label><input id="studentPhone" placeholder="+7..." style="width:100%"></div>
-<div style="min-width:110px"><label>Логин</label><input id="studentLogin" placeholder="ivanov" style="width:100%"></div>
-<div style="min-width:110px"><label>Пароль</label><input id="studentPass" placeholder="12345" style="width:100%"></div>
-<button type="button" onclick="addStudent()">Добавить</button>
-</div>
-<div id="studentList"></div>
-</div>
-
-<div class="card">
-<h2>📚 Предметы и уроки</h2>
-<div class="row" style="margin-bottom:12px">
-<div style="flex:1;min-width:150px" id="lessonSubjectWrap"><label>Предмет</label><input id="subjectName" placeholder="Алгебра" style="width:100%"></div>
-<div style="min-width:130px"><label>Дата урока</label><input id="lessonDate" type="date" style="width:100%"></div>
-<div style="min-width:140px"><label>Тема урока</label><input id="lessonTopic" placeholder="Квадратные уравнения" style="width:100%"></div>
-<div style="min-width:140px"><label>Домашнее задание</label><input id="lessonHw" placeholder="№ 12–15" style="width:100%"></div>
-<button type="button" onclick="addLesson()">Добавить урок</button>
-<button type="button" class="secondary" id="addSubjectBtn" onclick="addSubject()">Добавить предмет</button>
-</div>
-<div id="subjectList"></div>
-</div>
-
-<div class="card">
-<h2>📝 Журнал оценок</h2>
-<div class="row" style="margin-bottom:12px">
-<div style="min-width:160px" id="subjectSelectWrap"><label>Предмет</label><select id="subjectSelect" onchange="renderJournal()" style="width:100%"></select></div>
-<div style="min-width:130px"><label>Четверть</label>
-<select id="quarterSelect" onchange="renderJournal()" style="width:100%">
-<option value="1">1 четверть</option>
-<option value="2" selected>2 четверть</option>
-<option value="3">3 четверть</option>
-<option value="4">4 четверть</option>
-</select>
-</div>
-</div>
-<div class="table-wrap" id="journalWrap"></div>
-<p class="hint">Оценки: 2–5 или Н (нет на уроке). Н не идёт в средний. Итоговая — вручную в поле.</p>
-</div>
-</div>
-
-<!-- STUDENT -->
-<div id="studentPanel" class="hidden">
-<h1>Мой дневник</h1>
-<p class="subtitle" id="studentTitle"></p>
-<div class="card" id="studentJournal"></div>
-</div>
+<!-- POPUP ДЛЯ ВЫБОРА ОЦЕНКИ -->
+<div id="gradePopupOverlay" class="grade-popup-overlay hidden">
+  <div class="grade-popup" id="gradePopup">
+    <div class="grade-popup-title" id="gradePopupTitle"></div>
+    <div class="grade-popup-grid" id="gradePopupGrid"></div>
+  </div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -289,13 +347,13 @@ h1 { font-size: 1.3rem; }
 
 <script>
 const firebaseConfig = {
-apiKey: "AIzaSyCIQ0MwIYJeReSJNHBJZoVUWuZT19MIzJs",
-authDomain: "gradebook-43c33.firebaseapp.com",
-databaseURL: "https://gradebook-43c33-default-rtdb.europe-west1.firebasedatabase.app",
-projectId: "gradebook-43c33",
-storageBucket: "gradebook-43c33.firebasestorage.app",
-messagingSenderId: "231915836580",
-appId: "1:231915836580:web:4d9946b50dd97fe256c231"
+  apiKey: "AIzaSyCIQ0MwIYJeReSJNHBJZoVUWuZT19MIzJs",
+  authDomain: "gradebook-43c33.firebaseapp.com",
+  databaseURL: "https://gradebook-43c33-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "gradebook-43c33",
+  storageBucket: "gradebook-43c33.firebasestorage.app",
+  messagingSenderId: "231915836580",
+  appId: "1:231915836580:web:4d9946b50dd97fe256c231"
 };
 
 firebase.initializeApp(firebaseConfig);
@@ -310,521 +368,569 @@ let currentUser = null;
 let saveTimer = null;
 let isSaving = false;
 
-// Таймаут подключения (10 сек)
 const loadTimeout = setTimeout(() => {
-const lt = document.getElementById('loadingText');
-if (lt) lt.innerHTML = 'Не удалось подключиться к Firebase.<br><small>Проверьте интернет или включите VPN.</small>';
+  const lt = document.getElementById('loadingText');
+  if (lt) lt.innerHTML = 'Не удалось подключиться к Firebase.<br><small>Проверьте интернет или включите VPN.</small>';
 }, 10000);
 
 stateRef.once('value').then(snap => {
-clearTimeout(loadTimeout);
-if (snap.val()) {
-state = snap.val();
-} else {
-state = {
-teachers: [{ name: 'Администратор', login: ADMIN_LOGIN, pass: ADMIN_PASS, admin: true, subjects: [] }],
-students: [], subjects: [], lessons: {}, grades: {}, finals: {}
-};
-stateRef.set(state);
-}
-normalize();
-document.getElementById('loadingScreen').classList.add('hidden');
-document.getElementById('loginScreen').classList.remove('hidden');
-renderTeacherSubjectsPick();
+  clearTimeout(loadTimeout);
+  if (snap.val()) {
+    state = snap.val();
+  } else {
+    state = {
+      teachers: [{ name: 'Администратор', login: ADMIN_LOGIN, pass: ADMIN_PASS, admin: true, subjects: [] }],
+      students: [], subjects: [], lessons: {}, grades: {}, finals: {}
+    };
+    stateRef.set(state);
+  }
+  normalize();
+  document.getElementById('loadingScreen').classList.add('hidden');
+  document.getElementById('loginScreen').classList.remove('hidden');
+  renderTeacherSubjectsPick();
 }).catch(err => {
-clearTimeout(loadTimeout);
-document.getElementById('loadingText').innerHTML =
-'Ошибка подключения: ' + (err.message || 'проверьте сеть / правила Firebase') +
-'<br><small>Попробуйте VPN или проверьте правила Realtime Database.</small>';
+  clearTimeout(loadTimeout);
+  document.getElementById('loadingText').innerHTML =
+    'Ошибка подключения: ' + (err.message || 'проверьте сеть / правила Firebase') +
+    '<br><small>Попробуйте VPN или проверьте правила Realtime Database.</small>';
 });
 
 stateRef.on('value', snap => {
-if (!snap.val() || isSaving) return;
-state = snap.val();
-normalize();
-renderTeacherSubjectsPick();
-if (currentUser && currentUser.role === 'teacher') renderTeacher();
-if (currentUser && currentUser.role === 'student') renderStudent();
+  if (!snap.val() || isSaving) return;
+  state = snap.val();
+  normalize();
+  renderTeacherSubjectsPick();
+  if (currentUser && currentUser.role === 'teacher') renderTeacher();
+  if (currentUser && currentUser.role === 'student') renderStudent();
 });
 
 function normalize() {
-if (!state.teachers || !state.teachers.length)
-state.teachers = [{ name: 'Администратор', login: ADMIN_LOGIN, pass: ADMIN_PASS, admin: true, subjects: [] }];
-if (!state.teachers.some(t => t.admin)) state.teachers[0].admin = true;
-state.teachers.forEach(t => {
-if (typeof t.admin === 'undefined') t.admin = false;
-if (!t.subjects) {
-if (t.subject) t.subjects = [t.subject];
-else t.subjects = [];
-}
-});
-if (!state.students) state.students = [];
-if (!state.subjects) state.subjects = [];
-if (!state.lessons) state.lessons = {};
-if (!state.grades) state.grades = {};
-if (!state.finals) state.finals = {};
+  if (!state.teachers || !state.teachers.length)
+    state.teachers = [{ name: 'Администратор', login: ADMIN_LOGIN, pass: ADMIN_PASS, admin: true, subjects: [] }];
+  if (!state.teachers.some(t => t.admin)) state.teachers[0].admin = true;
+  state.teachers.forEach(t => {
+    if (typeof t.admin === 'undefined') t.admin = false;
+    if (!t.subjects) {
+      if (t.subject) t.subjects = [t.subject];
+      else t.subjects = [];
+    }
+  });
+  if (!state.students) state.students = [];
+  if (!state.subjects) state.subjects = [];
+  if (!state.lessons) state.lessons = {};
+  if (!state.grades) state.grades = {};
+  if (!state.finals) state.finals = {};
 }
 
 function save() {
-isSaving = true;
-clearTimeout(saveTimer);
-saveTimer = setTimeout(() => {
-stateRef.set(state).finally(() => setTimeout(() => isSaving = false, 500));
-}, 300);
+  isSaving = true;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    stateRef.set(state).finally(() => setTimeout(() => isSaving = false, 500));
+  }, 300);
 }
 window.addEventListener('beforeunload', () => { if (state) stateRef.set(state); });
 
 let loginTab = 'student';
 function switchLoginTab(tab) {
-loginTab = tab;
-document.getElementById('tabStudentLogin').className = 'login-tab' + (tab === 'student' ? ' active-student' : '');
-document.getElementById('tabTeacherLogin').className = 'login-tab' + (tab === 'teacher' ? ' active-teacher' : '');
-document.getElementById('loginHintStudent').classList.toggle('hidden', tab !== 'student');
-document.getElementById('loginHintTeacher').classList.toggle('hidden', tab !== 'teacher');
-document.getElementById('loginError').classList.add('hidden');
-document.getElementById('loginUser').value = '';
-document.getElementById('loginPass').value = '';
+  loginTab = tab;
+  document.getElementById('tabStudentLogin').className = 'login-tab' + (tab === 'student' ? ' active-student' : '');
+  document.getElementById('tabTeacherLogin').className = 'login-tab' + (tab === 'teacher' ? ' active-teacher' : '');
+  document.getElementById('loginHintStudent').classList.toggle('hidden', tab !== 'student');
+  document.getElementById('loginHintTeacher').classList.toggle('hidden', tab !== 'teacher');
+  document.getElementById('loginError').classList.add('hidden');
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
 }
 
 function normalizePhone(p) {
-let s = String(p || '').replace(/\D/g, '');
-if (s.length === 11 && s[0] === '8') s = '7' + s.slice(1);
-if (s.length === 10 && s[0] === '9') s = '7' + s;
-return s;
+  let s = String(p || '').replace(/\D/g, '');
+  if (s.length === 11 && s[0] === '8') s = '7' + s.slice(1);
+  if (s.length === 10 && s[0] === '9') s = '7' + s;
+  return s;
 }
 
 function login() {
-const u = document.getElementById('loginUser').value.trim();
-const p = document.getElementById('loginPass').value;
-const err = document.getElementById('loginError');
-err.classList.add('hidden');
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  const err = document.getElementById('loginError');
+  err.classList.add('hidden');
 
-if (loginTab === 'teacher') {
-const t = state.teachers.find(t => t.login === u && t.pass === p);
-if (t) {
-currentUser = {
-role: 'teacher', login: t.login, name: t.name,
-admin: !!t.admin, subjects: (t.subjects || []).slice()
-};
-showApp(); return;
-}
-err.textContent = 'Неверный логин или пароль учителя';
-err.classList.remove('hidden');
-return;
-}
-const uPhone = normalizePhone(u);
-const st = state.students.find(s =>
-(s.login === u || (uPhone && normalizePhone(s.phone) === uPhone)) && s.pass === p
-);
-if (st) { currentUser = { role: 'student', name: st.name }; showApp(); return; }
-err.textContent = 'Неверный логин/телефон или пароль ученика';
-err.classList.remove('hidden');
+  if (loginTab === 'teacher') {
+    const t = state.teachers.find(t => t.login === u && t.pass === p);
+    if (t) {
+      currentUser = {
+        role: 'teacher', login: t.login, name: t.name,
+        admin: !!t.admin, subjects: (t.subjects || []).slice()
+      };
+      showApp(); return;
+    }
+    err.textContent = 'Неверный логин или пароль учителя';
+    err.classList.remove('hidden');
+    return;
+  }
+  const uPhone = normalizePhone(u);
+  const st = state.students.find(s =>
+    (s.login === u || (uPhone && normalizePhone(s.phone) === uPhone)) && s.pass === p
+  );
+  if (st) { currentUser = { role: 'student', name: st.name }; showApp(); return; }
+  err.textContent = 'Неверный логин/телефон или пароль ученика';
+  err.classList.remove('hidden');
 }
 
 function logout() {
-if (state) stateRef.set(state);
-currentUser = null;
-document.getElementById('loginScreen').classList.remove('hidden');
-document.getElementById('appScreen').classList.add('hidden');
-document.getElementById('changeScreen').classList.add('hidden');
+  if (state) stateRef.set(state);
+  currentUser = null;
+  closeGradePopup();
+  document.getElementById('loginScreen').classList.remove('hidden');
+  document.getElementById('appScreen').classList.add('hidden');
+  document.getElementById('changeScreen').classList.add('hidden');
 }
 
 function openChange() {
-document.getElementById('loginScreen').classList.add('hidden');
-document.getElementById('appScreen').classList.add('hidden');
-document.getElementById('changeScreen').classList.remove('hidden');
-document.getElementById('changeError').classList.add('hidden');
-document.getElementById('newLogin').value = currentUser.login;
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('appScreen').classList.add('hidden');
+  document.getElementById('changeScreen').classList.remove('hidden');
+  document.getElementById('changeError').classList.add('hidden');
+  document.getElementById('newLogin').value = currentUser.login;
 }
 
 function cancelChange() {
-document.getElementById('changeScreen').classList.add('hidden');
-if (currentUser) showApp(); else document.getElementById('loginScreen').classList.remove('hidden');
+  document.getElementById('changeScreen').classList.add('hidden');
+  if (currentUser) showApp(); else document.getElementById('loginScreen').classList.remove('hidden');
 }
 
 function saveTeacherCreds() {
-const login = document.getElementById('newLogin').value.trim();
-const pass = document.getElementById('newPass').value;
-const pass2 = document.getElementById('newPass2').value;
-const err = document.getElementById('changeError');
-const showErr = m => { err.textContent = m; err.classList.remove('hidden'); };
-if (!login || !pass) return showErr('Заполните логин и пароль');
-if (login.length < 3) return showErr('Логин слишком короткий');
-if (pass.length < 5) return showErr('Пароль слишком короткий');
-if (pass !== pass2) return showErr('Пароли не совпадают');
-if (login === ADMIN_LOGIN && pass === ADMIN_PASS) return showErr('Нельзя оставить одноразовые данные');
-if (state.teachers.some(t => t.login === login && t.login !== currentUser.login)) return showErr('Логин занят');
-if (state.students.some(s => s.login === login)) return showErr('Логин занят учеником');
+  const login = document.getElementById('newLogin').value.trim();
+  const pass = document.getElementById('newPass').value;
+  const pass2 = document.getElementById('newPass2').value;
+  const err = document.getElementById('changeError');
+  const showErr = m => { err.textContent = m; err.classList.remove('hidden'); };
+  if (!login || !pass) return showErr('Заполните логин и пароль');
+  if (login.length < 3) return showErr('Логин слишком короткий');
+  if (pass.length < 5) return showErr('Пароль слишком короткий');
+  if (pass !== pass2) return showErr('Пароли не совпадают');
+  if (login === ADMIN_LOGIN && pass === ADMIN_PASS) return showErr('Нельзя оставить одноразовые данные');
+  if (state.teachers.some(t => t.login === login && t.login !== currentUser.login)) return showErr('Логин занят');
+  if (state.students.some(s => s.login === login)) return showErr('Логин занят учеником');
 
-const t = state.teachers.find(t => t.login === currentUser.login);
-if (!t) return showErr('Учитель не найден. Обновите страницу.');
-t.login = login; t.pass = pass;
-save();
-document.getElementById('changeScreen').classList.add('hidden');
-currentUser = { role: 'teacher', login, name: currentUser.name, admin: currentUser.admin, subjects: currentUser.subjects };
-showApp();
+  const t = state.teachers.find(t => t.login === currentUser.login);
+  if (!t) return showErr('Учитель не найден. Обновите страницу.');
+  t.login = login; t.pass = pass;
+  save();
+  document.getElementById('changeScreen').classList.add('hidden');
+  currentUser = { role: 'teacher', login, name: currentUser.name, admin: currentUser.admin, subjects: currentUser.subjects };
+  showApp();
 }
 
 function showApp() {
-document.getElementById('loginScreen').classList.add('hidden');
-document.getElementById('changeScreen').classList.add('hidden');
-document.getElementById('appScreen').classList.remove('hidden');
-const isTeacher = currentUser.role === 'teacher';
-document.getElementById('teacherPanel').classList.toggle('hidden', !isTeacher);
-document.getElementById('studentPanel').classList.toggle('hidden', isTeacher);
-document.getElementById('changeCredsBtn').style.display = isTeacher ? 'inline-block' : 'none';
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('changeScreen').classList.add('hidden');
+  document.getElementById('appScreen').classList.remove('hidden');
+  const isTeacher = currentUser.role === 'teacher';
+  document.getElementById('teacherPanel').classList.toggle('hidden', !isTeacher);
+  document.getElementById('studentPanel').classList.toggle('hidden', isTeacher);
+  document.getElementById('changeCredsBtn').style.display = isTeacher ? 'inline-block' : 'none';
 
-if (isTeacher) {
-document.getElementById('whoAmI').textContent = '👩‍🏫 ' + (currentUser.admin ? 'Администратор' : 'Учитель') + ' (' + currentUser.login + ')';
-document.getElementById('teachersCard').classList.toggle('hidden', !currentUser.admin);
-document.getElementById('addSubjectBtn').classList.toggle('hidden', !currentUser.admin);
+  if (isTeacher) {
+    document.getElementById('whoAmI').textContent = '👩‍🏫 ' + (currentUser.admin ? 'Администратор' : 'Учитель') + ' (' + currentUser.login + ')';
+    document.getElementById('teachersCard').classList.toggle('hidden', !currentUser.admin);
+    document.getElementById('addSubjectBtn').classList.toggle('hidden', !currentUser.admin);
 
-// Для учителя (не админа) — селект предметов вместо input
-const subjWrap = document.getElementById('lessonSubjectWrap');
-if (!currentUser.admin) {
-const opts = currentUser.subjects.map(s => `<option value="${escAttr(s)}">${esc(s)}</option>`).join('');
-subjWrap.innerHTML = `<label>Предмет</label><select id="subjectName" style="width:100%">${opts || '<option value="">— нет предметов —</option>'}</select>`;
-document.getElementById('subjectList').style.display = 'none';
-} else {
-subjWrap.innerHTML = `<label>Предмет</label><input id="subjectName" placeholder="Алгебра" style="width:100%">`;
-document.getElementById('subjectList').style.display = '';
-}
+    const subjWrap = document.getElementById('lessonSubjectWrap');
+    if (!currentUser.admin) {
+      const opts = currentUser.subjects.map(s => `<option value="${escAttr(s)}">${esc(s)}</option>`).join('');
+      subjWrap.innerHTML = `<label>Предмет</label><select id="subjectName" style="width:100%">${opts || '<option value="">— нет предметов —</option>'}</select>`;
+      document.getElementById('subjectList').style.display = 'none';
+    } else {
+      subjWrap.innerHTML = `<label>Предмет</label><input id="subjectName" placeholder="Алгебра" style="width:100%">`;
+      document.getElementById('subjectList').style.display = '';
+    }
 
-renderTeacher();
-} else {
-document.getElementById('whoAmI').textContent = '🎓 ' + currentUser.name;
-renderStudent();
-}
+    renderTeacher();
+  } else {
+    document.getElementById('whoAmI').textContent = '🎓 ' + currentUser.name;
+    renderStudent();
+  }
 }
 
 /* ---------- УЧИТЕЛЯ ---------- */
 function renderTeacherSubjectsPick() {
-const box = document.getElementById('teacherSubjectsPick');
-if (!box) return;
-if (!state.subjects.length) { box.innerHTML = '<span class="hint">Сначала добавьте предметы</span>'; return; }
-const checked = [...box.querySelectorAll('.subj-pick:checked')].map(c => c.value);
-box.innerHTML = state.subjects.map(s => `
-<label><input type="checkbox" value="${escAttr(s.name)}" class="subj-pick" ${checked.includes(s.name) ? 'checked' : ''}> ${esc(s.name)}</label>
-`).join('');
+  const box = document.getElementById('teacherSubjectsPick');
+  if (!box) return;
+  if (!state.subjects.length) { box.innerHTML = '<span class="hint">Сначала добавьте предметы</span>'; return; }
+  const checked = [...box.querySelectorAll('.subj-pick:checked')].map(c => c.value);
+  box.innerHTML = state.subjects.map(s => `
+    <label><input type="checkbox" value="${escAttr(s.name)}" class="subj-pick" ${checked.includes(s.name) ? 'checked' : ''}> ${esc(s.name)}</label>
+  `).join('');
 }
 
 function addTeacher() {
-if (!currentUser || !currentUser.admin) return alert('Только администратор может добавлять учителей');
-const name = document.getElementById('teacherName').value.trim();
-const login = document.getElementById('teacherLogin').value.trim();
-const pass = document.getElementById('teacherPass').value.trim();
-if (!name || !login || !pass) return alert('Заполните ФИО, логин и пароль');
-if (state.teachers.some(t => t.login === login)) return alert('Логин занят');
-if (state.students.some(s => s.login === login)) return alert('Логин занят учеником');
+  if (!currentUser || !currentUser.admin) return alert('Только администратор может добавлять учителей');
+  const name = document.getElementById('teacherName').value.trim();
+  const login = document.getElementById('teacherLogin').value.trim();
+  const pass = document.getElementById('teacherPass').value.trim();
+  if (!name || !login || !pass) return alert('Заполните ФИО, логин и пароль');
+  if (state.teachers.some(t => t.login === login)) return alert('Логин занят');
+  if (state.students.some(s => s.login === login)) return alert('Логин занят учеником');
 
-const picked = [...document.querySelectorAll('.subj-pick:checked')].map(c => c.value);
-if (picked.length > 5) return alert('Можно выбрать не более 5 предметов');
+  const picked = [...document.querySelectorAll('.subj-pick:checked')].map(c => c.value);
+  if (picked.length > 5) return alert('Можно выбрать не более 5 предметов');
 
-state.teachers.push({ name, login, pass, admin: false, subjects: picked });
-['teacherName','teacherLogin','teacherPass'].forEach(id => document.getElementById(id).value = '');
-document.querySelectorAll('.subj-pick:checked').forEach(c => c.checked = false);
-save(); renderTeacher();
+  state.teachers.push({ name, login, pass, admin: false, subjects: picked });
+  ['teacherName','teacherLogin','teacherPass'].forEach(id => document.getElementById(id).value = '');
+  document.querySelectorAll('.subj-pick:checked').forEach(c => c.checked = false);
+  save(); renderTeacher();
 }
 
 function removeTeacher(login) {
-if (!currentUser || !currentUser.admin) return alert('Только администратор может удалять учителей');
-if (login === currentUser.login) return alert('Нельзя удалить самого себя');
-const t = state.teachers.find(t => t.login === login);
-if (t && t.admin) return alert('Нельзя удалить администратора');
-if (!confirm('Удалить учителя "' + login + '"?')) return;
-state.teachers = state.teachers.filter(t => t.login !== login);
-save(); renderTeacher();
+  if (!currentUser || !currentUser.admin) return alert('Только администратор может удалять учителей');
+  if (login === currentUser.login) return alert('Нельзя удалить самого себя');
+  const t = state.teachers.find(t => t.login === login);
+  if (t && t.admin) return alert('Нельзя удалить администратора');
+  if (!confirm('Удалить учителя "' + login + '"?')) return;
+  state.teachers = state.teachers.filter(t => t.login !== login);
+  save(); renderTeacher();
 }
 
 function renderTeacherList() {
-if (!currentUser || !currentUser.admin) return;
-const box = document.getElementById('teacherList');
-if (!state.teachers.length) { box.innerHTML = '<p class="empty">Учителей нет.</p>'; return; }
-box.innerHTML = state.teachers.map(t => {
-const subs = (t.subjects && t.subjects.length) ? t.subjects.join(', ') : '—';
-return `
-<div class="student-list-item">
-<div><b>${esc(t.name || 'Учитель')}</b>${t.admin ? '<span class="badge-login">админ</span>' : ''}<span class="badge-login">предметы: ${esc(subs)}</span><span class="badge-login">лог: ${esc(t.login)}</span><span class="badge-login">пар: ${esc(t.pass)}</span></div>
-${t.admin ? '' : `<button type="button" class="danger" data-remove-teacher="${escAttr(t.login)}">Удалить</button>`}
-</div>`;
-}).join('');
+  if (!currentUser || !currentUser.admin) return;
+  const box = document.getElementById('teacherList');
+  if (!state.teachers.length) { box.innerHTML = '<p class="empty">Учителей нет.</p>'; return; }
+  box.innerHTML = state.teachers.map(t => {
+    const subs = (t.subjects && t.subjects.length) ? t.subjects.join(', ') : '—';
+    return `
+    <div class="student-list-item">
+      <div><b>${esc(t.name || 'Учитель')}</b>${t.admin ? '<span class="badge-login">админ</span>' : ''}<span class="badge-login">предметы: ${esc(subs)}</span><span class="badge-login">лог: ${esc(t.login)}</span><span class="badge-login">пар: ${esc(t.pass)}</span></div>
+      ${t.admin ? '' : `<button type="button" class="danger" data-remove-teacher="${escAttr(t.login)}">Удалить</button>`}
+    </div>`;
+  }).join('');
 }
 
 /* ---------- УЧЕНИКИ ---------- */
 function addStudent() {
-const name = document.getElementById('studentName').value.trim();
-const phone = document.getElementById('studentPhone').value.trim();
-const login = document.getElementById('studentLogin').value.trim();
-const pass = document.getElementById('studentPass').value.trim();
-if (!name || !login || !pass) return alert('Заполните ФИО, логин и пароль');
-if (state.students.some(s => s.name === name)) return alert('Ученик уже есть');
-if (state.students.some(s => s.login === login) || state.teachers.some(t => t.login === login)) return alert('Логин занят');
-state.students.push({ name, phone, login, pass });
-['studentName','studentPhone','studentLogin','studentPass'].forEach(id => document.getElementById(id).value = '');
-save(); renderTeacher();
+  const name = document.getElementById('studentName').value.trim();
+  const phone = document.getElementById('studentPhone').value.trim();
+  const login = document.getElementById('studentLogin').value.trim();
+  const pass = document.getElementById('studentPass').value.trim();
+  if (!name || !login || !pass) return alert('Заполните ФИО, логин и пароль');
+  if (state.students.some(s => s.name === name)) return alert('Ученик уже есть');
+  if (state.students.some(s => s.login === login) || state.teachers.some(t => t.login === login)) return alert('Логин занят');
+  state.students.push({ name, phone, login, pass });
+  ['studentName','studentPhone','studentLogin','studentPass'].forEach(id => document.getElementById(id).value = '');
+  save(); renderTeacher();
 }
 
 function removeStudent(name) {
-if (!confirm('Удалить ученика "' + name + '"?')) return;
-state.students = state.students.filter(s => s.name !== name);
-Object.keys(state.grades).forEach(k => { if (k.startsWith(name + '||')) delete state.grades[k]; });
-Object.keys(state.finals).forEach(k => { if (k.startsWith(name + '||')) delete state.finals[k]; });
-save(); renderTeacher();
+  if (!confirm('Удалить ученика "' + name + '"?')) return;
+  state.students = state.students.filter(s => s.name !== name);
+  Object.keys(state.grades).forEach(k => { if (k.startsWith(name + '||')) delete state.grades[k]; });
+  Object.keys(state.finals).forEach(k => { if (k.startsWith(name + '||')) delete state.finals[k]; });
+  save(); renderTeacher();
 }
 
 function renderStudentList() {
-const box = document.getElementById('studentList');
-if (!state.students.length) { box.innerHTML = '<p class="empty">Учеников нет.</p>'; return; }
-box.innerHTML = state.students.map(st => `
-<div class="student-list-item">
-<div><b>${esc(st.name)}</b><span class="badge-login">тел: ${esc(st.phone || '—')}</span><span class="badge-login">лог: ${esc(st.login)}</span><span class="badge-login">пар: ${esc(st.pass)}</span></div>
-<button type="button" class="danger" data-remove-student="${escAttr(st.name)}">Удалить</button>
-</div>`).join('');
+  const box = document.getElementById('studentList');
+  if (!state.students.length) { box.innerHTML = '<p class="empty">Учеников нет.</p>'; return; }
+  box.innerHTML = state.students.map(st => `
+    <div class="student-list-item">
+      <div><b>${esc(st.name)}</b><span class="badge-login">тел: ${esc(st.phone || '—')}</span><span class="badge-login">лог: ${esc(st.login)}</span><span class="badge-login">пар: ${esc(st.pass)}</span></div>
+      <button type="button" class="danger" data-remove-student="${escAttr(st.name)}">Удалить</button>
+    </div>`).join('');
 }
 
 /* ---------- ПРЕДМЕТЫ ---------- */
 function addSubject() {
-if (!currentUser.admin) return alert('Добавлять предметы может только администратор');
-const el = document.getElementById('subjectName');
-const name = el.value.trim();
-if (!name) return alert('Введите название предмета');
-if (state.subjects.some(s => s.name === name)) return alert('Такой предмет уже есть');
-state.subjects.push({ name });
-el.value = '';
-renderTeacherSubjectsPick();
-save(); renderTeacher();
+  if (!currentUser.admin) return alert('Добавлять предметы может только администратор');
+  const el = document.getElementById('subjectName');
+  const name = el.value.trim();
+  if (!name) return alert('Введите название предмета');
+  if (state.subjects.some(s => s.name === name)) return alert('Такой предмет уже есть');
+  state.subjects.push({ name });
+  el.value = '';
+  renderTeacherSubjectsPick();
+  save(); renderTeacher();
 }
 
 function removeSubject(name) {
-if (!currentUser.admin) return alert('Удалять предметы может только администратор');
-if (!confirm('Удалить предмет "' + name + '"?')) return;
-state.subjects = state.subjects.filter(s => s.name !== name);
-state.teachers.forEach(t => { t.subjects = (t.subjects || []).filter(x => x !== name); });
-Object.keys(state.grades).forEach(k => { if (k.split('||')[1] === name) delete state.grades[k]; });
-Object.keys(state.lessons).forEach(k => { if (k.split('||')[0] === name) delete state.lessons[k]; });
-renderTeacherSubjectsPick();
-save(); renderTeacher();
+  if (!currentUser.admin) return alert('Удалять предметы может только администратор');
+  if (!confirm('Удалить предмет "' + name + '"?')) return;
+  state.subjects = state.subjects.filter(s => s.name !== name);
+  state.teachers.forEach(t => { t.subjects = (t.subjects || []).filter(x => x !== name); });
+  Object.keys(state.grades).forEach(k => { if (k.split('||')[1] === name) delete state.grades[k]; });
+  Object.keys(state.lessons).forEach(k => { if (k.split('||')[0] === name) delete state.lessons[k]; });
+  renderTeacherSubjectsPick();
+  save(); renderTeacher();
 }
 
 function renderSubjectList() {
-const box = document.getElementById('subjectList');
-if (!state.subjects.length) { box.innerHTML = '<p class="empty">Предметов нет.</p>'; return; }
-box.innerHTML = state.subjects.map(sub => `
-<div class="student-list-item">
-<div><b>${esc(sub.name)}</b></div>
-${currentUser.admin ? `<button type="button" class="danger" data-remove-subject="${escAttr(sub.name)}">Удалить</button>` : ''}
-</div>`).join('');
+  const box = document.getElementById('subjectList');
+  if (!state.subjects.length) { box.innerHTML = '<p class="empty">Предметов нет.</p>'; return; }
+  box.innerHTML = state.subjects.map(sub => `
+    <div class="student-list-item">
+      <div><b>${esc(sub.name)}</b></div>
+      ${currentUser.admin ? `<button type="button" class="danger" data-remove-subject="${escAttr(sub.name)}">Удалить</button>` : ''}
+    </div>`).join('');
 }
 
 /* ---------- УРОКИ ---------- */
 function addLesson() {
-const subjectEl = document.getElementById('subjectName');
-let subject = subjectEl ? subjectEl.value.trim() : '';
-const date = document.getElementById('lessonDate').value;
-const topic = document.getElementById('lessonTopic').value.trim();
-const hw = document.getElementById('lessonHw').value.trim();
-const quarter = document.getElementById('quarterSelect').value;
+  const subjectEl = document.getElementById('subjectName');
+  let subject = subjectEl ? subjectEl.value.trim() : '';
+  const date = document.getElementById('lessonDate').value;
+  const topic = document.getElementById('lessonTopic').value.trim();
+  const hw = document.getElementById('lessonHw').value.trim();
+  const quarter = document.getElementById('quarterSelect').value;
 
-if (!currentUser.admin) {
-if (!subject && currentUser.subjects.length === 1) subject = currentUser.subjects[0];
-if (!currentUser.subjects.includes(subject)) return alert('Выберите свой предмет');
-}
-if (!subject || !date) return alert('Введите предмет и дату урока');
-if (!state.subjects.some(s => s.name === subject)) {
-if (!currentUser.admin) return alert('Предмет не найден');
-state.subjects.push({ name: subject });
-}
-state.lessons[subject + '||' + date] = { topic, hw, quarter };
-save(); renderTeacher();
-document.getElementById('lessonTopic').value = '';
-document.getElementById('lessonHw').value = '';
+  if (!currentUser.admin) {
+    if (!subject && currentUser.subjects.length === 1) subject = currentUser.subjects[0];
+    if (!currentUser.subjects.includes(subject)) return alert('Выберите свой предмет');
+  }
+  if (!subject || !date) return alert('Введите предмет и дату урока');
+  if (!state.subjects.some(s => s.name === subject)) {
+    if (!currentUser.admin) return alert('Предмет не найден');
+    state.subjects.push({ name: subject });
+  }
+  state.lessons[subject + '||' + date] = { topic, hw, quarter };
+  save(); renderTeacher();
+  document.getElementById('lessonTopic').value = '';
+  document.getElementById('lessonHw').value = '';
 }
 
 function removeLesson(subject, date) {
-if (!currentUser.admin && !currentUser.subjects.includes(subject))
-return alert('Вы можете удалять даты только по своим предметам');
-if (!confirm('Удалить дату ' + fmtDate(date) + ' и все оценки за этот урок?')) return;
-delete state.lessons[subject + '||' + date];
-Object.keys(state.grades).forEach(k => {
-const parts = k.split('||');
-if (parts[1] === subject && parts[2] === date) delete state.grades[k];
-});
-save(); renderJournal();
+  if (!currentUser.admin && !currentUser.subjects.includes(subject))
+    return alert('Вы можете удалять даты только по своим предметам');
+  if (!confirm('Удалить дату ' + fmtDate(date) + ' и все оценки за этот урок?')) return;
+  delete state.lessons[subject + '||' + date];
+  Object.keys(state.grades).forEach(k => {
+    const parts = k.split('||');
+    if (parts[1] === subject && parts[2] === date) delete state.grades[k];
+  });
+  save(); renderJournal();
 }
 
 /* ---------- ОЦЕНКИ ---------- */
 function normalizeGrade(v) {
-let s = String(v).trim();
-if (!s) return '';
-if (/^[2-5]$/.test(s)) return s;
-if (s === 'Н' || s === 'н' || s.toUpperCase() === 'N') return 'Н';
-return null;
+  let s = String(v).trim();
+  if (!s) return '';
+  if (/^[2-5]$/.test(s)) return s;
+  if (s === 'Н' || s === 'н' || s.toUpperCase() === 'N') return 'Н';
+  return null;
 }
 
 function setGrade(student, subject, date, value) {
-if (!currentUser || (!currentUser.admin && !currentUser.subjects.includes(subject)))
-return alert('Вы можете ставить оценки только по своим предметам');
-const key = student + '||' + subject + '||' + date;
-const v = normalizeGrade(value);
-if (v === null) return alert('Оценка 2, 3, 4, 5 или Н');
-if (v === '') delete state.grades[key]; else state.grades[key] = v;
-save(); renderJournal();
+  if (!currentUser || (!currentUser.admin && !currentUser.subjects.includes(subject)))
+    return alert('Вы можете ставить оценки только по своим предметам');
+  const key = student + '||' + subject + '||' + date;
+  const v = normalizeGrade(value);
+  if (v === null) return alert('Оценка 2, 3, 4, 5 или Н');
+  if (v === '') delete state.grades[key]; else state.grades[key] = v;
+  save(); renderJournal();
 }
 
 function setFinal(student, subject, quarter, value) {
-if (!currentUser || (!currentUser.admin && !currentUser.subjects.includes(subject)))
-return alert('Вы можете ставить итоговые только по своим предметам');
-const key = student + '||' + subject + '||' + quarter;
-const v = normalizeGrade(value);
-if (v === null) return alert('Итоговая 2, 3, 4, 5 или Н');
-if (v === '') delete state.finals[key]; else state.finals[key] = v;
-save(); renderJournal();
+  if (!currentUser || (!currentUser.admin && !currentUser.subjects.includes(subject)))
+    return alert('Вы можете ставить итоговые только по своим предметам');
+  const key = student + '||' + subject + '||' + quarter;
+  const v = normalizeGrade(value);
+  if (v === null) return alert('Итоговая 2, 3, 4, 5 или Н');
+  if (v === '') delete state.finals[key]; else state.finals[key] = v;
+  save(); renderJournal();
 }
 
 function averageFor(student, subject, quarter, dates) {
-const vals = dates.map(d => state.grades[student + '||' + subject + '||' + d])
-.filter(v => v && /^[2-5]$/.test(v)).map(Number);
-if (!vals.length) return '—';
-return (vals.reduce((a,b) => a + b, 0) / vals.length).toFixed(2);
+  const vals = dates.map(d => state.grades[student + '||' + subject + '||' + d])
+    .filter(v => v && /^[2-5]$/.test(v)).map(Number);
+  if (!vals.length) return '—';
+  return (vals.reduce((a,b) => a + b, 0) / vals.length).toFixed(2);
+}
+
+function gradeClass(val) {
+  if (!val) return '';
+  return 'g' + (val === 'Н' ? 'N' : val);
 }
 
 function renderJournal() {
-if (!currentUser) return;
-const sel = document.getElementById('subjectSelect');
-const prev = sel.value;
-let subjects = state.subjects.slice();
-if (!currentUser.admin) {
-subjects = subjects.filter(s => currentUser.subjects.includes(s.name));
-}
-sel.innerHTML = subjects.map(s => `<option value="${escAttr(s.name)}">${esc(s.name)}</option>`).join('');
-if (subjects.some(s => s.name === prev)) sel.value = prev;
-const subject = sel.value;
-const quarter = document.getElementById('quarterSelect').value;
-const wrap = document.getElementById('journalWrap');
+  if (!currentUser) return;
+  const sel = document.getElementById('subjectSelect');
+  const prev = sel.value;
+  let subjects = state.subjects.slice();
+  if (!currentUser.admin) {
+    subjects = subjects.filter(s => currentUser.subjects.includes(s.name));
+  }
+  sel.innerHTML = subjects.map(s => `<option value="${escAttr(s.name)}">${esc(s.name)}</option>`).join('');
+  if (subjects.some(s => s.name === prev)) sel.value = prev;
+  const subject = sel.value;
+  const quarter = document.getElementById('quarterSelect').value;
+  const wrap = document.getElementById('journalWrap');
 
-if (!state.students.length || !subjects.length) {
-wrap.innerHTML = '<p class="empty">Добавьте учеников и предметы.</p>'; return;
-}
-if (!subject) { wrap.innerHTML = '<p class="empty">Выберите предмет.</p>'; return; }
+  if (!state.students.length || !subjects.length) {
+    wrap.innerHTML = '<p class="empty">Добавьте учеников и предметы.</p>'; return;
+  }
+  if (!subject) { wrap.innerHTML = '<p class="empty">Выберите предмет.</p>'; return; }
 
-const dates = Object.keys(state.lessons)
-.filter(k => k.split('||')[0] === subject && state.lessons[k].quarter === quarter)
-.map(k => k.split('||')[1]).sort();
+  const dates = Object.keys(state.lessons)
+    .filter(k => k.split('||')[0] === subject && state.lessons[k].quarter === quarter)
+    .map(k => k.split('||')[1]).sort();
 
-let html = '<table><thead><tr><th style="text-align:left">Ученик</th>';
-dates.forEach(d => {
-const lesson = state.lessons[subject + '||' + d] || {};
-html += `<th>${fmtDate(d)} <button type="button" class="date-del" title="Удалить дату" data-remove-lesson="${d}" data-lesson-subject="${escAttr(subject)}">✕</button>${lesson.topic ? `<span class="topic-tag">${esc(lesson.topic)}</span>` : ''}${lesson.hw ? `<span class="topic-tag">ДЗ: ${esc(lesson.hw)}</span>` : ''}</th>`;
-});
-html += '<th>Средний</th><th>Итоговая</th></tr></thead><tbody>';
-state.students.forEach((st, idx) => {
-html += `<tr><td class="name">${esc(st.name)}</td>`;
-dates.forEach((d, didx) => {
-const val = state.grades[st.name + '||' + subject + '||' + d] || '';
-html += `<td><input class="grade-input" value="${escAttr(val)}"
-data-grade-student="${escAttr(st.name)}" data-grade-subject="${escAttr(subject)}" data-grade-date="${d}"
-onkeydown="if(event.key==='Enter'){this.blur()}"></td>`;
-});
-const fin = state.finals[st.name + '||' + subject + '||' + quarter] || '';
-html += `<td class="avg">${averageFor(st.name, subject, quarter, dates)}</td>`;
-html += `<td><input class="grade-input final" value="${escAttr(fin)}"
-data-final-student="${escAttr(st.name)}" data-final-subject="${escAttr(subject)}" data-final-quarter="${quarter}"
-onkeydown="if(event.key==='Enter'){this.blur()}"></td></tr>`;
-});
-html += '</tbody></table>';
-wrap.innerHTML = html;
+  let html = '<table><thead><tr><th style="text-align:left">Ученик</th>';
+  dates.forEach(d => {
+    const lesson = state.lessons[subject + '||' + d] || {};
+    html += `<th>${fmtDate(d)} <button type="button" class="date-del" title="Удалить дату" data-remove-lesson="${d}" data-lesson-subject="${escAttr(subject)}">✕</button>${lesson.topic ? `<span class="topic-tag">${esc(lesson.topic)}</span>` : ''}${lesson.hw ? `<span class="topic-tag">ДЗ: ${esc(lesson.hw)}</span>` : ''}</th>`;
+  });
+  html += '<th>Средний</th><th>Итоговая</th></tr></thead><tbody>';
+
+  state.students.forEach(st => {
+    html += `<tr><td class="name">${esc(st.name)}</td>`;
+    dates.forEach(d => {
+      const val = state.grades[st.name + '||' + subject + '||' + d] || '';
+      html += `<td><button type="button" class="grade-btn ${gradeClass(val)}"
+        data-open-grade="grade" data-student="${escAttr(st.name)}" data-subject="${escAttr(subject)}" data-date="${d}" data-value="${escAttr(val)}">${val || '—'}</button></td>`;
+    });
+    const fin = state.finals[st.name + '||' + subject + '||' + quarter] || '';
+    html += `<td class="avg">${averageFor(st.name, subject, quarter, dates)}</td>`;
+    html += `<td><button type="button" class="grade-btn final ${gradeClass(fin)}"
+      data-open-grade="final" data-student="${escAttr(st.name)}" data-subject="${escAttr(subject)}" data-date="${quarter}" data-value="${escAttr(fin)}">${fin || '—'}</button></td></tr>`;
+  });
+  html += '</tbody></table>';
+  wrap.innerHTML = html;
 }
 
 function renderTeacher() {
-renderTeacherList();
-renderStudentList();
-renderSubjectList();
-renderJournal();
+  renderTeacherList();
+  renderStudentList();
+  renderSubjectList();
+  renderJournal();
 }
 
 /* ---------- УЧЕНИК ---------- */
 function renderStudent() {
-const name = currentUser.name;
-document.getElementById('studentTitle').textContent = name;
-const box = document.getElementById('studentJournal');
-if (!state.subjects.length) { box.innerHTML = '<p class="empty">Предметов нет.</p>'; return; }
+  const name = currentUser.name;
+  document.getElementById('studentTitle').textContent = name;
+  const box = document.getElementById('studentJournal');
+  if (!state.subjects.length) { box.innerHTML = '<p class="empty">Предметов нет.</p>'; return; }
 
-let html = '';
-state.subjects.forEach(sub => {
-const subject = sub.name;
-const datesByQuarter = {};
-Object.keys(state.lessons).forEach(k => {
-const [s, d] = k.split('||');
-if (s !== subject) return;
-const q = state.lessons[k].quarter || '2';
-(datesByQuarter[q] = datesByQuarter[q] || []).push(d);
-});
-Object.keys(datesByQuarter).forEach(q => {
-datesByQuarter[q].sort();
-const dates = datesByQuarter[q];
-html += `<h3 style="margin:12px 0 6px;font-size:1rem">${esc(subject)} — ${q} четверть</h3>`;
-html += '<div class="table-wrap"><table><thead><tr><th>Дата</th><th>Оценка</th><th>Тема</th><th>ДЗ</th></tr></thead><tbody>';
-dates.forEach(d => {
-const g = state.grades[name + '||' + subject + '||' + d];
-const lesson = state.lessons[subject + '||' + d] || {};
-html += `<tr><td>${fmtDate(d)}</td><td>`;
-if (g === 'Н') html += '<span class="grade-badge gN">Н</span>';
-else if (g) html += `<span class="grade-badge g${g}">${g}</span>`;
-else html += '—';
-html += `</td><td>${esc(lesson.topic || '')}</td><td>${esc(lesson.hw || '')}</td></tr>`;
-});
-html += '</tbody></table></div>';
-const vals = dates.map(d => state.grades[name + '||' + subject + '||' + d])
-.filter(v => v && /^[2-5]$/.test(v)).map(Number);
-const avg = vals.length ? (vals.reduce((a,b) => a + b, 0) / vals.length).toFixed(2) : '—';
-html += `<p style="text-align:right;margin-top:4px">Средний: <b class="avg">${avg}</b></p>`;
-const fin = state.finals[name + '||' + subject + '||' + q] || '';
-if (fin) html += `<p style="text-align:right">Итоговая: <b class="final">${fin}</b></p>`;
-});
-});
-box.innerHTML = html || '<p class="empty">Пока нет данных.</p>';
+  let html = '';
+  state.subjects.forEach(sub => {
+    const subject = sub.name;
+    const datesByQuarter = {};
+    Object.keys(state.lessons).forEach(k => {
+      const [s, d] = k.split('||');
+      if (s !== subject) return;
+      const q = state.lessons[k].quarter || '2';
+      (datesByQuarter[q] = datesByQuarter[q] || []).push(d);
+    });
+    Object.keys(datesByQuarter).forEach(q => {
+      datesByQuarter[q].sort();
+      const dates = datesByQuarter[q];
+      html += `<h3 style="margin:12px 0 6px;font-size:1rem">${esc(subject)} — ${q} четверть</h3>`;
+      html += '<div class="table-wrap"><table><thead><tr><th>Дата</th><th>Оценка</th><th>Тема</th><th>ДЗ</th></tr></thead><tbody>';
+      dates.forEach(d => {
+        const g = state.grades[name + '||' + subject + '||' + d];
+        const lesson = state.lessons[subject + '||' + d] || {};
+        html += `<tr><td>${fmtDate(d)}</td><td>`;
+        if (g === 'Н') html += '<span class="grade-badge gN">Н</span>';
+        else if (g) html += `<span class="grade-badge g${g}">${g}</span>`;
+        else html += '—';
+        html += `</td><td>${esc(lesson.topic || '')}</td><td>${esc(lesson.hw || '')}</td></tr>`;
+      });
+      html += '</tbody></table></div>';
+      const vals = dates.map(d => state.grades[name + '||' + subject + '||' + d])
+        .filter(v => v && /^[2-5]$/.test(v)).map(Number);
+      const avg = vals.length ? (vals.reduce((a,b) => a + b, 0) / vals.length).toFixed(2) : '—';
+      html += `<p style="text-align:right;margin-top:4px">Средний: <b class="avg">${avg}</b></p>`;
+      const fin = state.finals[name + '||' + subject + '||' + q] || '';
+      if (fin) html += `<p style="text-align:right">Итоговая: <b class="final">${fin}</b></p>`;
+    });
+  });
+  box.innerHTML = html || '<p class="empty">Пока нет данных.</p>';
 }
+
+/* ---------- ВСПЛЫВАЮЩЕЕ ОКНО ОЦЕНКИ ---------- */
+let popupCtx = null;
+
+function openGradePopup(kind, student, subject, date, currentVal) {
+  if (!currentUser || (!currentUser.admin && !currentUser.subjects.includes(subject)))
+    return alert('Вы можете ставить оценки только по своим предметам');
+
+  popupCtx = { kind, student, subject, date };
+
+  const title = document.getElementById('gradePopupTitle');
+  title.textContent = (kind === 'final' ? 'Итоговая: ' : 'Оценка: ') + student + ' — ' + fmtDate(date);
+
+  const grid = document.getElementById('gradePopupGrid');
+  grid.innerHTML = `
+    <button type="button" class="p5" data-pick="5">5</button>
+    <button type="button" class="p4" data-pick="4">4</button>
+    <button type="button" class="p3" data-pick="3">3</button>
+    <button type="button" class="p2" data-pick="2">2</button>
+    <button type="button" class="pN" data-pick="Н">Н</button>
+    <button type="button" class="pClear" data-pick="">Очистить</button>
+  `;
+
+  document.getElementById('gradePopupOverlay').classList.remove('hidden');
+}
+
+function closeGradePopup() {
+  document.getElementById('gradePopupOverlay').classList.add('hidden');
+  popupCtx = null;
+}
+
+document.getElementById('gradePopupGrid').addEventListener('click', e => {
+  const btn = e.target.closest('[data-pick]');
+  if (!btn || !popupCtx) return;
+  const val = btn.dataset.pick;
+  if (popupCtx.kind === 'final') setFinal(popupCtx.student, popupCtx.subject, popupCtx.date, val);
+  else setGrade(popupCtx.student, popupCtx.subject, popupCtx.date, val);
+  closeGradePopup();
+});
+
+document.getElementById('gradePopupOverlay').addEventListener('click', e => {
+  if (e.target.id === 'gradePopupOverlay') closeGradePopup();
+});
 
 /* ---------- УТИЛИТЫ ---------- */
 function esc(s) {
-return String(s == null ? '' : s)
-.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 function escAttr(s) {
-return String(s == null ? '' : s)
-.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 function fmtDate(d) {
-if (!d) return '';
-const parts = d.split('-');
-if (parts.length !== 3) return d;
-const [y, m, day] = parts;
-return `${day}.${m}.${y.slice(2)}`;
+  if (!d) return '';
+  const parts = d.split('-');
+  if (parts.length !== 3) return d;
+  const [y, m, day] = parts;
+  return `${day}.${m}.${y.slice(2)}`;
 }
 
-/* ---------- ДЕЛЕГИРОВАНИЕ СОБЫТИЙ (защита от XSS) ---------- */
+/* ---------- ДЕЛЕГИРОВАНИЕ СОБЫТИЙ ---------- */
 document.addEventListener('click', e => {
-const rmTeacher = e.target.closest('[data-remove-teacher]');
-if (rmTeacher) return removeTeacher(rmTeacher.dataset.removeTeacher);
+  const rmTeacher = e.target.closest('[data-remove-teacher]');
+  if (rmTeacher) return removeTeacher(rmTeacher.dataset.removeTeacher);
 
-const rmStudent = e.target.closest('[data-remove-student]');
-if (rmStudent) return removeStudent(rmStudent.dataset.removeStudent);
+  const rmStudent = e.target.closest('[data-remove-student]');
+  if (rmStudent) return removeStudent(rmStudent.dataset.removeStudent);
 
-const rmSubject = e.target.closest('[data-remove-subject]');
-if (rmSubject) return removeSubject(rmSubject.dataset.removeSubject);
+  const rmSubject = e.target.closest('[data-remove-subject]');
+  if (rmSubject) return removeSubject(rmSubject.dataset.removeSubject);
 
-const rmLesson = e.target.closest('[data-remove-lesson]');
-if (rmLesson) return removeLesson(rmLesson.dataset.lessonSubject, rmLesson.dataset.removeLesson);
-});
+  const rmLesson = e.target.closest('[data-remove-lesson]');
+  if (rmLesson) return removeLesson(rmLesson.dataset.lessonSubject, rmLesson.dataset.removeLesson);
 
-document.addEventListener('change', e => {
-const el = e.target;
-if (el.matches('[data-grade-student]')) {
-return setGrade(el.dataset.gradeStudent, el.dataset.gradeSubject, el.dataset.gradeDate, el.value);
-}
-if (el.matches('[data-final-student]')) {
-return setFinal(el.dataset.finalStudent, el.dataset.finalSubject, el.dataset.finalQuarter, el.value);
-}
+  const gradeBtn = e.target.closest('[data-open-grade]');
+  if (gradeBtn) {
+    const kind = gradeBtn.dataset.openGrade;
+    openGradePopup(
+      kind,
+      gradeBtn.dataset.student,
+      gradeBtn.dataset.subject,
+      gradeBtn.dataset.date,
+      gradeBtn.dataset.value
+    );
+  }
 });
 </script>
 </body>
