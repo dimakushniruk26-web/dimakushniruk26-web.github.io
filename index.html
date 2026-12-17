@@ -163,12 +163,37 @@
   .note-meta { font-size: .78rem; color: #64748b; margin-bottom: 4px; }
   .note-text { color: #0f172a; white-space: pre-wrap; }
 
+  /* Правый верхний угол журнала: сводка и кнопка */
+  .journal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .journal-head-left { flex: 1; min-width: 220px; }
+  .journal-summary {
+    display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+    font-size: .78rem; color: #475569;
+  }
+  .summary-badges { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+  .summary-badge {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 3px 7px; border-radius: 8px; font-weight: 700; font-size: .78rem;
+  }
+  .summary-badge.g5 { background: #d4f5dd; color: #1e7e34; }
+  .summary-badge.g4 { background: #dbeafe; color: #1d4ed8; }
+  .summary-badge.g3 { background: #fff3cd; color: #946c00; }
+  .summary-badge.g2 { background: #fde2e1; color: #b42318; }
+  .summary-badge.gN { background: #e4e6eb; color: #65676b; }
+  .summary-open-btn {
+    padding: 6px 12px; font-size: .8rem; border-radius: 8px;
+    background: #e6eefc; color: #0d4cd3; box-shadow: none;
+  }
+  .summary-open-btn:hover { background: #d9e6fa; }
+
   @media (max-width: 600px) {
     body { padding: 0 10px 40px; }
     .card { padding: 12px; border-radius: 14px; }
     h1 { font-size: 1.3rem; }
     .header { padding: 10px 0; }
     .grade-btn { min-width: 38px; height: 32px; font-size: .85rem; }
+    .journal-summary { align-items: flex-start; }
+    .summary-badges { justify-content: flex-start; }
   }
 </style>
 </head>
@@ -285,17 +310,26 @@
       <div id="subjectList"></div>
     </div>
 
+    <!-- ЖУРНАЛ ОЦЕНОК С ПАНЕЛЬЮ В ПРАВОМ ВЕРХНЕМ УГЛУ -->
     <div class="card">
-      <h2>📝 Журнал оценок</h2>
-      <div class="row" style="margin-bottom:12px">
-        <div style="min-width:160px"><label>Предмет</label><select id="subjectSelect" onchange="renderJournal()" style="width:100%"></select></div>
-        <div style="min-width:130px"><label>Четверть</label>
-          <select id="quarterSelect" onchange="renderJournal()" style="width:100%">
-            <option value="1">1 четверть</option>
-            <option value="2" selected>2 четверть</option>
-            <option value="3">3 четверть</option>
-            <option value="4">4 четверть</option>
-          </select>
+      <div class="journal-head">
+        <div class="journal-head-left">
+          <h2>📝 Журнал оценок</h2>
+          <div class="row" style="margin-bottom:0">
+            <div style="min-width:160px"><label>Предмет</label><select id="subjectSelect" onchange="renderJournal()" style="width:100%"></select></div>
+            <div style="min-width:130px"><label>Четверть</label>
+              <select id="quarterSelect" onchange="renderJournal()" style="width:100%">
+                <option value="1">1 четверть</option>
+                <option value="2" selected>2 четверть</option>
+                <option value="3">3 четверть</option>
+                <option value="4">4 четверть</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="journal-summary" id="journalSummary">
+          <div class="summary-badges" id="summaryBadges"></div>
+          <button type="button" class="summary-open-btn" onclick="openAllGradesPopup()">Все оценки</button>
         </div>
       </div>
       <div class="table-wrap" id="journalWrap"></div>
@@ -330,10 +364,20 @@
   </div>
 </div>
 
+<!-- Всплывающее окно выбора оценки -->
 <div id="gradePopupOverlay" class="grade-popup-overlay hidden">
   <div class="grade-popup">
     <div class="grade-popup-title" id="gradePopupTitle"></div>
     <div class="grade-popup-grid" id="gradePopupGrid"></div>
+  </div>
+</div>
+
+<!-- Всплывающее окно всех оценок -->
+<div id="allGradesOverlay" class="grade-popup-overlay hidden">
+  <div class="grade-popup" style="max-width:520px">
+    <div class="grade-popup-title">Все выставленные оценки</div>
+    <div id="allGradesContent" style="max-height:60vh;overflow-y:auto;font-size:.85rem"></div>
+    <button type="button" class="secondary" style="width:100%;margin-top:12px" onclick="closeAllGradesPopup()">Закрыть</button>
   </div>
 </div>
 
@@ -365,12 +409,10 @@ let isSaving = false;
 
 /* ---------- СЕССИЯ НА 2 ЧАСА ---------- */
 const SESSION_KEY = 'gradebook_session';
-const SESSION_TTL = 2 * 60 * 60 * 1000; // 2 часа
+const SESSION_TTL = 2 * 60 * 60 * 1000;
 
 function saveSession(user) {
-  try {
-    localStorage.setItem(SESSION_KEY, JSON.stringify({ user, loginAt: Date.now() }));
-  } catch(e) {}
+  try { localStorage.setItem(SESSION_KEY, JSON.stringify({ user, loginAt: Date.now() })); } catch(e) {}
 }
 function loadSession() {
   try {
@@ -378,10 +420,7 @@ function loadSession() {
     if (!raw) return null;
     const data = JSON.parse(raw);
     if (!data || !data.user || !data.loginAt) return null;
-    if (Date.now() - data.loginAt > SESSION_TTL) {
-      localStorage.removeItem(SESSION_KEY);
-      return null;
-    }
+    if (Date.now() - data.loginAt > SESSION_TTL) { localStorage.removeItem(SESSION_KEY); return null; }
     return data.user;
   } catch(e) { return null; }
 }
@@ -389,11 +428,11 @@ function clearSession() {
   try { localStorage.removeItem(SESSION_KEY); } catch(e) {}
 }
 
-/* Проверка каждые 30 секунд: если сессия истекла — выйти */
 setInterval(() => {
   if (currentUser && !loadSession()) {
     currentUser = null;
     closeGradePopup();
+    closeAllGradesPopup();
     document.getElementById('appScreen').classList.add('hidden');
     document.getElementById('loginScreen').classList.remove('hidden');
     alert('Сессия истекла (прошло более 2 часов). Войдите снова.');
@@ -419,23 +458,17 @@ stateRef.once('value').then(snap => {
   document.getElementById('loadingScreen').classList.add('hidden');
   renderTeacherSubjectsPick();
 
-  // Восстановление сессии
   const saved = loadSession();
   if (saved) {
     if (saved.role === 'teacher') {
       const t = state.teachers.find(t => t.login === saved.login);
       if (t && t.pass === saved.pass) {
         currentUser = { role: 'teacher', login: t.login, name: t.name, admin: !!t.admin, subjects: (t.subjects || []).slice() };
-        showApp();
-        return;
+        showApp(); return;
       }
     } else if (saved.role === 'student') {
       const st = state.students.find(s => s.name === saved.name && s.login === saved.login);
-      if (st) {
-        currentUser = { role: 'student', name: st.name };
-        showApp();
-        return;
-      }
+      if (st) { currentUser = { role: 'student', name: st.name }; showApp(); return; }
     }
     clearSession();
   }
@@ -522,8 +555,7 @@ function login() {
   if (st) {
     currentUser = { role: 'student', name: st.name };
     saveSession({ role: 'student', name: st.name, login: st.login });
-    showApp();
-    return;
+    showApp(); return;
   }
   err.textContent = 'Неверный логин/телефон или пароль ученика';
   err.classList.remove('hidden');
@@ -534,6 +566,7 @@ function logout() {
   currentUser = null;
   clearSession();
   closeGradePopup();
+  closeAllGradesPopup();
   document.getElementById('loginScreen').classList.remove('hidden');
   document.getElementById('appScreen').classList.add('hidden');
   document.getElementById('changeScreen').classList.add('hidden');
@@ -804,6 +837,28 @@ function gradeClass(val) {
   return 'g' + (val === 'Н' ? 'N' : val);
 }
 
+/* Сводка по журналу для правого верхнего угла */
+function renderJournalSummary(subject, quarter, dates) {
+  const box = document.getElementById('summaryBadges');
+  if (!box) return;
+  if (!subject || !state.students.length) { box.innerHTML = ''; return; }
+  const counts = { '5': 0, '4': 0, '3': 0, '2': 0, 'Н': 0 };
+  state.students.forEach(st => {
+    dates.forEach(d => {
+      const v = state.grades[st.name + '||' + subject + '||' + d];
+      if (v && counts[v] !== undefined) counts[v]++;
+    });
+  });
+  const parts = [];
+  ['5','4','3','2','Н'].forEach(g => {
+    if (counts[g]) {
+      const cls = g === 'Н' ? 'gN' : 'g' + g;
+      parts.push(`<span class="summary-badge ${cls}">${g}: ${counts[g]}</span>`);
+    }
+  });
+  box.innerHTML = parts.length ? parts.join('') : '<span class="hint">Оценок пока нет</span>';
+}
+
 function renderJournal() {
   if (!currentUser) return;
   const sel = document.getElementById('subjectSelect');
@@ -815,12 +870,18 @@ function renderJournal() {
   const subject = sel.value;
   const quarter = document.getElementById('quarterSelect').value;
   const wrap = document.getElementById('journalWrap');
-  if (!state.students.length || !subjects.length) { wrap.innerHTML = '<p class="empty">Добавьте учеников и предметы.</p>'; return; }
-  if (!subject) { wrap.innerHTML = '<p class="empty">Выберите предмет.</p>'; return; }
+  if (!state.students.length || !subjects.length) {
+    wrap.innerHTML = '<p class="empty">Добавьте учеников и предметы.</p>';
+    renderJournalSummary('', quarter, []);
+    return;
+  }
+  if (!subject) { wrap.innerHTML = '<p class="empty">Выберите предмет.</p>'; renderJournalSummary('', quarter, []); return; }
 
   const dates = Object.keys(state.lessons)
     .filter(k => k.split('||')[0] === subject && state.lessons[k].quarter === quarter)
     .map(k => k.split('||')[1]).sort();
+
+  renderJournalSummary(subject, quarter, dates);
 
   let html = '<table><thead><tr><th style="text-align:left">Ученик</th>';
   dates.forEach(d => {
@@ -841,6 +902,39 @@ function renderJournal() {
   html += '</tbody></table>';
   wrap.innerHTML = html;
 }
+
+/* Окно со всеми выставленными оценками */
+function openAllGradesPopup() {
+  const subject = document.getElementById('subjectSelect').value;
+  const quarter = document.getElementById('quarterSelect').value;
+  const box = document.getElementById('allGradesContent');
+  if (!subject) { box.innerHTML = '<p class="empty">Предмет не выбран.</p>'; }
+  else {
+    const dates = Object.keys(state.lessons)
+      .filter(k => k.split('||')[0] === subject && state.lessons[k].quarter === quarter)
+      .map(k => k.split('||')[1]).sort();
+    let rows = '';
+    state.students.forEach(st => {
+      const cells = dates.map(d => {
+        const v = state.grades[st.name + '||' + subject + '||' + d];
+        return v ? `<span class="grade-badge ${v==='Н'?'gN':'g'+v}">${v}</span>` : '<span style="color:#cbd5e1">—</span>';
+      }).join(' ');
+      const fin = state.finals[st.name + '||' + subject + '||' + quarter];
+      rows += `<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #e3ecf7">
+        <b style="flex:1">${esc(st.name)}</b>
+        <div style="flex:2;text-align:right">${cells}${fin ? ' <span class="grade-badge g'+ (fin==='Н'?'N':fin) +'">Итог: '+fin+'</span>' : ''}</div>
+      </div>`;
+    });
+    box.innerHTML = `<div style="margin-bottom:6px;color:#64748b">${esc(subject)} — ${quarter} четверть</div>` + (rows || '<p class="empty">Нет данных.</p>');
+  }
+  document.getElementById('allGradesOverlay').classList.remove('hidden');
+}
+function closeAllGradesPopup() {
+  document.getElementById('allGradesOverlay').classList.add('hidden');
+}
+document.getElementById('allGradesOverlay').addEventListener('click', e => {
+  if (e.target.id === 'allGradesOverlay') closeAllGradesPopup();
+});
 
 /* ---------- ЗАМЕТКИ ---------- */
 function addNote() {
