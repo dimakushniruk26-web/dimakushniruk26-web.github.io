@@ -37,23 +37,21 @@
   }
   .logo .dot svg { width: 24px; height: 24px; }
   .logo .brand { color: #0d4cd3; }
-  .header-right { display: flex; align-items: center; gap: 14px; color: #475569; font-size: .9rem; }
 
   h1 { font-size: 1.55rem; text-align: center; margin-bottom: 4px; color: #0f172a; }
   .subtitle { text-align: center; color: #64748b; margin-bottom: 20px; font-size: .95rem; }
   .card {
     background: rgba(255,255,255,.96); border-radius: 16px; padding: 18px; margin-bottom: 16px;
     box-shadow: 0 6px 24px rgba(13,76,211,.08); border: 1px solid #e3ecf7;
-    transition: box-shadow .15s;
   }
-  .card:hover { box-shadow: 0 10px 30px rgba(13,76,211,.12); }
   label { display: block; font-size: .85rem; color: #64748b; margin-bottom: 4px; }
-  input, select {
+  input, select, textarea {
     padding: 10px 12px; border: 1px solid #cdd7e3; border-radius: 10px;
     font-size: .95rem; font-family: inherit; background: #fff; color: #0f172a;
     transition: border-color .15s, box-shadow .15s;
   }
-  input:focus, select:focus { outline: none; border-color: #0d4cd3; box-shadow: 0 0 0 3px rgba(13,76,211,.15); }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: #0d4cd3; box-shadow: 0 0 0 3px rgba(13,76,211,.15); }
+  textarea { resize: vertical; min-height: 60px; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
   button {
     background: #0d4cd3; color: #fff; border: none; padding: 10px 18px; border-radius: 10px;
@@ -103,9 +101,7 @@
   .login-tab {
     flex: 1; padding: 12px; border-radius: 12px; border: 2px solid #e3ecf7;
     background: #f4f8ff; color: #64748b; font-weight: 600; cursor: pointer; font-size: .95rem;
-    transition: all .15s;
   }
-  .login-tab:hover { background: #e6eefc; }
   .login-tab.active-teacher { background: #e6eefc; border-color: #0d4cd3; color: #0d4cd3; }
   .login-tab.active-student { background: #eaf7ec; border-color: #1e7e34; color: #1e7e34; }
   .topic-tag { font-size: .72rem; color: #475569; background: #eaf1fd; padding: 3px 6px; border-radius: 6px; margin-top: 3px; display: block; }
@@ -123,7 +119,6 @@
   }
   .subjects-pick input[type=checkbox] { width: auto; margin: 0; }
 
-  /* Кнопки оценок вместо input (не вызывают клавиатуру) */
   .grade-btn {
     min-width: 44px; height: 34px; padding: 0 8px; border-radius: 8px;
     border: 1px solid #cdd7e3; background: #fff; color: #0f172a;
@@ -138,7 +133,6 @@
   .grade-btn.gN { background: #e4e6eb; color: #65676b; border-color: #d0d2d6; }
   .grade-btn.final { border-width: 2px; border-color: #1e7e34; }
 
-  /* Всплывающее окно выбора оценки */
   .grade-popup-overlay {
     position: fixed; inset: 0; background: rgba(15,23,42,.35);
     display: flex; align-items: center; justify-content: center;
@@ -149,33 +143,26 @@
     box-shadow: 0 12px 40px rgba(0,0,0,.25); max-width: 340px; width: 100%;
     animation: popIn .15s ease-out;
   }
-  @keyframes popIn {
-    from { transform: scale(.92); opacity: 0; }
-    to { transform: scale(1); opacity: 1; }
-  }
-  .grade-popup-title {
-    font-size: .95rem; font-weight: 600; margin-bottom: 12px;
-    color: #0f172a; text-align: center;
-  }
-  .grade-popup-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-  }
-  .grade-popup-grid button {
-    padding: 14px 0; font-size: 1.1rem; font-weight: 700;
-    border-radius: 10px; box-shadow: none;
-  }
+  @keyframes popIn { from { transform: scale(.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .grade-popup-title { font-size: .95rem; font-weight: 600; margin-bottom: 12px; color: #0f172a; text-align: center; }
+  .grade-popup-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .grade-popup-grid button { padding: 14px 0; font-size: 1.1rem; font-weight: 700; border-radius: 10px; box-shadow: none; }
   .grade-popup-grid .p5 { background: #d4f5dd; color: #1e7e34; }
-  .grade-popup-grid .p5:hover { background: #b6e6c4; }
   .grade-popup-grid .p4 { background: #dbeafe; color: #1d4ed8; }
-  .grade-popup-grid .p4:hover { background: #bfdbfe; }
   .grade-popup-grid .p3 { background: #fff3cd; color: #946c00; }
-  .grade-popup-grid .p3:hover { background: #ffe69c; }
   .grade-popup-grid .p2 { background: #fde2e1; color: #b42318; }
-  .grade-popup-grid .p2:hover { background: #f8c4c2; }
   .grade-popup-grid .pN { background: #e4e6eb; color: #65676b; }
-  .grade-popup-grid .pN:hover { background: #d0d2d6; }
   .grade-popup-grid .pClear { background: #f1f5f9; color: #64748b; }
-  .grade-popup-grid .pClear:hover { background: #e2e8f0; }
+
+  /* Заметки */
+  .note-item {
+    border-left: 4px solid #0d4cd3; background: #f4f8ff; border-radius: 10px;
+    padding: 10px 12px; margin-bottom: 8px; font-size: .9rem;
+  }
+  .note-item.bad { border-left-color: #b42318; background: #fdeceb; }
+  .note-item.good { border-left-color: #1e7e34; background: #eaf7ec; }
+  .note-meta { font-size: .78rem; color: #64748b; margin-bottom: 4px; }
+  .note-text { color: #0f172a; white-space: pre-wrap; }
 
   @media (max-width: 600px) {
     body { padding: 0 10px 40px; }
@@ -188,7 +175,6 @@
 </head>
 <body>
 
-<!-- HEADER -->
 <div class="header">
   <div class="logo">
     <div class="dot">
@@ -196,13 +182,10 @@
         <g fill="#ffffff">
           <path d="M8 30 C14 22 22 24 26 30 C24 24 18 20 10 22 Z"/>
           <path d="M56 30 C50 22 42 24 38 30 C40 24 46 20 54 22 Z"/>
-          <circle cx="26" cy="22" r="3"/>
-          <circle cx="38" cy="22" r="3"/>
-          <path d="M23 22 L19 24 L23 25 Z"/>
-          <path d="M41 22 L45 24 L41 25 Z"/>
+          <circle cx="26" cy="22" r="3"/><circle cx="38" cy="22" r="3"/>
+          <path d="M23 22 L19 24 L23 25 Z"/><path d="M41 22 L45 24 L41 25 Z"/>
           <path d="M32 20 L38 30 L36 42 L32 46 L28 42 L26 30 Z"/>
-          <path d="M26 18 L28 14 L30 18 Z"/>
-          <path d="M34 18 L36 14 L38 18 Z"/>
+          <path d="M26 18 L28 14 L30 18 Z"/><path d="M34 18 L36 14 L38 18 Z"/>
           <path d="M32 44 L34 52 L32 56 L30 52 Z"/>
         </g>
         <circle cx="22" cy="36" r="1.8" fill="#ffffff"/>
@@ -218,7 +201,6 @@
   <p class="subtitle" id="loadingText">Подключение к облаку...</p>
 </div>
 
-<!-- LOGIN -->
 <div id="loginScreen" class="hidden">
   <h1>Журнал оценок</h1>
   <p class="subtitle">Вход в систему</p>
@@ -238,11 +220,10 @@
   </div>
 </div>
 
-<!-- CHANGE CREDENTIALS -->
 <div id="changeScreen" class="hidden">
   <h1>Смена данных учителя</h1>
   <div class="card login-box">
-    <div class="note" id="changeNote">Задайте новый логин и пароль.</div>
+    <div class="note">Задайте новый логин и пароль.</div>
     <label>Новый логин</label>
     <input id="newLogin" style="width:100%;margin-bottom:10px">
     <label>Новый пароль</label>
@@ -251,11 +232,10 @@
     <input id="newPass2" type="password" style="width:100%;margin-bottom:10px">
     <button type="button" onclick="saveTeacherCreds()" style="width:100%">Сохранить</button>
     <p id="changeError" class="error hidden"></p>
-    <button type="button" class="secondary" onclick="cancelChange()" style="width:100%;margin-top:8px" id="cancelChangeBtn">Отмена</button>
+    <button type="button" class="secondary" onclick="cancelChange()" style="width:100%;margin-top:8px">Отмена</button>
   </div>
 </div>
 
-<!-- APP -->
 <div id="appScreen" class="hidden">
   <div class="topbar">
     <div class="who"><span id="whoAmI"></span></div>
@@ -265,7 +245,6 @@
     </div>
   </div>
 
-  <!-- TEACHER -->
   <div id="teacherPanel">
     <div class="card hidden" id="teachersCard">
       <h2>👩‍🏫 Учителя</h2>
@@ -280,7 +259,6 @@
         <div class="subjects-pick" id="teacherSubjectsPick"></div>
       </div>
       <div id="teacherList"></div>
-      <p class="hint">Выберите до 5 предметов для учителя. Учитель увидит и сможет редактировать только свои предметы.</p>
     </div>
 
     <div class="card">
@@ -311,7 +289,7 @@
     <div class="card">
       <h2>📝 Журнал оценок</h2>
       <div class="row" style="margin-bottom:12px">
-        <div style="min-width:160px" id="subjectSelectWrap"><label>Предмет</label><select id="subjectSelect" onchange="renderJournal()" style="width:100%"></select></div>
+        <div style="min-width:160px"><label>Предмет</label><select id="subjectSelect" onchange="renderJournal()" style="width:100%"></select></div>
         <div style="min-width:130px"><label>Четверть</label>
           <select id="quarterSelect" onchange="renderJournal()" style="width:100%">
             <option value="1">1 четверть</option>
@@ -324,19 +302,38 @@
       <div class="table-wrap" id="journalWrap"></div>
       <p class="hint">Нажмите на ячейку, чтобы выбрать оценку (2–5 или Н). Н не идёт в средний.</p>
     </div>
+
+    <!-- НОВАЯ КАРТОЧКА: ЗАМЕТКИ -->
+    <div class="card">
+      <h2>🗒️ Заметки (для ученика и родителей)</h2>
+      <div class="row" style="margin-bottom:12px">
+        <div style="min-width:200px"><label>Ученик</label><select id="noteStudent" style="width:100%"></select></div>
+        <div style="min-width:140px"><label>Дата</label><input id="noteDate" type="date" style="width:100%"></div>
+        <div style="min-width:150px"><label>Тип</label>
+          <select id="noteType" style="width:100%">
+            <option value="bad">Замечание</option>
+            <option value="good">Похвала</option>
+            <option value="info">Информация</option>
+          </select>
+        </div>
+        <div style="flex:1;min-width:220px"><label>Текст заметки</label><input id="noteText" placeholder="Например: плохое поведение на уроке" style="width:100%"></div>
+        <button type="button" onclick="addNote()">Добавить заметку</button>
+      </div>
+      <div id="noteList"></div>
+      <p class="hint">Заметки видны ученику в его дневнике и родителям при входе под логином ученика.</p>
+    </div>
   </div>
 
-  <!-- STUDENT -->
   <div id="studentPanel" class="hidden">
     <h1>Мой дневник</h1>
     <p class="subtitle" id="studentTitle"></p>
+    <div class="card" id="studentNotes"></div>
     <div class="card" id="studentJournal"></div>
   </div>
 </div>
 
-<!-- POPUP ДЛЯ ВЫБОРА ОЦЕНКИ -->
 <div id="gradePopupOverlay" class="grade-popup-overlay hidden">
-  <div class="grade-popup" id="gradePopup">
+  <div class="grade-popup">
     <div class="grade-popup-title" id="gradePopupTitle"></div>
     <div class="grade-popup-grid" id="gradePopupGrid"></div>
   </div>
@@ -375,12 +372,11 @@ const loadTimeout = setTimeout(() => {
 
 stateRef.once('value').then(snap => {
   clearTimeout(loadTimeout);
-  if (snap.val()) {
-    state = snap.val();
-  } else {
+  if (snap.val()) state = snap.val();
+  else {
     state = {
       teachers: [{ name: 'Администратор', login: ADMIN_LOGIN, pass: ADMIN_PASS, admin: true, subjects: [] }],
-      students: [], subjects: [], lessons: {}, grades: {}, finals: {}
+      students: [], subjects: [], lessons: {}, grades: {}, finals: {}, notes: {}
     };
     stateRef.set(state);
   }
@@ -391,8 +387,7 @@ stateRef.once('value').then(snap => {
 }).catch(err => {
   clearTimeout(loadTimeout);
   document.getElementById('loadingText').innerHTML =
-    'Ошибка подключения: ' + (err.message || 'проверьте сеть / правила Firebase') +
-    '<br><small>Попробуйте VPN или проверьте правила Realtime Database.</small>';
+    'Ошибка подключения: ' + (err.message || 'проверьте сеть') + '<br><small>Попробуйте VPN.</small>';
 });
 
 stateRef.on('value', snap => {
@@ -410,16 +405,14 @@ function normalize() {
   if (!state.teachers.some(t => t.admin)) state.teachers[0].admin = true;
   state.teachers.forEach(t => {
     if (typeof t.admin === 'undefined') t.admin = false;
-    if (!t.subjects) {
-      if (t.subject) t.subjects = [t.subject];
-      else t.subjects = [];
-    }
+    if (!t.subjects) t.subjects = t.subject ? [t.subject] : [];
   });
   if (!state.students) state.students = [];
   if (!state.subjects) state.subjects = [];
   if (!state.lessons) state.lessons = {};
   if (!state.grades) state.grades = {};
   if (!state.finals) state.finals = {};
+  if (!state.notes) state.notes = {};
 }
 
 function save() {
@@ -459,15 +452,11 @@ function login() {
   if (loginTab === 'teacher') {
     const t = state.teachers.find(t => t.login === u && t.pass === p);
     if (t) {
-      currentUser = {
-        role: 'teacher', login: t.login, name: t.name,
-        admin: !!t.admin, subjects: (t.subjects || []).slice()
-      };
+      currentUser = { role: 'teacher', login: t.login, name: t.name, admin: !!t.admin, subjects: (t.subjects || []).slice() };
       showApp(); return;
     }
     err.textContent = 'Неверный логин или пароль учителя';
-    err.classList.remove('hidden');
-    return;
+    err.classList.remove('hidden'); return;
   }
   const uPhone = normalizePhone(u);
   const st = state.students.find(s =>
@@ -513,7 +502,6 @@ function saveTeacherCreds() {
   if (login === ADMIN_LOGIN && pass === ADMIN_PASS) return showErr('Нельзя оставить одноразовые данные');
   if (state.teachers.some(t => t.login === login && t.login !== currentUser.login)) return showErr('Логин занят');
   if (state.students.some(s => s.login === login)) return showErr('Логин занят учеником');
-
   const t = state.teachers.find(t => t.login === currentUser.login);
   if (!t) return showErr('Учитель не найден. Обновите страницу.');
   t.login = login; t.pass = pass;
@@ -546,7 +534,6 @@ function showApp() {
       subjWrap.innerHTML = `<label>Предмет</label><input id="subjectName" placeholder="Алгебра" style="width:100%">`;
       document.getElementById('subjectList').style.display = '';
     }
-
     renderTeacher();
   } else {
     document.getElementById('whoAmI').textContent = '🎓 ' + currentUser.name;
@@ -566,17 +553,15 @@ function renderTeacherSubjectsPick() {
 }
 
 function addTeacher() {
-  if (!currentUser || !currentUser.admin) return alert('Только администратор может добавлять учителей');
+  if (!currentUser || !currentUser.admin) return alert('Только администратор');
   const name = document.getElementById('teacherName').value.trim();
   const login = document.getElementById('teacherLogin').value.trim();
   const pass = document.getElementById('teacherPass').value.trim();
   if (!name || !login || !pass) return alert('Заполните ФИО, логин и пароль');
   if (state.teachers.some(t => t.login === login)) return alert('Логин занят');
   if (state.students.some(s => s.login === login)) return alert('Логин занят учеником');
-
   const picked = [...document.querySelectorAll('.subj-pick:checked')].map(c => c.value);
-  if (picked.length > 5) return alert('Можно выбрать не более 5 предметов');
-
+  if (picked.length > 5) return alert('Не более 5 предметов');
   state.teachers.push({ name, login, pass, admin: false, subjects: picked });
   ['teacherName','teacherLogin','teacherPass'].forEach(id => document.getElementById(id).value = '');
   document.querySelectorAll('.subj-pick:checked').forEach(c => c.checked = false);
@@ -584,8 +569,8 @@ function addTeacher() {
 }
 
 function removeTeacher(login) {
-  if (!currentUser || !currentUser.admin) return alert('Только администратор может удалять учителей');
-  if (login === currentUser.login) return alert('Нельзя удалить самого себя');
+  if (!currentUser || !currentUser.admin) return alert('Только администратор');
+  if (login === currentUser.login) return alert('Нельзя удалить себя');
   const t = state.teachers.find(t => t.login === login);
   if (t && t.admin) return alert('Нельзя удалить администратора');
   if (!confirm('Удалить учителя "' + login + '"?')) return;
@@ -626,6 +611,7 @@ function removeStudent(name) {
   state.students = state.students.filter(s => s.name !== name);
   Object.keys(state.grades).forEach(k => { if (k.startsWith(name + '||')) delete state.grades[k]; });
   Object.keys(state.finals).forEach(k => { if (k.startsWith(name + '||')) delete state.finals[k]; });
+  Object.keys(state.notes).forEach(k => { if (k.startsWith(name + '||')) delete state.notes[k]; });
   save(); renderTeacher();
 }
 
@@ -637,11 +623,16 @@ function renderStudentList() {
       <div><b>${esc(st.name)}</b><span class="badge-login">тел: ${esc(st.phone || '—')}</span><span class="badge-login">лог: ${esc(st.login)}</span><span class="badge-login">пар: ${esc(st.pass)}</span></div>
       <button type="button" class="danger" data-remove-student="${escAttr(st.name)}">Удалить</button>
     </div>`).join('');
+  // обновляем селект для заметок
+  const sel = document.getElementById('noteStudent');
+  if (sel) {
+    sel.innerHTML = state.students.map(s => `<option value="${escAttr(s.name)}">${esc(s.name)}</option>`).join('');
+  }
 }
 
 /* ---------- ПРЕДМЕТЫ ---------- */
 function addSubject() {
-  if (!currentUser.admin) return alert('Добавлять предметы может только администратор');
+  if (!currentUser.admin) return alert('Только администратор');
   const el = document.getElementById('subjectName');
   const name = el.value.trim();
   if (!name) return alert('Введите название предмета');
@@ -653,7 +644,7 @@ function addSubject() {
 }
 
 function removeSubject(name) {
-  if (!currentUser.admin) return alert('Удалять предметы может только администратор');
+  if (!currentUser.admin) return alert('Только администратор');
   if (!confirm('Удалить предмет "' + name + '"?')) return;
   state.subjects = state.subjects.filter(s => s.name !== name);
   state.teachers.forEach(t => { t.subjects = (t.subjects || []).filter(x => x !== name); });
@@ -681,7 +672,6 @@ function addLesson() {
   const topic = document.getElementById('lessonTopic').value.trim();
   const hw = document.getElementById('lessonHw').value.trim();
   const quarter = document.getElementById('quarterSelect').value;
-
   if (!currentUser.admin) {
     if (!subject && currentUser.subjects.length === 1) subject = currentUser.subjects[0];
     if (!currentUser.subjects.includes(subject)) return alert('Выберите свой предмет');
@@ -698,9 +688,8 @@ function addLesson() {
 }
 
 function removeLesson(subject, date) {
-  if (!currentUser.admin && !currentUser.subjects.includes(subject))
-    return alert('Вы можете удалять даты только по своим предметам');
-  if (!confirm('Удалить дату ' + fmtDate(date) + ' и все оценки за этот урок?')) return;
+  if (!currentUser.admin && !currentUser.subjects.includes(subject)) return alert('Нет доступа');
+  if (!confirm('Удалить дату ' + fmtDate(date) + '?')) return;
   delete state.lessons[subject + '||' + date];
   Object.keys(state.grades).forEach(k => {
     const parts = k.split('||');
@@ -719,8 +708,7 @@ function normalizeGrade(v) {
 }
 
 function setGrade(student, subject, date, value) {
-  if (!currentUser || (!currentUser.admin && !currentUser.subjects.includes(subject)))
-    return alert('Вы можете ставить оценки только по своим предметам');
+  if (!currentUser || (!currentUser.admin && !currentUser.subjects.includes(subject))) return alert('Нет доступа');
   const key = student + '||' + subject + '||' + date;
   const v = normalizeGrade(value);
   if (v === null) return alert('Оценка 2, 3, 4, 5 или Н');
@@ -729,8 +717,7 @@ function setGrade(student, subject, date, value) {
 }
 
 function setFinal(student, subject, quarter, value) {
-  if (!currentUser || (!currentUser.admin && !currentUser.subjects.includes(subject)))
-    return alert('Вы можете ставить итоговые только по своим предметам');
+  if (!currentUser || (!currentUser.admin && !currentUser.subjects.includes(subject))) return alert('Нет доступа');
   const key = student + '||' + subject + '||' + quarter;
   const v = normalizeGrade(value);
   if (v === null) return alert('Итоговая 2, 3, 4, 5 или Н');
@@ -755,18 +742,13 @@ function renderJournal() {
   const sel = document.getElementById('subjectSelect');
   const prev = sel.value;
   let subjects = state.subjects.slice();
-  if (!currentUser.admin) {
-    subjects = subjects.filter(s => currentUser.subjects.includes(s.name));
-  }
+  if (!currentUser.admin) subjects = subjects.filter(s => currentUser.subjects.includes(s.name));
   sel.innerHTML = subjects.map(s => `<option value="${escAttr(s.name)}">${esc(s.name)}</option>`).join('');
   if (subjects.some(s => s.name === prev)) sel.value = prev;
   const subject = sel.value;
   const quarter = document.getElementById('quarterSelect').value;
   const wrap = document.getElementById('journalWrap');
-
-  if (!state.students.length || !subjects.length) {
-    wrap.innerHTML = '<p class="empty">Добавьте учеников и предметы.</p>'; return;
-  }
+  if (!state.students.length || !subjects.length) { wrap.innerHTML = '<p class="empty">Добавьте учеников и предметы.</p>'; return; }
   if (!subject) { wrap.innerHTML = '<p class="empty">Выберите предмет.</p>'; return; }
 
   const dates = Object.keys(state.lessons)
@@ -776,24 +758,63 @@ function renderJournal() {
   let html = '<table><thead><tr><th style="text-align:left">Ученик</th>';
   dates.forEach(d => {
     const lesson = state.lessons[subject + '||' + d] || {};
-    html += `<th>${fmtDate(d)} <button type="button" class="date-del" title="Удалить дату" data-remove-lesson="${d}" data-lesson-subject="${escAttr(subject)}">✕</button>${lesson.topic ? `<span class="topic-tag">${esc(lesson.topic)}</span>` : ''}${lesson.hw ? `<span class="topic-tag">ДЗ: ${esc(lesson.hw)}</span>` : ''}</th>`;
+    html += `<th>${fmtDate(d)} <button type="button" class="date-del" data-remove-lesson="${d}" data-lesson-subject="${escAttr(subject)}">✕</button>${lesson.topic ? `<span class="topic-tag">${esc(lesson.topic)}</span>` : ''}${lesson.hw ? `<span class="topic-tag">ДЗ: ${esc(lesson.hw)}</span>` : ''}</th>`;
   });
   html += '<th>Средний</th><th>Итоговая</th></tr></thead><tbody>';
-
   state.students.forEach(st => {
     html += `<tr><td class="name">${esc(st.name)}</td>`;
     dates.forEach(d => {
       const val = state.grades[st.name + '||' + subject + '||' + d] || '';
-      html += `<td><button type="button" class="grade-btn ${gradeClass(val)}"
-        data-open-grade="grade" data-student="${escAttr(st.name)}" data-subject="${escAttr(subject)}" data-date="${d}" data-value="${escAttr(val)}">${val || '—'}</button></td>`;
+      html += `<td><button type="button" class="grade-btn ${gradeClass(val)}" data-open-grade="grade" data-student="${escAttr(st.name)}" data-subject="${escAttr(subject)}" data-date="${d}" data-value="${escAttr(val)}">${val || '—'}</button></td>`;
     });
     const fin = state.finals[st.name + '||' + subject + '||' + quarter] || '';
     html += `<td class="avg">${averageFor(st.name, subject, quarter, dates)}</td>`;
-    html += `<td><button type="button" class="grade-btn final ${gradeClass(fin)}"
-      data-open-grade="final" data-student="${escAttr(st.name)}" data-subject="${escAttr(subject)}" data-date="${quarter}" data-value="${escAttr(fin)}">${fin || '—'}</button></td></tr>`;
+    html += `<td><button type="button" class="grade-btn final ${gradeClass(fin)}" data-open-grade="final" data-student="${escAttr(st.name)}" data-subject="${escAttr(subject)}" data-date="${quarter}" data-value="${escAttr(fin)}">${fin || '—'}</button></td></tr>`;
   });
   html += '</tbody></table>';
   wrap.innerHTML = html;
+}
+
+/* ---------- ЗАМЕТКИ ---------- */
+function addNote() {
+  const student = document.getElementById('noteStudent').value;
+  const date = document.getElementById('noteDate').value || new Date().toISOString().slice(0,10);
+  const type = document.getElementById('noteType').value;
+  const text = document.getElementById('noteText').value.trim();
+  if (!student || !text) return alert('Выберите ученика и введите текст');
+  if (!state.notes) state.notes = {};
+  const key = student + '||' + date + '||' + Date.now();
+  state.notes[key] = { type, text };
+  document.getElementById('noteText').value = '';
+  save(); renderNotes();
+}
+
+function removeNote(key) {
+  if (!confirm('Удалить заметку?')) return;
+  delete state.notes[key];
+  save(); renderNotes();
+}
+
+function renderNotes() {
+  const box = document.getElementById('noteList');
+  if (!box) return;
+  const keys = Object.keys(state.notes || {}).sort((a,b) => {
+    const da = a.split('||')[1], db = b.split('||')[1];
+    return db.localeCompare(da);
+  });
+  if (!keys.length) { box.innerHTML = '<p class="empty">Заметок нет.</p>'; return; }
+  box.innerHTML = keys.map(k => {
+    const [student, date] = k.split('||');
+    const n = state.notes[k];
+    const cls = n.type === 'bad' ? 'bad' : n.type === 'good' ? 'good' : '';
+    const t = n.type === 'bad' ? 'Замечание' : n.type === 'good' ? 'Похвала' : 'Информация';
+    return `<div class="note-item ${cls}">
+      <div class="note-meta"><b>${esc(student)}</b> — ${fmtDate(date)} — ${t}
+        <button type="button" class="danger" style="float:right" data-remove-note="${escAttr(k)}">Удалить</button>
+      </div>
+      <div class="note-text">${esc(n.text)}</div>
+    </div>`;
+  }).join('');
 }
 
 function renderTeacher() {
@@ -801,6 +822,7 @@ function renderTeacher() {
   renderStudentList();
   renderSubjectList();
   renderJournal();
+  renderNotes();
 }
 
 /* ---------- УЧЕНИК ---------- */
@@ -808,8 +830,27 @@ function renderStudent() {
   const name = currentUser.name;
   document.getElementById('studentTitle').textContent = name;
   const box = document.getElementById('studentJournal');
-  if (!state.subjects.length) { box.innerHTML = '<p class="empty">Предметов нет.</p>'; return; }
+  const notesBox = document.getElementById('studentNotes');
 
+  // Заметки ученика
+  const nkeys = Object.keys(state.notes || {}).filter(k => k.startsWith(name + '||'))
+    .sort((a,b) => b.split('||')[1].localeCompare(a.split('||')[1]));
+  if (!nkeys.length) {
+    notesBox.innerHTML = '<h2>🗒️ Заметки учителя</h2><p class="empty">Заметок нет.</p>';
+  } else {
+    notesBox.innerHTML = '<h2>🗒️ Заметки учителя</h2>' + nkeys.map(k => {
+      const [, date] = k.split('||');
+      const n = state.notes[k];
+      const cls = n.type === 'bad' ? 'bad' : n.type === 'good' ? 'good' : '';
+      const t = n.type === 'bad' ? 'Замечание' : n.type === 'good' ? 'Похвала' : 'Информация';
+      return `<div class="note-item ${cls}">
+        <div class="note-meta"><b>${fmtDate(date)}</b> — ${t}</div>
+        <div class="note-text">${esc(n.text)}</div>
+      </div>`;
+    }).join('');
+  }
+
+  if (!state.subjects.length) { box.innerHTML = '<p class="empty">Предметов нет.</p>'; return; }
   let html = '';
   state.subjects.forEach(sub => {
     const subject = sub.name;
@@ -848,18 +889,11 @@ function renderStudent() {
 
 /* ---------- ВСПЛЫВАЮЩЕЕ ОКНО ОЦЕНКИ ---------- */
 let popupCtx = null;
-
 function openGradePopup(kind, student, subject, date, currentVal) {
-  if (!currentUser || (!currentUser.admin && !currentUser.subjects.includes(subject)))
-    return alert('Вы можете ставить оценки только по своим предметам');
-
+  if (!currentUser || (!currentUser.admin && !currentUser.subjects.includes(subject))) return alert('Нет доступа');
   popupCtx = { kind, student, subject, date };
-
-  const title = document.getElementById('gradePopupTitle');
-  title.textContent = (kind === 'final' ? 'Итоговая: ' : 'Оценка: ') + student + ' — ' + fmtDate(date);
-
-  const grid = document.getElementById('gradePopupGrid');
-  grid.innerHTML = `
+  document.getElementById('gradePopupTitle').textContent = (kind === 'final' ? 'Итоговая: ' : 'Оценка: ') + student + ' — ' + fmtDate(date);
+  document.getElementById('gradePopupGrid').innerHTML = `
     <button type="button" class="p5" data-pick="5">5</button>
     <button type="button" class="p4" data-pick="4">4</button>
     <button type="button" class="p3" data-pick="3">3</button>
@@ -867,15 +901,12 @@ function openGradePopup(kind, student, subject, date, currentVal) {
     <button type="button" class="pN" data-pick="Н">Н</button>
     <button type="button" class="pClear" data-pick="">Очистить</button>
   `;
-
   document.getElementById('gradePopupOverlay').classList.remove('hidden');
 }
-
 function closeGradePopup() {
   document.getElementById('gradePopupOverlay').classList.add('hidden');
   popupCtx = null;
 }
-
 document.getElementById('gradePopupGrid').addEventListener('click', e => {
   const btn = e.target.closest('[data-pick]');
   if (!btn || !popupCtx) return;
@@ -884,19 +915,16 @@ document.getElementById('gradePopupGrid').addEventListener('click', e => {
   else setGrade(popupCtx.student, popupCtx.subject, popupCtx.date, val);
   closeGradePopup();
 });
-
 document.getElementById('gradePopupOverlay').addEventListener('click', e => {
   if (e.target.id === 'gradePopupOverlay') closeGradePopup();
 });
 
 /* ---------- УТИЛИТЫ ---------- */
 function esc(s) {
-  return String(s == null ? '' : s)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 function escAttr(s) {
-  return String(s == null ? '' : s)
-    .replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
 function fmtDate(d) {
   if (!d) return '';
@@ -910,26 +938,17 @@ function fmtDate(d) {
 document.addEventListener('click', e => {
   const rmTeacher = e.target.closest('[data-remove-teacher]');
   if (rmTeacher) return removeTeacher(rmTeacher.dataset.removeTeacher);
-
   const rmStudent = e.target.closest('[data-remove-student]');
   if (rmStudent) return removeStudent(rmStudent.dataset.removeStudent);
-
   const rmSubject = e.target.closest('[data-remove-subject]');
   if (rmSubject) return removeSubject(rmSubject.dataset.removeSubject);
-
   const rmLesson = e.target.closest('[data-remove-lesson]');
   if (rmLesson) return removeLesson(rmLesson.dataset.lessonSubject, rmLesson.dataset.removeLesson);
-
+  const rmNote = e.target.closest('[data-remove-note]');
+  if (rmNote) return removeNote(rmNote.dataset.removeNote);
   const gradeBtn = e.target.closest('[data-open-grade]');
   if (gradeBtn) {
-    const kind = gradeBtn.dataset.openGrade;
-    openGradePopup(
-      kind,
-      gradeBtn.dataset.student,
-      gradeBtn.dataset.subject,
-      gradeBtn.dataset.date,
-      gradeBtn.dataset.value
-    );
+    openGradePopup(gradeBtn.dataset.openGrade, gradeBtn.dataset.student, gradeBtn.dataset.subject, gradeBtn.dataset.date, gradeBtn.dataset.value);
   }
 });
 </script>
