@@ -25,7 +25,7 @@
     background-size: cover; background-position: center; pointer-events: none;
   }
 
-  /* ===== КРАСИВАЯ ГИРЛЯНДА ===== */
+  /* ===== ГИРЛЯНДА ===== */
   .ny-garland {
     position: fixed; top: 0; left: 0; right: 0; height: 34px;
     z-index: 50; pointer-events: none;
@@ -87,7 +87,7 @@
     100% { transform: translate3d(20px, 105vh, 0) rotate(360deg); }
   }
 
-  /* ===== ЗАСТАВКА «ДОБРО ПОЖАЛОВАТЬ» ===== */
+  /* ===== ЗАСТАВКА ===== */
   .welcome-overlay {
     position: fixed; inset: 0; z-index: 3000;
     display: flex; align-items: center; justify-content: center;
@@ -98,17 +98,28 @@
   }
   .welcome-overlay.show { opacity: 1; visibility: visible; }
   .welcome-box {
-    padding: 24px 34px;
-    transform: scale(.85);
+    padding: 24px 34px; transform: scale(.85);
     transition: transform .55s cubic-bezier(.2,.9,.3,1.2);
   }
   .welcome-overlay.show .welcome-box { transform: scale(1); }
 
-  /* НОВОЕ: по центру крупно «ГосДневник» вместо стикера */
+  /* Ряд: герб + ГосДневник */
+  .welcome-brand-row {
+    display: flex; align-items: center; justify-content: center; gap: 14px;
+    margin-bottom: 14px;
+  }
+  .welcome-emblem {
+    width: 72px; height: 72px; flex-shrink: 0;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,.35));
+    animation: emblemFloat 3s ease-in-out infinite;
+  }
+  @keyframes emblemFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
   .welcome-brand {
     font-size: 2.6rem; font-weight: 900; letter-spacing: 1px;
     text-shadow: 0 6px 22px rgba(0,0,0,.3);
-    margin-bottom: 14px;
     line-height: 1.05;
   }
   .welcome-brand span {
@@ -119,8 +130,7 @@
   }
   .welcome-title {
     font-size: 1.5rem; font-weight: 700; letter-spacing: .5px;
-    text-shadow: 0 4px 18px rgba(0,0,0,.25);
-    margin-bottom: 6px;
+    text-shadow: 0 4px 18px rgba(0,0,0,.25); margin-bottom: 6px;
   }
   .welcome-sub {
     font-size: .95rem; opacity: .92;
@@ -154,12 +164,8 @@
     75% { transform: rotate(12deg); }
   }
   .card { position: relative; }
-  .card::before {
-    content: "❄"; position: absolute; top: 8px; right: 12px;
-    font-size: 14px; color: #bcd6ff; opacity: .7; pointer-events: none;
-  }
   @media (prefers-reduced-motion: reduce) {
-    .ny-garland .bulb, .ny-snow i, .ny-santa, .welcome-loader::after { animation: none !important; }
+    .ny-garland .bulb, .ny-snow i, .ny-santa, .welcome-loader::after, .welcome-emblem { animation: none !important; }
     .ny-snow i { display: none; }
   }
 
@@ -335,17 +341,63 @@
     .summary-badges { justify-content: flex-start; }
     .ny-garland .bulb { width: 12px; height: 17px; }
     .ny-garland { height: 28px; }
-    .welcome-brand { font-size: 2rem; }
+    .welcome-brand { font-size: 1.7rem; }
+    .welcome-emblem { width: 52px; height: 52px; }
     .welcome-title { font-size: 1.2rem; }
   }
 </style>
 </head>
 <body>
 
-<!-- ЗАСТАВКА «ДОБРО ПОЖАЛОВАТЬ» -->
+<!-- ЗАСТАВКА -->
 <div id="welcomeOverlay" class="welcome-overlay">
   <div class="welcome-box">
-    <div class="welcome-brand"><span>ГосДневник</span></div>
+    <div class="welcome-brand-row">
+      <!-- Герб России (SVG) -->
+      <svg class="welcome-emblem" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" aria-label="Герб России">
+        <!-- Крылья -->
+        <path d="M60 48 C42 34 20 32 10 44 C18 40 30 42 36 52 C26 52 18 58 14 68 C22 62 32 62 38 68 C30 72 26 80 26 90 C34 80 44 78 52 84 Z" fill="#fff" stroke="#d4af37" stroke-width="2"/>
+        <path d="M60 48 C78 34 100 32 110 44 C102 40 90 42 84 52 C94 52 102 58 106 68 C98 62 88 62 82 68 C90 72 94 80 94 90 C86 80 76 78 68 84 Z" fill="#fff" stroke="#d4af37" stroke-width="2"/>
+        <!-- Вторые головы/малые крылья -->
+        <path d="M60 46 C50 30 36 26 26 34 C34 30 44 34 48 42 Z" fill="#fff" stroke="#d4af37" stroke-width="1.5"/>
+        <path d="M60 46 C70 30 84 26 94 34 C86 30 76 34 72 42 Z" fill="#fff" stroke="#d4af37" stroke-width="1.5"/>
+        <!-- Левая голова -->
+        <path d="M52 44 C44 38 38 34 34 26 C36 34 40 42 46 48 C48 50 50 50 52 48 Z" fill="#fff" stroke="#d4af37" stroke-width="2"/>
+        <circle cx="36" cy="27" r="3.5" fill="#fff" stroke="#d4af37" stroke-width="1.5"/>
+        <!-- Правая голова -->
+        <path d="M68 44 C76 38 82 34 86 26 C84 34 80 42 74 48 C72 50 70 50 68 48 Z" fill="#fff" stroke="#d4af37" stroke-width="2"/>
+        <circle cx="84" cy="27" r="3.5" fill="#fff" stroke="#d4af37" stroke-width="1.5"/>
+        <!-- Клювы -->
+        <path d="M33 27 L26 29 L33 31 Z" fill="#d4af37"/>
+        <path d="M87 27 L94 29 L87 31 Z" fill="#d4af37"/>
+        <!-- Короны -->
+        <path d="M31 20 L33 14 L36 18 L39 13 L41 20 Z" fill="#d4af37"/>
+        <path d="M79 20 L81 14 L84 18 L87 13 L89 20 Z" fill="#d4af37"/>
+        <!-- Большая корона -->
+        <path d="M50 16 L54 6 L60 12 L66 6 L70 16 L64 14 L60 17 L56 14 Z" fill="#d4af37"/>
+        <!-- Тело -->
+        <path d="M52 48 L46 66 L42 90 L50 100 L52 112 L60 118 L68 112 L70 100 L78 90 L74 66 L68 48 Z" fill="#fff" stroke="#d4af37" stroke-width="2"/>
+        <!-- Грудь / щит -->
+        <path d="M60 62 L72 64 L72 82 L60 92 L48 82 L48 64 Z" fill="#c0392b" stroke="#d4af37" stroke-width="2"/>
+        <!-- Всадник на щите (упрощённо) -->
+        <circle cx="57" cy="70" r="2.5" fill="#fff"/>
+        <path d="M55 73 L59 75 L58 82 L56 82 Z" fill="#fff"/>
+        <path d="M62 72 L66 74 L64 78 Z" fill="#fff"/>
+        <line x1="54" y1="83" x2="66" y2="83" stroke="#fff" stroke-width="1.2"/>
+        <!-- Скипетр и держава (в лапах) -->
+        <line x1="26" y1="58" x2="20" y2="88" stroke="#d4af37" stroke-width="2"/>
+        <circle cx="20" cy="90" r="3" fill="#d4af37"/>
+        <line x1="94" y1="58" x2="100" y2="88" stroke="#d4af37" stroke-width="2"/>
+        <circle cx="100" cy="90" r="3" fill="#d4af37"/>
+        <!-- Лапы -->
+        <path d="M46 96 L36 102 L40 106 L50 100 Z" fill="#d4af37"/>
+        <path d="M74 96 L84 102 L80 106 L70 100 Z" fill="#d4af37"/>
+        <!-- Хвост -->
+        <path d="M60 118 C54 124 50 128 46 132 C54 130 60 126 62 120 Z" fill="#fff" stroke="#d4af37" stroke-width="1.5"/>
+        <path d="M60 118 C66 124 70 128 74 132 C66 130 60 126 58 120 Z" fill="#fff" stroke="#d4af37" stroke-width="1.5"/>
+      </svg>
+      <div class="welcome-brand"><span>ГосДневник</span></div>
+    </div>
     <div class="welcome-title">Добро пожаловать!</div>
     <div class="welcome-sub" id="welcomeSub">Журнал оценок</div>
     <div class="welcome-loader"></div>
@@ -611,7 +663,6 @@ const loadTimeout = setTimeout(() => {
   if (lt) lt.innerHTML = 'Не удалось подключиться к Firebase.<br><small>Проверьте интернет или включите VPN.</small>';
 }, 10000);
 
-/* Заставка «Добро пожаловать» при заходе */
 function showWelcome(callback) {
   const overlay = document.getElementById('welcomeOverlay');
   overlay.classList.add('show');
