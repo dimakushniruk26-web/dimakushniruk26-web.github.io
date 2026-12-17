@@ -96,32 +96,34 @@
     opacity: 0; visibility: hidden;
     transition: opacity .45s ease, visibility .45s ease;
   }
-  .welcome-overlay.show {
-    opacity: 1; visibility: visible;
-  }
+  .welcome-overlay.show { opacity: 1; visibility: visible; }
   .welcome-box {
     padding: 24px 34px;
     transform: scale(.85);
     transition: transform .55s cubic-bezier(.2,.9,.3,1.2);
   }
-  .welcome-overlay.show .welcome-box {
-    transform: scale(1);
+  .welcome-overlay.show .welcome-box { transform: scale(1); }
+
+  /* НОВОЕ: по центру крупно «ГосДневник» вместо стикера */
+  .welcome-brand {
+    font-size: 2.6rem; font-weight: 900; letter-spacing: 1px;
+    text-shadow: 0 6px 22px rgba(0,0,0,.3);
+    margin-bottom: 14px;
+    line-height: 1.05;
   }
-  .welcome-emoji {
-    font-size: 3.4rem; line-height: 1; margin-bottom: 12px;
-    animation: welcomePop 1s ease-in-out infinite alternate;
-  }
-  @keyframes welcomePop {
-    from { transform: translateY(0) rotate(-6deg); }
-    to   { transform: translateY(-6px) rotate(6deg); }
+  .welcome-brand span {
+    display: inline-block;
+    background: linear-gradient(90deg, #ffd54d, #ff8a3d, #ff5a7a, #fff);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 3px 10px rgba(0,0,0,.25));
   }
   .welcome-title {
-    font-size: 2.1rem; font-weight: 800; letter-spacing: .5px;
+    font-size: 1.5rem; font-weight: 700; letter-spacing: .5px;
     text-shadow: 0 4px 18px rgba(0,0,0,.25);
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
   .welcome-sub {
-    font-size: 1rem; opacity: .92;
+    font-size: .95rem; opacity: .92;
     text-shadow: 0 2px 8px rgba(0,0,0,.2);
   }
   .welcome-loader {
@@ -157,7 +159,7 @@
     font-size: 14px; color: #bcd6ff; opacity: .7; pointer-events: none;
   }
   @media (prefers-reduced-motion: reduce) {
-    .ny-garland .bulb, .ny-snow i, .ny-santa, .welcome-emoji, .welcome-loader::after { animation: none !important; }
+    .ny-garland .bulb, .ny-snow i, .ny-santa, .welcome-loader::after { animation: none !important; }
     .ny-snow i { display: none; }
   }
 
@@ -333,8 +335,8 @@
     .summary-badges { justify-content: flex-start; }
     .ny-garland .bulb { width: 12px; height: 17px; }
     .ny-garland { height: 28px; }
-    .welcome-title { font-size: 1.6rem; }
-    .welcome-emoji { font-size: 2.6rem; }
+    .welcome-brand { font-size: 2rem; }
+    .welcome-title { font-size: 1.2rem; }
   }
 </style>
 </head>
@@ -343,7 +345,7 @@
 <!-- ЗАСТАВКА «ДОБРО ПОЖАЛОВАТЬ» -->
 <div id="welcomeOverlay" class="welcome-overlay">
   <div class="welcome-box">
-    <div class="welcome-emoji">🎉</div>
+    <div class="welcome-brand"><span>ГосДневник</span></div>
     <div class="welcome-title">Добро пожаловать!</div>
     <div class="welcome-sub" id="welcomeSub">Журнал оценок</div>
     <div class="welcome-loader"></div>
@@ -616,7 +618,7 @@ function showWelcome(callback) {
   setTimeout(() => {
     overlay.classList.remove('show');
     setTimeout(() => { if (callback) callback(); }, 450);
-  }, 3500); // 3.5 сек показа + 0.45 закрытие ≈ 4 секунды
+  }, 3500);
 }
 
 stateRef.once('value').then(snap => {
@@ -633,9 +635,7 @@ stateRef.once('value').then(snap => {
   document.getElementById('loadingScreen').classList.add('hidden');
   renderTeacherSubjectsPick();
 
-  // Заставка при заходе на сайт
   showWelcome(() => {
-    // После заставки — либо приложение (если сессия активна), либо экран входа
     const saved = loadSession();
     if (saved) {
       if (saved.role === 'teacher') {
