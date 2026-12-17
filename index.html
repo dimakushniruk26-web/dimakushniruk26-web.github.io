@@ -334,6 +334,22 @@
   }
   .summary-open-btn:hover { background: #d9e6fa; }
 
+  /* Сворачиваемые карточки (ученики, учителя, предметы) */
+  .collapsible-head {
+    display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer; user-select: none; margin-bottom: 12px;
+  }
+  .collapsible-head h2 { margin-bottom: 0; }
+  .collapsible-head .collapse-arrow {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border-radius: 8px;
+    background: #eaf1fd; color: #0d4cd3; font-size: .8rem;
+    transition: transform .2s ease;
+  }
+  .collapsible-head.collapsed .collapse-arrow { transform: rotate(-90deg); }
+  .collapsible-body { overflow: hidden; }
+  .collapsible-body.collapsed { display: none; }
+
   @media (max-width: 600px) {
     body { padding: 0 10px 40px; }
     .card { padding: 12px; border-radius: 14px; }
@@ -508,46 +524,65 @@
   </div>
 
   <div id="teacherPanel">
+    <!-- Учителя -->
     <div class="card hidden" id="teachersCard">
-      <h2>👩‍🏫 Учителя</h2>
-      <div class="row" style="margin-bottom:12px">
-        <div style="flex:1;min-width:150px"><label>ФИО</label><input id="teacherName" placeholder="Петрова Анна" style="width:100%"></div>
-        <div style="min-width:110px"><label>Логин</label><input id="teacherLogin" placeholder="anna" style="width:100%"></div>
-        <div style="min-width:110px"><label>Пароль</label><input id="teacherPass" placeholder="12345" style="width:100%"></div>
-        <button type="button" onclick="addTeacher()">Добавить учителя</button>
+      <div class="collapsible-head" data-collapse="teachersCardBody">
+        <h2>👩‍🏫 Учителя</h2>
+        <span class="collapse-arrow">▼</span>
       </div>
-      <div style="margin-bottom:12px">
-        <label>Предметы учителя (до 5)</label>
-        <div class="subjects-pick" id="teacherSubjectsPick"></div>
+      <div class="collapsible-body" id="teachersCardBody">
+        <div class="row" style="margin-bottom:12px">
+          <div style="flex:1;min-width:150px"><label>ФИО</label><input id="teacherName" placeholder="Петрова Анна" style="width:100%"></div>
+          <div style="min-width:110px"><label>Логин</label><input id="teacherLogin" placeholder="anna" style="width:100%"></div>
+          <div style="min-width:110px"><label>Пароль</label><input id="teacherPass" placeholder="12345" style="width:100%"></div>
+          <button type="button" onclick="addTeacher()">Добавить учителя</button>
+        </div>
+        <div style="margin-bottom:12px">
+          <label>Предметы учителя (до 5)</label>
+          <div class="subjects-pick" id="teacherSubjectsPick"></div>
+        </div>
+        <div id="teacherList"></div>
       </div>
-      <div id="teacherList"></div>
     </div>
 
+    <!-- Ученики (сворачиваемые) -->
     <div class="card">
-      <h2>👥 Ученики</h2>
-      <div class="row" style="margin-bottom:12px">
-        <div style="flex:1;min-width:150px"><label>ФИО</label><input id="studentName" placeholder="Иванов Иван" style="width:100%"></div>
-        <div style="min-width:130px"><label>Телефон</label><input id="studentPhone" placeholder="+7..." style="width:100%"></div>
-        <div style="min-width:110px"><label>Логин</label><input id="studentLogin" placeholder="ivanov" style="width:100%"></div>
-        <div style="min-width:110px"><label>Пароль</label><input id="studentPass" placeholder="12345" style="width:100%"></div>
-        <button type="button" onclick="addStudent()">Добавить</button>
+      <div class="collapsible-head" data-collapse="studentsCardBody">
+        <h2>👥 Ученики</h2>
+        <span class="collapse-arrow">▼</span>
       </div>
-      <div id="studentList"></div>
+      <div class="collapsible-body" id="studentsCardBody">
+        <div class="row" style="margin-bottom:12px">
+          <div style="flex:1;min-width:150px"><label>ФИО</label><input id="studentName" placeholder="Иванов Иван" style="width:100%"></div>
+          <div style="min-width:130px"><label>Телефон</label><input id="studentPhone" placeholder="+7..." style="width:100%"></div>
+          <div style="min-width:110px"><label>Логин</label><input id="studentLogin" placeholder="ivanov" style="width:100%"></div>
+          <div style="min-width:110px"><label>Пароль</label><input id="studentPass" placeholder="12345" style="width:100%"></div>
+          <button type="button" onclick="addStudent()">Добавить</button>
+        </div>
+        <div id="studentList"></div>
+      </div>
     </div>
 
+    <!-- Предметы и уроки -->
     <div class="card">
-      <h2>📚 Предметы и уроки</h2>
-      <div class="row" style="margin-bottom:12px">
-        <div style="flex:1;min-width:150px" id="lessonSubjectWrap"><label>Предмет</label><input id="subjectName" placeholder="Алгебра" style="width:100%"></div>
-        <div style="min-width:130px"><label>Дата урока</label><input id="lessonDate" type="date" style="width:100%"></div>
-        <div style="min-width:140px"><label>Тема урока</label><input id="lessonTopic" placeholder="Квадратные уравнения" style="width:100%"></div>
-        <div style="min-width:140px"><label>Домашнее задание</label><input id="lessonHw" placeholder="№ 12–15" style="width:100%"></div>
-        <button type="button" onclick="addLesson()">Добавить урок</button>
-        <button type="button" class="secondary" id="addSubjectBtn" onclick="addSubject()">Добавить предмет</button>
+      <div class="collapsible-head" data-collapse="subjectsCardBody">
+        <h2>📚 Предметы и уроки</h2>
+        <span class="collapse-arrow">▼</span>
       </div>
-      <div id="subjectList"></div>
+      <div class="collapsible-body" id="subjectsCardBody">
+        <div class="row" style="margin-bottom:12px">
+          <div style="flex:1;min-width:150px" id="lessonSubjectWrap"><label>Предмет</label><input id="subjectName" placeholder="Алгебра" style="width:100%"></div>
+          <div style="min-width:130px"><label>Дата урока</label><input id="lessonDate" type="date" style="width:100%"></div>
+          <div style="min-width:140px"><label>Тема урока</label><input id="lessonTopic" placeholder="Квадратные уравнения" style="width:100%"></div>
+          <div style="min-width:140px"><label>Домашнее задание</label><input id="lessonHw" placeholder="№ 12–15" style="width:100%"></div>
+          <button type="button" onclick="addLesson()">Добавить урок</button>
+          <button type="button" class="secondary" id="addSubjectBtn" onclick="addSubject()">Добавить предмет</button>
+        </div>
+        <div id="subjectList"></div>
+      </div>
     </div>
 
+    <!-- Журнал -->
     <div class="card">
       <div class="journal-head">
         <div class="journal-head-left">
@@ -574,6 +609,7 @@
       <p class="hint">Нажмите на ячейку, чтобы выбрать оценку (2–5 или Н). Н не идёт в средний.</p>
     </div>
 
+    <!-- Заметки -->
     <div class="card">
       <h2>🗒️ Заметки (для ученика и родителей)</h2>
       <div class="row" style="margin-bottom:12px">
@@ -665,6 +701,34 @@ function clearSession() {
   try { localStorage.removeItem(SESSION_KEY); } catch(e) {}
 }
 
+/* ---------- СВОРАЧИВАНИЕ КАРТОЧЕК ---------- */
+const COLLAPSE_KEY = 'gradebook_collapsed';
+function getCollapsed() {
+  try { return JSON.parse(localStorage.getItem(COLLAPSE_KEY) || '{}'); } catch(e) { return {}; }
+}
+function setCollapsed(obj) {
+  try { localStorage.setItem(COLLAPSE_KEY, JSON.stringify(obj)); } catch(e) {}
+}
+function initCollapsibles() {
+  const saved = getCollapsed();
+  document.querySelectorAll('.collapsible-head').forEach(head => {
+    const bodyId = head.dataset.collapse;
+    const body = document.getElementById(bodyId);
+    if (!body) return;
+    if (saved[bodyId]) {
+      body.classList.add('collapsed');
+      head.classList.add('collapsed');
+    }
+    head.addEventListener('click', () => {
+      const isCollapsed = body.classList.toggle('collapsed');
+      head.classList.toggle('collapsed', isCollapsed);
+      const cur = getCollapsed();
+      cur[bodyId] = isCollapsed;
+      setCollapsed(cur);
+    });
+  });
+}
+
 setInterval(() => {
   if (currentUser && !loadSession()) {
     currentUser = null;
@@ -705,6 +769,7 @@ stateRef.once('value').then(snap => {
     stateRef.set(state);
   }
   normalize();
+  initCollapsibles();
   document.getElementById('loadingScreen').classList.add('hidden');
   renderTeacherSubjectsPick();
   renderNoteSubjectsPick();
@@ -1215,7 +1280,7 @@ document.getElementById('allGradesOverlay').addEventListener('click', e => {
   if (e.target.id === 'allGradesOverlay') closeAllGradesPopup();
 });
 
-/* ---------- ЗАМЕТКИ (с предметом) ---------- */
+/* ---------- ЗАМЕТКИ ---------- */
 function renderNoteSubjectsPick() {
   const sel = document.getElementById('noteSubject');
   if (!sel) return;
