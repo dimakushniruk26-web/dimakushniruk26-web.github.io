@@ -154,7 +154,6 @@
   .grade-popup-grid .pN { background: #e4e6eb; color: #65676b; }
   .grade-popup-grid .pClear { background: #f1f5f9; color: #64748b; }
 
-  /* Заметки */
   .note-item {
     border-left: 4px solid #0d4cd3; background: #f4f8ff; border-radius: 10px;
     padding: 10px 12px; margin-bottom: 8px; font-size: .9rem;
@@ -303,7 +302,6 @@
       <p class="hint">Нажмите на ячейку, чтобы выбрать оценку (2–5 или Н). Н не идёт в средний.</p>
     </div>
 
-    <!-- НОВАЯ КАРТОЧКА: ЗАМЕТКИ -->
     <div class="card">
       <h2>🗒️ Заметки (для ученика и родителей)</h2>
       <div class="row" style="margin-bottom:12px">
@@ -320,7 +318,7 @@
         <button type="button" onclick="addNote()">Добавить заметку</button>
       </div>
       <div id="noteList"></div>
-      <p class="hint">Заметки видны ученику в его дневнике и родителям при входе под логином ученика.</p>
+      <p class="hint">Заметку может добавить любой учитель. Автор сохраняется автоматически.</p>
     </div>
   </div>
 
@@ -365,6 +363,43 @@ let currentUser = null;
 let saveTimer = null;
 let isSaving = false;
 
+/* ---------- СЕССИЯ НА 2 ЧАСА ---------- */
+const SESSION_KEY = 'gradebook_session';
+const SESSION_TTL = 2 * 60 * 60 * 1000; // 2 часа
+
+function saveSession(user) {
+  try {
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ user, loginAt: Date.now() }));
+  } catch(e) {}
+}
+function loadSession() {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (!data || !data.user || !data.loginAt) return null;
+    if (Date.now() - data.loginAt > SESSION_TTL) {
+      localStorage.removeItem(SESSION_KEY);
+      return null;
+    }
+    return data.user;
+  } catch(e) { return null; }
+}
+function clearSession() {
+  try { localStorage.removeItem(SESSION_KEY); } catch(e) {}
+}
+
+/* Проверка каждые 30 секунд: если сессия истекла — выйти */
+setInterval(() => {
+  if (currentUser && !loadSession()) {
+    currentUser = null;
+    closeGradePopup();
+    document.getElementById('appScreen').classList.add('hidden');
+    document.getElementById('loginScreen').classList.remove('hidden');
+    alert('Сессия истекла (прошло более 2 часов). Войдите снова.');
+  }
+}, 30000);
+
 const loadTimeout = setTimeout(() => {
   const lt = document.getElementById('loadingText');
   if (lt) lt.innerHTML = 'Не удалось подключиться к Firebase.<br><small>Проверьте интернет или включите VPN.</small>';
@@ -382,8 +417,29 @@ stateRef.once('value').then(snap => {
   }
   normalize();
   document.getElementById('loadingScreen').classList.add('hidden');
-  document.getElementById('loginScreen').classList.remove('hidden');
   renderTeacherSubjectsPick();
+
+  // Восстановление сессии
+  const saved = loadSession();
+  if (saved) {
+    if (saved.role === 'teacher') {
+      const t = state.teachers.find(t => t.login === saved.login);
+      if (t && t.pass === saved.pass) {
+        currentUser = { role: 'teacher', login: t.login, name: t.name, admin: !!t.admin, subjects: (t.subjects || []).slice() };
+        showApp();
+        return;
+      }
+    } else if (saved.role === 'student') {
+      const st = state.students.find(s => s.name === saved.name && s.login === saved.login);
+      if (st) {
+        currentUser = { role: 'student', name: st.name };
+        showApp();
+        return;
+      }
+    }
+    clearSession();
+  }
+  document.getElementById('loginScreen').classList.remove('hidden');
 }).catch(err => {
   clearTimeout(loadTimeout);
   document.getElementById('loadingText').innerHTML =
@@ -453,6 +509,7 @@ function login() {
     const t = state.teachers.find(t => t.login === u && t.pass === p);
     if (t) {
       currentUser = { role: 'teacher', login: t.login, name: t.name, admin: !!t.admin, subjects: (t.subjects || []).slice() };
+      saveSession({ role: 'teacher', login: t.login, pass: t.pass, name: t.name });
       showApp(); return;
     }
     err.textContent = 'Неверный логин или пароль учителя';
@@ -462,7 +519,12 @@ function login() {
   const st = state.students.find(s =>
     (s.login === u || (uPhone && normalizePhone(s.phone) === uPhone)) && s.pass === p
   );
-  if (st) { currentUser = { role: 'student', name: st.name }; showApp(); return; }
+  if (st) {
+    currentUser = { role: 'student', name: st.name };
+    saveSession({ role: 'student', name: st.name, login: st.login });
+    showApp();
+    return;
+  }
   err.textContent = 'Неверный логин/телефон или пароль ученика';
   err.classList.remove('hidden');
 }
@@ -470,6 +532,7 @@ function login() {
 function logout() {
   if (state) stateRef.set(state);
   currentUser = null;
+  clearSession();
   closeGradePopup();
   document.getElementById('loginScreen').classList.remove('hidden');
   document.getElementById('appScreen').classList.add('hidden');
@@ -508,6 +571,7 @@ function saveTeacherCreds() {
   save();
   document.getElementById('changeScreen').classList.add('hidden');
   currentUser = { role: 'teacher', login, name: currentUser.name, admin: currentUser.admin, subjects: currentUser.subjects };
+  saveSession({ role: 'teacher', login, pass, name: currentUser.name });
   showApp();
 }
 
@@ -617,16 +681,19 @@ function removeStudent(name) {
 
 function renderStudentList() {
   const box = document.getElementById('studentList');
-  if (!state.students.length) { box.innerHTML = '<p class="empty">Учеников нет.</p>'; return; }
-  box.innerHTML = state.students.map(st => `
-    <div class="student-list-item">
-      <div><b>${esc(st.name)}</b><span class="badge-login">тел: ${esc(st.phone || '—')}</span><span class="badge-login">лог: ${esc(st.login)}</span><span class="badge-login">пар: ${esc(st.pass)}</span></div>
-      <button type="button" class="danger" data-remove-student="${escAttr(st.name)}">Удалить</button>
-    </div>`).join('');
-  // обновляем селект для заметок
+  if (!state.students.length) { box.innerHTML = '<p class="empty">Учеников нет.</p>'; }
+  else {
+    box.innerHTML = state.students.map(st => `
+      <div class="student-list-item">
+        <div><b>${esc(st.name)}</b><span class="badge-login">тел: ${esc(st.phone || '—')}</span><span class="badge-login">лог: ${esc(st.login)}</span><span class="badge-login">пар: ${esc(st.pass)}</span></div>
+        <button type="button" class="danger" data-remove-student="${escAttr(st.name)}">Удалить</button>
+      </div>`).join('');
+  }
   const sel = document.getElementById('noteStudent');
   if (sel) {
+    const prev = sel.value;
     sel.innerHTML = state.students.map(s => `<option value="${escAttr(s.name)}">${esc(s.name)}</option>`).join('');
+    if (state.students.some(s => s.name === prev)) sel.value = prev;
   }
 }
 
@@ -783,8 +850,9 @@ function addNote() {
   const text = document.getElementById('noteText').value.trim();
   if (!student || !text) return alert('Выберите ученика и введите текст');
   if (!state.notes) state.notes = {};
+  const author = (currentUser && currentUser.name) ? currentUser.name : 'Учитель';
   const key = student + '||' + date + '||' + Date.now();
-  state.notes[key] = { type, text };
+  state.notes[key] = { type, text, author };
   document.getElementById('noteText').value = '';
   save(); renderNotes();
 }
@@ -808,8 +876,9 @@ function renderNotes() {
     const n = state.notes[k];
     const cls = n.type === 'bad' ? 'bad' : n.type === 'good' ? 'good' : '';
     const t = n.type === 'bad' ? 'Замечание' : n.type === 'good' ? 'Похвала' : 'Информация';
+    const author = n.author ? ' • Автор: ' + esc(n.author) : '';
     return `<div class="note-item ${cls}">
-      <div class="note-meta"><b>${esc(student)}</b> — ${fmtDate(date)} — ${t}
+      <div class="note-meta"><b>${esc(student)}</b> — ${fmtDate(date)} — ${t}${author}
         <button type="button" class="danger" style="float:right" data-remove-note="${escAttr(k)}">Удалить</button>
       </div>
       <div class="note-text">${esc(n.text)}</div>
@@ -832,7 +901,6 @@ function renderStudent() {
   const box = document.getElementById('studentJournal');
   const notesBox = document.getElementById('studentNotes');
 
-  // Заметки ученика
   const nkeys = Object.keys(state.notes || {}).filter(k => k.startsWith(name + '||'))
     .sort((a,b) => b.split('||')[1].localeCompare(a.split('||')[1]));
   if (!nkeys.length) {
@@ -843,8 +911,9 @@ function renderStudent() {
       const n = state.notes[k];
       const cls = n.type === 'bad' ? 'bad' : n.type === 'good' ? 'good' : '';
       const t = n.type === 'bad' ? 'Замечание' : n.type === 'good' ? 'Похвала' : 'Информация';
+      const author = n.author ? ' • ' + esc(n.author) : '';
       return `<div class="note-item ${cls}">
-        <div class="note-meta"><b>${fmtDate(date)}</b> — ${t}</div>
+        <div class="note-meta"><b>${fmtDate(date)}</b> — ${t}${author}</div>
         <div class="note-text">${esc(n.text)}</div>
       </div>`;
     }).join('');
