@@ -358,6 +358,31 @@
   .collapsible-body { overflow: hidden; }
   .collapsible-body.collapsed { display: none; }
 
+  /* ===== РАСПИСАНИЕ ===== */
+  .sched-day-title {
+    font-weight: 700; color: #0d4cd3; font-size: .92rem;
+    margin: 12px 0 6px; padding-bottom: 4px; border-bottom: 1px solid #dbe7f5;
+  }
+  .sched-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 10px; margin-bottom: 6px;
+    background: #f4f8ff; border-radius: 10px; font-size: .88rem;
+  }
+  .sched-item .sched-num {
+    width: 26px; height: 26px; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #e6eefc; color: #0d4cd3; border-radius: 50%;
+    font-weight: 700; font-size: .78rem;
+  }
+  .sched-item .sched-subj { flex: 1; font-weight: 600; color: #0f172a; }
+  .sched-item .sched-meta { color: #64748b; font-size: .8rem; margin-left: 8px; }
+  .sched-item .sched-del {
+    background: #fde8e8; color: #b42318; border: none; border-radius: 6px;
+    padding: 4px 9px; font-size: .75rem; cursor: pointer; box-shadow: none;
+  }
+  .sched-item .sched-del:hover { background: #f5d5d2; }
+  .sched-empty { color: #94a3b8; font-size: .85rem; font-style: italic; padding: 6px 2px; }
+
   @media (max-width: 600px) {
     body { padding: 0 10px 40px; }
     .card { padding: 12px; border-radius: 14px; }
@@ -590,6 +615,41 @@
       </div>
     </div>
 
+    <!-- Расписание уроков -->
+    <div class="card">
+      <div class="collapsible-head" data-collapse="scheduleCardBody">
+        <h2>🗓️ Расписание уроков (Пн–Пт)</h2>
+        <span class="collapse-arrow">▼</span>
+      </div>
+      <div class="collapsible-body" id="scheduleCardBody">
+        <div class="row" style="margin-bottom:12px">
+          <div style="min-width:160px"><label>День недели</label>
+            <select id="schedDay" style="width:100%">
+              <option value="1">Понедельник</option>
+              <option value="2">Вторник</option>
+              <option value="3">Среда</option>
+              <option value="4">Четверг</option>
+              <option value="5">Пятница</option>
+            </select>
+          </div>
+          <div style="min-width:100px"><label>№ урока</label>
+            <select id="schedNum" style="width:100%">
+              <option>1</option><option>2</option><option>3</option><option>4</option>
+              <option>5</option><option>6</option><option>7</option><option>8</option>
+            </select>
+          </div>
+          <div style="flex:1;min-width:170px" id="schedSubjectWrap">
+            <label>Предмет</label>
+            <select id="schedSubject" style="width:100%"></select>
+          </div>
+          <div style="min-width:110px"><label>Время</label><input id="schedTime" placeholder="09:00" style="width:100%"></div>
+          <div style="min-width:110px"><label>Кабинет</label><input id="schedRoom" placeholder="каб. 12" style="width:100%"></div>
+          <button type="button" onclick="addScheduleItem()">Добавить в расписание</button>
+        </div>
+        <div id="scheduleList"></div>
+      </div>
+    </div>
+
     <!-- Журнал -->
     <div class="card">
       <div class="journal-head">
@@ -642,6 +702,7 @@
   <div id="studentPanel" class="hidden">
     <h1>Мой дневник</h1>
     <p class="subtitle" id="studentTitle"></p>
+    <div class="card" id="studentSchedule"></div>
     <div class="card" id="studentNotes"></div>
     <div class="card" id="studentJournal"></div>
   </div>
@@ -682,6 +743,8 @@ const stateRef = db.ref('gradebook_final');
 
 const ADMIN_LOGIN = 'Administrator991';
 const ADMIN_PASS = 'Admin2026!';
+
+const DAY_NAMES = { '1':'Понедельник', '2':'Вторник', '3':'Среда', '4':'Четверг', '5':'Пятница' };
 
 let state = null;
 let currentUser = null;
@@ -772,7 +835,7 @@ stateRef.once('value').then(snap => {
   else {
     state = {
       teachers: [{ name: 'Администратор', login: ADMIN_LOGIN, pass: ADMIN_PASS, admin: true, subjects: [] }],
-      students: [], subjects: [], lessons: {}, grades: {}, finals: {}, notes: {}
+      students: [], subjects: [], lessons: {}, grades: {}, finals: {}, notes: {}, schedule: {}
     };
     stateRef.set(state);
   }
@@ -781,6 +844,7 @@ stateRef.once('value').then(snap => {
   document.getElementById('loadingScreen').classList.add('hidden');
   renderTeacherSubjectsPick();
   renderNoteSubjectsPick();
+  renderSchedSubjectsPick();
 
   const saved = loadSession();
   let welcomeName = '';
@@ -823,6 +887,7 @@ stateRef.on('value', snap => {
   normalize();
   renderTeacherSubjectsPick();
   renderNoteSubjectsPick();
+  renderSchedSubjectsPick();
   if (currentUser && currentUser.role === 'teacher') renderTeacher();
   if (currentUser && currentUser.role === 'student') renderStudent();
 });
@@ -841,6 +906,7 @@ function normalize() {
   if (!state.grades) state.grades = {};
   if (!state.finals) state.finals = {};
   if (!state.notes) state.notes = {};
+  if (!state.schedule) state.schedule = {};
 }
 
 function save() {
@@ -1082,6 +1148,7 @@ function addSubject() {
   el.value = '';
   renderTeacherSubjectsPick();
   renderNoteSubjectsPick();
+  renderSchedSubjectsPick();
   save(); renderTeacher();
 }
 
@@ -1094,6 +1161,7 @@ function removeSubject(name) {
   Object.keys(state.lessons).forEach(k => { if (k.split('||')[0] === name) delete state.lessons[k]; });
   renderTeacherSubjectsPick();
   renderNoteSubjectsPick();
+  renderSchedSubjectsPick();
   save(); renderTeacher();
 }
 
@@ -1124,6 +1192,7 @@ function addLesson() {
     if (!currentUser.admin) return alert('Предмет не найден');
     state.subjects.push({ name: subject });
     renderNoteSubjectsPick();
+    renderSchedSubjectsPick();
   }
   state.lessons[subject + '||' + date] = { topic, hw, quarter };
   save(); renderTeacher();
@@ -1140,6 +1209,78 @@ function removeLesson(subject, date) {
     if (parts[1] === subject && parts[2] === date) delete state.grades[k];
   });
   save(); renderJournal();
+}
+
+/* ---------- РАСПИСАНИЕ (Пн–Пт) ---------- */
+function renderSchedSubjectsPick() {
+  const sel = document.getElementById('schedSubject');
+  if (!sel) return;
+  const prev = sel.value;
+  const subs = state.subjects.slice();
+  sel.innerHTML = subs.map(s => `<option value="${escAttr(s.name)}">${esc(s.name)}</option>`).join('')
+    || '<option value="">— нет предметов —</option>';
+  if (subs.some(s => s.name === prev)) sel.value = prev;
+}
+
+function addScheduleItem() {
+  const day = document.getElementById('schedDay').value;
+  const num = document.getElementById('schedNum').value;
+  const subject = document.getElementById('schedSubject').value;
+  const time = document.getElementById('schedTime').value.trim();
+  const room = document.getElementById('schedRoom').value.trim();
+  if (!subject) return alert('Выберите предмет');
+  if (!state.schedule) state.schedule = {};
+  const key = 'd' + day + '_n' + num + '_' + Date.now();
+  state.schedule[key] = { day, num, subject, time, room };
+  document.getElementById('schedTime').value = '';
+  document.getElementById('schedRoom').value = '';
+  save(); renderSchedule(); renderStudentSchedule();
+}
+
+function removeScheduleItem(key) {
+  if (!confirm('Удалить урок из расписания?')) return;
+  delete state.schedule[key];
+  save(); renderSchedule(); renderStudentSchedule();
+}
+
+function buildScheduleHTML(editable) {
+  const items = state.schedule || {};
+  let html = '';
+  for (let d = 1; d <= 5; d++) {
+    const dayItems = Object.keys(items)
+      .filter(k => String(items[k].day) === String(d))
+      .map(k => ({ key: k, ...items[k] }))
+      .sort((a,b) => Number(a.num) - Number(b.num));
+    html += `<div class="sched-day-title">${DAY_NAMES[d]}</div>`;
+    if (!dayItems.length) {
+      html += `<div class="sched-empty">Нет уроков</div>`;
+      continue;
+    }
+    dayItems.forEach(it => {
+      const meta = [];
+      if (it.time) meta.push(it.time);
+      if (it.room) meta.push(it.room);
+      html += `<div class="sched-item">
+        <span class="sched-num">${esc(it.num)}</span>
+        <span class="sched-subj">${esc(it.subject)}</span>
+        <span class="sched-meta">${esc(meta.join(' • '))}</span>
+        ${editable ? `<button type="button" class="sched-del" data-remove-sched="${escAttr(it.key)}">✕</button>` : ''}
+      </div>`;
+    });
+  }
+  return html;
+}
+
+function renderSchedule() {
+  const box = document.getElementById('scheduleList');
+  if (!box) return;
+  box.innerHTML = buildScheduleHTML(true);
+}
+
+function renderStudentSchedule() {
+  const box = document.getElementById('studentSchedule');
+  if (!box) return;
+  box.innerHTML = '<h2>🗓️ Расписание уроков</h2>' + buildScheduleHTML(false);
 }
 
 /* ---------- ОЦЕНКИ ---------- */
@@ -1362,6 +1503,8 @@ function renderTeacher() {
   renderJournal();
   renderNoteSubjectsPick();
   renderNotes();
+  renderSchedSubjectsPick();
+  renderSchedule();
 }
 
 /* ---------- УЧЕНИК ---------- */
@@ -1370,6 +1513,8 @@ function renderStudent() {
   document.getElementById('studentTitle').textContent = name;
   const box = document.getElementById('studentJournal');
   const notesBox = document.getElementById('studentNotes');
+
+  renderStudentSchedule();
 
   const nkeys = Object.keys(state.notes || {}).filter(k => k.startsWith(name + '||'))
     .sort((a,b) => b.split('||')[1].localeCompare(a.split('||')[1]));
@@ -1487,6 +1632,8 @@ document.addEventListener('click', e => {
   if (rmLesson) return removeLesson(rmLesson.dataset.lessonSubject, rmLesson.dataset.removeLesson);
   const rmNote = e.target.closest('[data-remove-note]');
   if (rmNote) return removeNote(rmNote.dataset.removeNote);
+  const rmSched = e.target.closest('[data-remove-sched]');
+  if (rmSched) return removeScheduleItem(rmSched.dataset.removeSched);
   const gradeBtn = e.target.closest('[data-open-grade]');
   if (gradeBtn) {
     openGradePopup(gradeBtn.dataset.openGrade, gradeBtn.dataset.student, gradeBtn.dataset.subject, gradeBtn.dataset.date, gradeBtn.dataset.value);
