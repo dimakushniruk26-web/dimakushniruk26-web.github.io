@@ -306,6 +306,10 @@
   .note-item.good { border-left-color: #1e7e34; background: #eaf7ec; }
   .note-meta { font-size: .78rem; color: #64748b; margin-bottom: 4px; }
   .note-text { color: #0f172a; white-space: pre-wrap; }
+  .note-subject {
+    display: inline-block; background: #eaf1fd; color: #0d4cd3;
+    padding: 1px 7px; border-radius: 6px; font-weight: 600; font-size: .75rem; margin-left: 6px;
+  }
 
   .journal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
   .journal-head-left { flex: 1; min-width: 220px; }
@@ -574,6 +578,7 @@
       <h2>🗒️ Заметки (для ученика и родителей)</h2>
       <div class="row" style="margin-bottom:12px">
         <div style="min-width:200px"><label>Ученик</label><select id="noteStudent" style="width:100%"></select></div>
+        <div style="min-width:170px"><label>Предмет / урок</label><select id="noteSubject" style="width:100%"></select></div>
         <div style="min-width:140px"><label>Дата</label><input id="noteDate" type="date" style="width:100%"></div>
         <div style="min-width:150px"><label>Тип</label>
           <select id="noteType" style="width:100%">
@@ -586,7 +591,7 @@
         <button type="button" onclick="addNote()">Добавить заметку</button>
       </div>
       <div id="noteList"></div>
-      <p class="hint">Заметку может добавить любой учитель. Автор сохраняется автоматически.</p>
+      <p class="hint">Заметку может добавить любой учитель. Предмет и автор сохраняются автоматически.</p>
     </div>
   </div>
 
@@ -676,7 +681,6 @@ const loadTimeout = setTimeout(() => {
   if (lt) lt.innerHTML = 'Не удалось подключиться к Firebase.<br><small>Проверьте интернет или включите VPN.</small>';
 }, 10000);
 
-/* Показывает заставку; если передан ФИО — выводит «Добро пожаловать, ФИО!» */
 function showWelcome(fio, callback) {
   const overlay = document.getElementById('welcomeOverlay');
   const title = document.getElementById('welcomeTitle');
@@ -703,8 +707,8 @@ stateRef.once('value').then(snap => {
   normalize();
   document.getElementById('loadingScreen').classList.add('hidden');
   renderTeacherSubjectsPick();
+  renderNoteSubjectsPick();
 
-  // Проверяем сессию и передаём ФИО в заставку
   const saved = loadSession();
   let welcomeName = '';
   let pendingUser = null;
@@ -745,6 +749,7 @@ stateRef.on('value', snap => {
   state = snap.val();
   normalize();
   renderTeacherSubjectsPick();
+  renderNoteSubjectsPick();
   if (currentUser && currentUser.role === 'teacher') renderTeacher();
   if (currentUser && currentUser.role === 'student') renderStudent();
 });
@@ -1003,6 +1008,7 @@ function addSubject() {
   state.subjects.push({ name });
   el.value = '';
   renderTeacherSubjectsPick();
+  renderNoteSubjectsPick();
   save(); renderTeacher();
 }
 
@@ -1014,6 +1020,7 @@ function removeSubject(name) {
   Object.keys(state.grades).forEach(k => { if (k.split('||')[1] === name) delete state.grades[k]; });
   Object.keys(state.lessons).forEach(k => { if (k.split('||')[0] === name) delete state.lessons[k]; });
   renderTeacherSubjectsPick();
+  renderNoteSubjectsPick();
   save(); renderTeacher();
 }
 
@@ -1043,6 +1050,7 @@ function addLesson() {
   if (!state.subjects.some(s => s.name === subject)) {
     if (!currentUser.admin) return alert('Предмет не найден');
     state.subjects.push({ name: subject });
+    renderNoteSubjectsPick();
   }
   state.lessons[subject + '||' + date] = { topic, hw, quarter };
   save(); renderTeacher();
@@ -1207,17 +1215,29 @@ document.getElementById('allGradesOverlay').addEventListener('click', e => {
   if (e.target.id === 'allGradesOverlay') closeAllGradesPopup();
 });
 
-/* ---------- ЗАМЕТКИ ---------- */
+/* ---------- ЗАМЕТКИ (с предметом) ---------- */
+function renderNoteSubjectsPick() {
+  const sel = document.getElementById('noteSubject');
+  if (!sel) return;
+  const prev = sel.value;
+  const subs = state.subjects.slice();
+  sel.innerHTML = subs.map(s => `<option value="${escAttr(s.name)}">${esc(s.name)}</option>`).join('')
+    || '<option value="">— нет предметов —</option>';
+  if (subs.some(s => s.name === prev)) sel.value = prev;
+}
+
 function addNote() {
   const student = document.getElementById('noteStudent').value;
+  const subject = document.getElementById('noteSubject').value;
   const date = document.getElementById('noteDate').value || new Date().toISOString().slice(0,10);
   const type = document.getElementById('noteType').value;
   const text = document.getElementById('noteText').value.trim();
   if (!student || !text) return alert('Выберите ученика и введите текст');
+  if (!subject) return alert('Выберите предмет (урок)');
   if (!state.notes) state.notes = {};
   const author = (currentUser && currentUser.name) ? currentUser.name : 'Учитель';
   const key = student + '||' + date + '||' + Date.now();
-  state.notes[key] = { type, text, author };
+  state.notes[key] = { type, text, author, subject };
   document.getElementById('noteText').value = '';
   save(); renderNotes();
 }
@@ -1242,8 +1262,9 @@ function renderNotes() {
     const cls = n.type === 'bad' ? 'bad' : n.type === 'good' ? 'good' : '';
     const t = n.type === 'bad' ? 'Замечание' : n.type === 'good' ? 'Похвала' : 'Информация';
     const author = n.author ? ' • Автор: ' + esc(n.author) : '';
+    const subj = n.subject ? `<span class="note-subject">${esc(n.subject)}</span>` : '';
     return `<div class="note-item ${cls}">
-      <div class="note-meta"><b>${esc(student)}</b> — ${fmtDate(date)} — ${t}${author}
+      <div class="note-meta"><b>${esc(student)}</b> — ${fmtDate(date)} — ${t}${subj}${author}
         <button type="button" class="danger" style="float:right" data-remove-note="${escAttr(k)}">Удалить</button>
       </div>
       <div class="note-text">${esc(n.text)}</div>
@@ -1256,6 +1277,7 @@ function renderTeacher() {
   renderStudentList();
   renderSubjectList();
   renderJournal();
+  renderNoteSubjectsPick();
   renderNotes();
 }
 
@@ -1277,8 +1299,9 @@ function renderStudent() {
       const cls = n.type === 'bad' ? 'bad' : n.type === 'good' ? 'good' : '';
       const t = n.type === 'bad' ? 'Замечание' : n.type === 'good' ? 'Похвала' : 'Информация';
       const author = n.author ? ' • ' + esc(n.author) : '';
+      const subj = n.subject ? `<span class="note-subject">${esc(n.subject)}</span>` : '';
       return `<div class="note-item ${cls}">
-        <div class="note-meta"><b>${fmtDate(date)}</b> — ${t}${author}</div>
+        <div class="note-meta"><b>${fmtDate(date)}</b> — ${t}${subj}${author}</div>
         <div class="note-text">${esc(n.text)}</div>
       </div>`;
     }).join('');
