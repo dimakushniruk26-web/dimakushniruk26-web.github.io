@@ -163,13 +163,13 @@
   .note-meta { font-size: .78rem; color: #64748b; margin-bottom: 4px; }
   .note-text { color: #0f172a; white-space: pre-wrap; }
 
-  /* Правый верхний угол журнала */
   .journal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
   .journal-head-left { flex: 1; min-width: 220px; }
   .journal-summary {
     display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
     font-size: .78rem; color: #475569;
   }
+  .summary-title { font-size: .75rem; color: #64748b; font-weight: 600; }
   .summary-badges { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
   .summary-badge {
     display: inline-flex; align-items: center; gap: 3px;
@@ -310,7 +310,6 @@
       <div id="subjectList"></div>
     </div>
 
-    <!-- ЖУРНАЛ ОЦЕНОК -->
     <div class="card">
       <div class="journal-head">
         <div class="journal-head-left">
@@ -328,6 +327,7 @@
           </div>
         </div>
         <div class="journal-summary" id="journalSummary">
+          <div class="summary-title" id="summaryTitle"></div>
           <div class="summary-badges" id="summaryBadges"></div>
           <button type="button" class="summary-open-btn" onclick="openAllGradesPopup()">Все оценки</button>
         </div>
@@ -813,16 +813,6 @@ function setGrade(student, subject, date, value) {
   if (v === '') delete state.grades[key]; else state.grades[key] = v;
   save();
   renderJournal();
-  const subjectSel = document.getElementById('subjectSelect');
-  const quarterSel = document.getElementById('quarterSelect');
-  if (subjectSel && quarterSel) {
-    const subj = subjectSel.value;
-    const q = quarterSel.value;
-    const dates = Object.keys(state.lessons)
-      .filter(k => k.split('||')[0] === subj && state.lessons[k].quarter === q)
-      .map(k => k.split('||')[1]).sort();
-    renderJournalSummary(subj, q, dates);
-  }
 }
 
 function setFinal(student, subject, quarter, value) {
@@ -847,20 +837,31 @@ function gradeClass(val) {
   return 'g' + (val === 'Н' ? 'N' : val);
 }
 
-/* Сводка по журналу: ВСЕ категории, включая нули */
+/* Сегодняшняя дата в формате YYYY-MM-DD */
+function todayISO() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+/* Сводка: только за СЕГОДНЯ, все категории включая нули */
 function renderJournalSummary(subject, quarter, dates) {
   const box = document.getElementById('summaryBadges');
-  if (!box) return;
-  if (!subject || !state.students.length) { box.innerHTML = ''; return; }
+  const title = document.getElementById('summaryTitle');
+  if (!box || !title) return;
+  if (!subject || !state.students.length) { box.innerHTML = ''; title.textContent = ''; return; }
 
+  const today = todayISO();
   const counts = { '5': 0, '4': 0, '3': 0, '2': 0, 'Н': 0 };
+
   state.students.forEach(st => {
-    dates.forEach(d => {
-      const v = state.grades[st.name + '||' + subject + '||' + d];
-      if (v && counts[v] !== undefined) counts[v]++;
-    });
+    const v = state.grades[st.name + '||' + subject + '||' + today];
+    if (v && counts[v] !== undefined) counts[v]++;
   });
 
+  title.textContent = 'Сегодня (' + fmtDate(today) + '):';
   box.innerHTML = ['5','4','3','2','Н'].map(g => {
     const cls = g === 'Н' ? 'gN' : 'g' + g;
     return `<span class="summary-badge ${cls}">${g}: ${counts[g]}</span>`;
