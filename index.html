@@ -24,9 +24,112 @@
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900'><path fill='none' stroke='%23005bff' stroke-opacity='0.10' stroke-width='2' d='M0 620 C240 520 420 760 720 640 C1020 520 1180 700 1440 600'/><path fill='none' stroke='%2300aaff' stroke-opacity='0.08' stroke-width='2' d='M0 720 C260 640 460 860 760 730 C1060 600 1220 800 1440 700'/></svg>");
     background-size: cover; background-position: center; pointer-events: none;
   }
+
+  /* ===== НОВОГОДНЕЕ ОФОРМЛЕНИЕ (легкое) ===== */
+  .ny-garland {
+    position: fixed; top: 0; left: 0; right: 0; height: 16px; z-index: 50;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        rgba(255, 80, 80, 0.0) 0px,
+        rgba(255, 80, 80, 0.0) 10px,
+        rgba(255, 80, 80, 0.9) 10px,
+        rgba(255, 80, 80, 0.9) 20px
+      );
+    background-size: 40px 4px;
+    background-repeat: repeat-x;
+    background-position: 0 0;
+    animation: garlandMove 3s linear infinite;
+    filter: drop-shadow(0 0 4px rgba(255, 100, 100, 0.5));
+  }
+  .ny-garland::before {
+    content: "";
+    position: absolute; inset: 0;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        rgba(255, 215, 0, 0.95) 0px,
+        rgba(255, 215, 0, 0.95) 10px,
+        transparent 10px,
+        transparent 30px
+      );
+    background-size: 40px 4px;
+    background-repeat: repeat-x;
+    background-position: 20px 8px;
+    animation: garlandBlink 1.6s ease-in-out infinite alternate;
+  }
+  @keyframes garlandMove { from { background-position: 0 0; } to { background-position: 40px 0; } }
+  @keyframes garlandBlink { from { opacity: .55; } to { opacity: 1; } }
+
+  /* Снежинки (только 12 штук, без JS, GPU-friendly) */
+  .ny-snow {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+  }
+  .ny-snow i {
+    position: absolute; top: -10px; color: #fff; font-style: normal;
+    font-size: 14px; opacity: .75; text-shadow: 0 0 4px rgba(255,255,255,.8);
+    animation: nyFall linear infinite;
+    will-change: transform;
+  }
+  .ny-snow i:nth-child(1) { left: 6%;  font-size: 12px; animation-duration: 12s; animation-delay: 0s; }
+  .ny-snow i:nth-child(2) { left: 16%; font-size: 18px; animation-duration: 16s; animation-delay: 2s; }
+  .ny-snow i:nth-child(3) { left: 26%; font-size: 10px; animation-duration: 11s; animation-delay: 4s; }
+  .ny-snow i:nth-child(4) { left: 36%; font-size: 16px; animation-duration: 15s; animation-delay: 1s; }
+  .ny-snow i:nth-child(5) { left: 46%; font-size: 12px; animation-duration: 13s; animation-delay: 5s; }
+  .ny-snow i:nth-child(6) { left: 56%; font-size: 20px; animation-duration: 18s; animation-delay: 3s; }
+  .ny-snow i:nth-child(7) { left: 66%; font-size: 11px; animation-duration: 12s; animation-delay: 6s; }
+  .ny-snow i:nth-child(8) { left: 74%; font-size: 15px; animation-duration: 14s; animation-delay: 1.5s; }
+  .ny-snow i:nth-child(9) { left: 82%; font-size: 13px; animation-duration: 17s; animation-delay: 4.5s; }
+  .ny-snow i:nth-child(10){ left: 90%; font-size: 19px; animation-duration: 16s; animation-delay: 0.5s; }
+  .ny-snow i:nth-child(11){ left: 12%; font-size: 9px;  animation-duration: 19s; animation-delay: 7s; }
+  .ny-snow i:nth-child(12){ left: 52%; font-size: 14px; animation-duration: 21s; animation-delay: 8s; }
+  @keyframes nyFall {
+    0%   { transform: translate3d(0, -20px, 0) rotate(0deg); }
+    100% { transform: translate3d(20px, 105vh, 0) rotate(360deg); }
+  }
+
+  /* Снежная шапка у логотипа */
+  .logo .brand {
+    background: linear-gradient(90deg, #c0392b, #0d4cd3, #1e7e34);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .ny-santa {
+    display: inline-block;
+    margin-left: 6px;
+    font-size: 1.15rem;
+    animation: santaWave 2.4s ease-in-out infinite;
+    transform-origin: 70% 80%;
+  }
+  @keyframes santaWave {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-12deg); }
+    75% { transform: rotate(12deg); }
+  }
+
+  /* Лёгкий снежок в карточках */
+  .card {
+    position: relative;
+  }
+  .card::before {
+    content: "❄";
+    position: absolute; top: 8px; right: 12px;
+    font-size: 14px; color: #bcd6ff; opacity: .7;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ny-garland, .ny-garland::before, .ny-snow i, .ny-santa { animation: none !important; }
+    .ny-snow i { display: none; }
+  }
+  /* ============================================ */
+
   .header {
     display: flex; align-items: center; justify-content: space-between;
     padding: 14px 0; border-bottom: 1px solid #dbe7f5; margin-bottom: 18px;
+    margin-top: 14px;
   }
   .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; }
   .logo .dot {
@@ -36,7 +139,6 @@
     box-shadow: 0 3px 10px rgba(13,76,211,.35);
   }
   .logo .dot svg { width: 24px; height: 24px; }
-  .logo .brand { color: #0d4cd3; }
 
   h1 { font-size: 1.55rem; text-align: center; margin-bottom: 4px; color: #0f172a; }
   .subtitle { text-align: center; color: #64748b; margin-bottom: 20px; font-size: .95rem; }
@@ -199,6 +301,13 @@
 </head>
 <body>
 
+<!-- НОВОГОДНИЕ ЭЛЕМЕНТЫ (легкие) -->
+<div class="ny-garland"></div>
+<div class="ny-snow">
+  <i>❄</i><i>❄</i><i>❄</i><i>❄</i><i>❄</i><i>❄</i>
+  <i>❄</i><i>❄</i><i>❄</i><i>❄</i><i>❄</i><i>❄</i>
+</div>
+
 <div class="header">
   <div class="logo">
     <div class="dot">
@@ -217,6 +326,7 @@
       </svg>
     </div>
     <span class="brand">ГосДневник</span>
+    <span class="ny-santa">🎅</span>
   </div>
 </div>
 
@@ -846,7 +956,7 @@ function todayISO() {
   return `${y}-${m}-${day}`;
 }
 
-/* Сводка: только за СЕГОДНЯ, все категории включая нули */
+/* Сводка: только за СЕГОДНЯ */
 function renderJournalSummary(subject, quarter, dates) {
   const box = document.getElementById('summaryBadges');
   const title = document.getElementById('summaryTitle');
