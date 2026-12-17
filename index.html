@@ -104,7 +104,6 @@
   }
   .welcome-overlay.show .welcome-box { transform: scale(1); }
 
-  /* Герб Минпросвещения — ВЫШЕ всего */
   .welcome-emblem {
     width: 120px; height: 120px;
     margin-bottom: 14px;
@@ -352,7 +351,6 @@
 <!-- ЗАСТАВКА -->
 <div id="welcomeOverlay" class="welcome-overlay">
   <div class="welcome-box">
-    <!-- Герб Минпросвещения России (SVG) -->
     <svg class="welcome-emblem" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-label="Министерство просвещения Российской Федерации">
       <defs>
         <radialGradient id="emblemBg" cx="50%" cy="45%" r="60%">
@@ -369,49 +367,29 @@
           <stop offset="100%" stop-color="#0a3f8f"/>
         </linearGradient>
       </defs>
-
-      <!-- Фон-медальон -->
       <circle cx="100" cy="100" r="94" fill="url(#emblemBg)" stroke="#c9d8f0" stroke-width="3"/>
       <circle cx="100" cy="100" r="86" fill="none" stroke="url(#gold)" stroke-width="2" opacity=".9"/>
-
-      <!-- Двуглавый орёл -->
       <g stroke="url(#gold)" stroke-width="2" fill="#ffffff">
-        <!-- Левое крыло -->
         <path d="M100 78 C78 58 50 56 36 72 C48 68 62 72 70 84 C56 84 44 92 38 104 C50 96 64 96 72 104 C60 110 54 122 54 136 C66 122 80 120 90 128 Z"/>
-        <!-- Правое крыло -->
         <path d="M100 78 C122 58 150 56 164 72 C152 68 138 72 130 84 C144 84 156 92 162 104 C150 96 136 96 128 104 C140 110 146 122 146 136 C134 122 120 120 110 128 Z"/>
       </g>
-
-      <!-- Малые крылья / вторые головы -->
       <g stroke="url(#gold)" stroke-width="1.5" fill="#ffffff">
         <path d="M100 76 C88 58 72 54 60 62 C70 58 80 62 86 72 Z"/>
         <path d="M100 76 C112 58 128 54 140 62 C130 58 120 62 114 72 Z"/>
       </g>
-
-      <!-- Левая голова -->
       <path d="M92 74 C82 66 74 60 68 50 C72 62 78 72 86 80 Z" fill="#ffffff" stroke="url(#gold)" stroke-width="2"/>
       <circle cx="70" cy="50" r="5" fill="#ffffff" stroke="url(#gold)" stroke-width="1.6"/>
       <path d="M64 50 L54 53 L64 56 Z" fill="url(#gold)"/>
       <path d="M64 42 L66 34 L70 40 L74 34 L76 42 Z" fill="url(#gold)"/>
-
-      <!-- Правая голова -->
       <path d="M108 74 C118 66 126 60 132 50 C128 62 122 72 114 80 Z" fill="#ffffff" stroke="url(#gold)" stroke-width="2"/>
       <circle cx="130" cy="50" r="5" fill="#ffffff" stroke="url(#gold)" stroke-width="1.6"/>
       <path d="M136 50 L146 53 L136 56 Z" fill="url(#gold)"/>
       <path d="M124 42 L126 34 L130 40 L134 34 L136 42 Z" fill="url(#gold)"/>
-
-      <!-- Большая корона -->
       <path d="M84 40 L90 24 L100 34 L110 24 L116 40 L106 36 L100 42 L94 36 Z" fill="url(#gold)"/>
-
-      <!-- Тело орла -->
       <path d="M88 80 L80 106 L74 140 L86 154 L90 172 L100 180 L110 172 L114 154 L126 140 L120 106 L112 80 Z"
             fill="#ffffff" stroke="url(#gold)" stroke-width="2"/>
-
-      <!-- Щит на груди -->
       <path d="M100 98 L118 102 L118 128 L100 144 L82 128 L82 102 Z"
             fill="url(#blueShield)" stroke="url(#gold)" stroke-width="3"/>
-
-      <!-- Раскрытая книга на щите -->
       <path d="M88 116 C94 112 98 112 100 115 C102 112 106 112 112 116 L112 130 C106 126 102 126 100 129 C98 126 94 126 88 130 Z"
             fill="#fff" stroke="#dbe7fb" stroke-width="1"/>
       <line x1="100" y1="115" x2="100" y2="129" stroke="#9db9e8" stroke-width="1"/>
@@ -419,21 +397,13 @@
       <line x1="91" y1="123" x2="97" y2="122" stroke="#9db9e8" stroke-width="1"/>
       <line x1="103" y1="118" x2="109" y2="119" stroke="#9db9e8" stroke-width="1"/>
       <line x1="103" y1="122" x2="109" y2="123" stroke="#9db9e8" stroke-width="1"/>
-
-      <!-- Факел / перо над книгой -->
       <path d="M100 106 L103 96 L100 88 L97 96 Z" fill="#ffd54d"/>
-
-      <!-- Скипетр и держава в лапах -->
       <line x1="52" y1="90" x2="44" y2="132" stroke="url(#gold)" stroke-width="3"/>
       <circle cx="44" cy="136" r="5" fill="url(#gold)"/>
       <line x1="148" y1="90" x2="156" y2="132" stroke="url(#gold)" stroke-width="3"/>
       <circle cx="156" cy="136" r="5" fill="url(#gold)"/>
-
-      <!-- Лапы -->
       <path d="M78 146 L64 156 L70 162 L84 152 Z" fill="url(#gold)"/>
       <path d="M122 146 L136 156 L130 162 L116 152 Z" fill="url(#gold)"/>
-
-      <!-- Лента с надписью -->
       <path d="M40 166 C70 176 130 176 160 166 L156 180 C128 188 72 188 44 180 Z"
             fill="url(#blueShield)" stroke="url(#gold)" stroke-width="2"/>
       <text x="100" y="180" text-anchor="middle" font-size="11" font-weight="700"
@@ -441,7 +411,7 @@
     </svg>
 
     <div class="welcome-brand"><span>ГосДневник</span></div>
-    <div class="welcome-title">Добро пожаловать!</div>
+    <div class="welcome-title" id="welcomeTitle">Добро пожаловать!</div>
     <div class="welcome-sub" id="welcomeSub">Журнал оценок</div>
     <div class="welcome-loader"></div>
   </div>
@@ -706,8 +676,13 @@ const loadTimeout = setTimeout(() => {
   if (lt) lt.innerHTML = 'Не удалось подключиться к Firebase.<br><small>Проверьте интернет или включите VPN.</small>';
 }, 10000);
 
-function showWelcome(callback) {
+/* Показывает заставку; если передан ФИО — выводит «Добро пожаловать, ФИО!» */
+function showWelcome(fio, callback) {
   const overlay = document.getElementById('welcomeOverlay');
+  const title = document.getElementById('welcomeTitle');
+  if (title) {
+    title.textContent = fio ? 'Добро пожаловать, ' + fio + '!' : 'Добро пожаловать!';
+  }
   overlay.classList.add('show');
   setTimeout(() => {
     overlay.classList.remove('show');
@@ -729,27 +704,35 @@ stateRef.once('value').then(snap => {
   document.getElementById('loadingScreen').classList.add('hidden');
   renderTeacherSubjectsPick();
 
-  showWelcome(() => {
-    const saved = loadSession();
-    if (saved) {
-      if (saved.role === 'teacher') {
-        const t = state.teachers.find(t => t.login === saved.login);
-        if (t && t.pass === saved.pass) {
-          currentUser = { role: 'teacher', login: t.login, name: t.name, admin: !!t.admin, subjects: (t.subjects || []).slice() };
-          showApp();
-          return;
-        }
-      } else if (saved.role === 'student') {
-        const st = state.students.find(s => s.name === saved.name && s.login === saved.login);
-        if (st) {
-          currentUser = { role: 'student', name: st.name };
-          showApp();
-          return;
-        }
+  // Проверяем сессию и передаём ФИО в заставку
+  const saved = loadSession();
+  let welcomeName = '';
+  let pendingUser = null;
+
+  if (saved) {
+    if (saved.role === 'teacher') {
+      const t = state.teachers.find(t => t.login === saved.login);
+      if (t && t.pass === saved.pass) {
+        pendingUser = { role: 'teacher', login: t.login, name: t.name, admin: !!t.admin, subjects: (t.subjects || []).slice() };
+        welcomeName = t.name || '';
       }
-      clearSession();
+    } else if (saved.role === 'student') {
+      const st = state.students.find(s => s.name === saved.name && s.login === saved.login);
+      if (st) {
+        pendingUser = { role: 'student', name: st.name };
+        welcomeName = st.name || '';
+      }
     }
-    document.getElementById('loginScreen').classList.remove('hidden');
+    if (!pendingUser) clearSession();
+  }
+
+  showWelcome(welcomeName, () => {
+    if (pendingUser) {
+      currentUser = pendingUser;
+      showApp();
+    } else {
+      document.getElementById('loginScreen').classList.remove('hidden');
+    }
   });
 }).catch(err => {
   clearTimeout(loadTimeout);
@@ -821,7 +804,7 @@ function login() {
     if (t) {
       currentUser = { role: 'teacher', login: t.login, name: t.name, admin: !!t.admin, subjects: (t.subjects || []).slice() };
       saveSession({ role: 'teacher', login: t.login, pass: t.pass, name: t.name });
-      showApp();
+      showWelcome(t.name, showApp);
       return;
     }
     err.textContent = 'Неверный логин или пароль учителя';
@@ -834,7 +817,7 @@ function login() {
   if (st) {
     currentUser = { role: 'student', name: st.name };
     saveSession({ role: 'student', name: st.name, login: st.login });
-    showApp();
+    showWelcome(st.name, showApp);
     return;
   }
   err.textContent = 'Неверный логин/телефон или пароль ученика';
