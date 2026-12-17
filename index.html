@@ -25,7 +25,6 @@
     background-size: cover; background-position: center; pointer-events: none;
   }
 
-  /* ===== ГИРЛЯНДА ===== */
   .ny-garland {
     position: fixed; top: 0; left: 0; right: 0; height: 34px;
     z-index: 50; pointer-events: none;
@@ -65,7 +64,6 @@
     50%      { opacity: .45; filter: brightness(.7); }
   }
 
-  /* ===== СНЕЖИНКИ ===== */
   .ny-snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
   .ny-snow i {
     position: absolute; top: -10px; color: #fff; font-style: normal;
@@ -87,7 +85,6 @@
     100% { transform: translate3d(20px, 105vh, 0) rotate(360deg); }
   }
 
-  /* ===== ЗАСТАВКА ===== */
   .welcome-overlay {
     position: fixed; inset: 0; z-index: 3000;
     display: flex; align-items: center; justify-content: center;
@@ -557,7 +554,6 @@
   </div>
 
   <div id="teacherPanel">
-    <!-- Учителя -->
     <div class="card hidden" id="teachersCard">
       <div class="collapsible-head" data-collapse="teachersCardBody">
         <h2>👩‍🏫 Учителя</h2>
@@ -578,7 +574,6 @@
       </div>
     </div>
 
-    <!-- Ученики -->
     <div class="card">
       <div class="collapsible-head" data-collapse="studentsCardBody">
         <h2>👥 Ученики</h2>
@@ -596,7 +591,6 @@
       </div>
     </div>
 
-    <!-- Предметы и уроки -->
     <div class="card">
       <div class="collapsible-head" data-collapse="subjectsCardBody">
         <h2>📚 Предметы и уроки</h2>
@@ -615,7 +609,6 @@
       </div>
     </div>
 
-    <!-- Расписание уроков -->
     <div class="card">
       <div class="collapsible-head" data-collapse="scheduleCardBody">
         <h2>🗓️ Расписание уроков (Пн–Пт)</h2>
@@ -642,15 +635,14 @@
             <label>Предмет</label>
             <select id="schedSubject" style="width:100%"></select>
           </div>
-          <div style="min-width:110px"><label>Время</label><input id="schedTime" placeholder="09:00" style="width:100%"></div>
-          <div style="min-width:110px"><label>Кабинет</label><input id="schedRoom" placeholder="каб. 12" style="width:100%"></div>
+          <div style="min-width:110px"><label>Время</label><input id="schedTime" placeholder="08:00–08:40" style="width:100%"></div>
+          <div style="min-width:110px"><label>Кабинет</label><input id="schedRoom" placeholder="каб. 210" style="width:100%"></div>
           <button type="button" onclick="addScheduleItem()">Добавить в расписание</button>
         </div>
         <div id="scheduleList"></div>
       </div>
     </div>
 
-    <!-- Журнал -->
     <div class="card">
       <div class="journal-head">
         <div class="journal-head-left">
@@ -677,7 +669,6 @@
       <p class="hint">Нажмите на ячейку, чтобы выбрать оценку (2–5 или Н). Н не идёт в средний. Оранжевый кружок — есть заметка.</p>
     </div>
 
-    <!-- Заметки -->
     <div class="card">
       <h2>🗒️ Заметки (для ученика и родителей)</h2>
       <div class="row" style="margin-bottom:12px">
