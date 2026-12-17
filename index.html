@@ -163,7 +163,7 @@
   .note-meta { font-size: .78rem; color: #64748b; margin-bottom: 4px; }
   .note-text { color: #0f172a; white-space: pre-wrap; }
 
-  /* Правый верхний угол журнала: сводка и кнопка */
+  /* Правый верхний угол журнала */
   .journal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
   .journal-head-left { flex: 1; min-width: 220px; }
   .journal-summary {
@@ -310,7 +310,7 @@
       <div id="subjectList"></div>
     </div>
 
-    <!-- ЖУРНАЛ ОЦЕНОК С ПАНЕЛЬЮ В ПРАВОМ ВЕРХНЕМ УГЛУ -->
+    <!-- ЖУРНАЛ ОЦЕНОК -->
     <div class="card">
       <div class="journal-head">
         <div class="journal-head-left">
@@ -364,7 +364,6 @@
   </div>
 </div>
 
-<!-- Всплывающее окно выбора оценки -->
 <div id="gradePopupOverlay" class="grade-popup-overlay hidden">
   <div class="grade-popup">
     <div class="grade-popup-title" id="gradePopupTitle"></div>
@@ -372,7 +371,6 @@
   </div>
 </div>
 
-<!-- Всплывающее окно всех оценок -->
 <div id="allGradesOverlay" class="grade-popup-overlay hidden">
   <div class="grade-popup" style="max-width:520px">
     <div class="grade-popup-title">Все выставленные оценки</div>
@@ -813,7 +811,18 @@ function setGrade(student, subject, date, value) {
   const v = normalizeGrade(value);
   if (v === null) return alert('Оценка 2, 3, 4, 5 или Н');
   if (v === '') delete state.grades[key]; else state.grades[key] = v;
-  save(); renderJournal();
+  save();
+  renderJournal();
+  const subjectSel = document.getElementById('subjectSelect');
+  const quarterSel = document.getElementById('quarterSelect');
+  if (subjectSel && quarterSel) {
+    const subj = subjectSel.value;
+    const q = quarterSel.value;
+    const dates = Object.keys(state.lessons)
+      .filter(k => k.split('||')[0] === subj && state.lessons[k].quarter === q)
+      .map(k => k.split('||')[1]).sort();
+    renderJournalSummary(subj, q, dates);
+  }
 }
 
 function setFinal(student, subject, quarter, value) {
@@ -822,7 +831,8 @@ function setFinal(student, subject, quarter, value) {
   const v = normalizeGrade(value);
   if (v === null) return alert('Итоговая 2, 3, 4, 5 или Н');
   if (v === '') delete state.finals[key]; else state.finals[key] = v;
-  save(); renderJournal();
+  save();
+  renderJournal();
 }
 
 function averageFor(student, subject, quarter, dates) {
@@ -837,11 +847,12 @@ function gradeClass(val) {
   return 'g' + (val === 'Н' ? 'N' : val);
 }
 
-/* Сводка по журналу для правого верхнего угла */
+/* Сводка по журналу: ВСЕ категории, включая нули */
 function renderJournalSummary(subject, quarter, dates) {
   const box = document.getElementById('summaryBadges');
   if (!box) return;
   if (!subject || !state.students.length) { box.innerHTML = ''; return; }
+
   const counts = { '5': 0, '4': 0, '3': 0, '2': 0, 'Н': 0 };
   state.students.forEach(st => {
     dates.forEach(d => {
@@ -849,14 +860,11 @@ function renderJournalSummary(subject, quarter, dates) {
       if (v && counts[v] !== undefined) counts[v]++;
     });
   });
-  const parts = [];
-  ['5','4','3','2','Н'].forEach(g => {
-    if (counts[g]) {
-      const cls = g === 'Н' ? 'gN' : 'g' + g;
-      parts.push(`<span class="summary-badge ${cls}">${g}: ${counts[g]}</span>`);
-    }
-  });
-  box.innerHTML = parts.length ? parts.join('') : '<span class="hint">Оценок пока нет</span>';
+
+  box.innerHTML = ['5','4','3','2','Н'].map(g => {
+    const cls = g === 'Н' ? 'gN' : 'g' + g;
+    return `<span class="summary-badge ${cls}">${g}: ${counts[g]}</span>`;
+  }).join('');
 }
 
 function renderJournal() {
