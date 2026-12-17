@@ -25,52 +25,68 @@
     background-size: cover; background-position: center; pointer-events: none;
   }
 
-  /* ===== НОВОГОДНЕЕ ОФОРМЛЕНИЕ (легкое) ===== */
+  /* ===== КРАСИВАЯ ГИРЛЯНДА ИЗ ЛАМПОЧЕК ===== */
   .ny-garland {
-    position: fixed; top: 0; left: 0; right: 0; height: 16px; z-index: 50;
-    pointer-events: none;
-    background:
-      repeating-linear-gradient(
-        90deg,
-        rgba(255, 80, 80, 0.0) 0px,
-        rgba(255, 80, 80, 0.0) 10px,
-        rgba(255, 80, 80, 0.9) 10px,
-        rgba(255, 80, 80, 0.9) 20px
-      );
-    background-size: 40px 4px;
-    background-repeat: repeat-x;
-    background-position: 0 0;
-    animation: garlandMove 3s linear infinite;
-    filter: drop-shadow(0 0 4px rgba(255, 100, 100, 0.5));
+    position: fixed; top: 0; left: 0; right: 0; height: 34px;
+    z-index: 50; pointer-events: none;
+    display: flex; justify-content: space-around; align-items: flex-start;
+    padding: 4px 6px 0;
   }
   .ny-garland::before {
     content: "";
-    position: absolute; inset: 0;
-    background:
-      repeating-linear-gradient(
-        90deg,
-        rgba(255, 215, 0, 0.95) 0px,
-        rgba(255, 215, 0, 0.95) 10px,
-        transparent 10px,
-        transparent 30px
-      );
-    background-size: 40px 4px;
-    background-repeat: repeat-x;
-    background-position: 20px 8px;
-    animation: garlandBlink 1.6s ease-in-out infinite alternate;
+    position: absolute; left: 0; right: 0; top: 6px;
+    height: 10px;
+    border-bottom: 2px solid rgba(120, 140, 170, 0.45);
+    border-radius: 50%;
   }
-  @keyframes garlandMove { from { background-position: 0 0; } to { background-position: 40px 0; } }
-  @keyframes garlandBlink { from { opacity: .55; } to { opacity: 1; } }
+  .ny-garland .bulb {
+    position: relative;
+    width: 16px; height: 22px;
+    margin-top: 2px;
+    border-radius: 50% 50% 45% 45%;
+    background: var(--c);
+    box-shadow:
+      0 0 10px var(--c),
+      0 0 22px var(--c),
+      inset 0 -3px 5px rgba(0,0,0,0.18),
+      inset 0 3px 4px rgba(255,255,255,0.55);
+    animation: bulbBlink 1.8s ease-in-out infinite;
+    will-change: opacity, filter;
+  }
+  .ny-garland .bulb::before {
+    content: "";
+    position: absolute;
+    top: -4px; left: 50%;
+    transform: translateX(-50%);
+    width: 7px; height: 5px;
+    background: #8a97ab;
+    border-radius: 2px;
+  }
+  .ny-garland .bulb:nth-child(1)  { --c: #ff3b30; animation-delay: 0s;   }
+  .ny-garland .bulb:nth-child(2)  { --c: #ffcc00; animation-delay: .2s;  }
+  .ny-garland .bulb:nth-child(3)  { --c: #34c759; animation-delay: .4s;  }
+  .ny-garland .bulb:nth-child(4)  { --c: #0a84ff; animation-delay: .6s;  }
+  .ny-garland .bulb:nth-child(5)  { --c: #ff2d95; animation-delay: .8s;  }
+  .ny-garland .bulb:nth-child(6)  { --c: #ff9500; animation-delay: 1.0s; }
+  .ny-garland .bulb:nth-child(7)  { --c: #5e5ce6; animation-delay: 1.2s; }
+  .ny-garland .bulb:nth-child(8)  { --c: #ff3b30; animation-delay: 1.4s; }
+  .ny-garland .bulb:nth-child(9)  { --c: #ffcc00; animation-delay: 1.6s; }
+  .ny-garland .bulb:nth-child(10) { --c: #34c759; animation-delay: 1.8s; }
+  .ny-garland .bulb:nth-child(11) { --c: #0a84ff; animation-delay: 2.0s; }
+  .ny-garland .bulb:nth-child(12) { --c: #ff2d95; animation-delay: 2.2s; }
+  .ny-garland .bulb:nth-child(13) { --c: #ff9500; animation-delay: 2.4s; }
+  .ny-garland .bulb:nth-child(14) { --c: #5e5ce6; animation-delay: 2.6s; }
+  @keyframes bulbBlink {
+    0%, 100% { opacity: 1;   filter: brightness(1.15); }
+    50%      { opacity: .45; filter: brightness(.7); }
+  }
 
-  /* Снежинки (только 12 штук, без JS, GPU-friendly) */
-  .ny-snow {
-    position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
-  }
+  /* Снежинки */
+  .ny-snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
   .ny-snow i {
     position: absolute; top: -10px; color: #fff; font-style: normal;
     font-size: 14px; opacity: .75; text-shadow: 0 0 4px rgba(255,255,255,.8);
-    animation: nyFall linear infinite;
-    will-change: transform;
+    animation: nyFall linear infinite; will-change: transform;
   }
   .ny-snow i:nth-child(1) { left: 6%;  font-size: 12px; animation-duration: 12s; animation-delay: 0s; }
   .ny-snow i:nth-child(2) { left: 16%; font-size: 18px; animation-duration: 16s; animation-delay: 2s; }
@@ -82,14 +98,11 @@
   .ny-snow i:nth-child(8) { left: 74%; font-size: 15px; animation-duration: 14s; animation-delay: 1.5s; }
   .ny-snow i:nth-child(9) { left: 82%; font-size: 13px; animation-duration: 17s; animation-delay: 4.5s; }
   .ny-snow i:nth-child(10){ left: 90%; font-size: 19px; animation-duration: 16s; animation-delay: 0.5s; }
-  .ny-snow i:nth-child(11){ left: 12%; font-size: 9px;  animation-duration: 19s; animation-delay: 7s; }
-  .ny-snow i:nth-child(12){ left: 52%; font-size: 14px; animation-duration: 21s; animation-delay: 8s; }
   @keyframes nyFall {
     0%   { transform: translate3d(0, -20px, 0) rotate(0deg); }
     100% { transform: translate3d(20px, 105vh, 0) rotate(360deg); }
   }
 
-  /* Снежная шапка у логотипа */
   .logo .brand {
     background: linear-gradient(90deg, #c0392b, #0d4cd3, #1e7e34);
     -webkit-background-clip: text;
@@ -97,9 +110,7 @@
     color: transparent;
   }
   .ny-santa {
-    display: inline-block;
-    margin-left: 6px;
-    font-size: 1.15rem;
+    display: inline-block; margin-left: 6px; font-size: 1.15rem;
     animation: santaWave 2.4s ease-in-out infinite;
     transform-origin: 70% 80%;
   }
@@ -108,28 +119,20 @@
     25% { transform: rotate(-12deg); }
     75% { transform: rotate(12deg); }
   }
-
-  /* Лёгкий снежок в карточках */
-  .card {
-    position: relative;
-  }
+  .card { position: relative; }
   .card::before {
-    content: "❄";
-    position: absolute; top: 8px; right: 12px;
-    font-size: 14px; color: #bcd6ff; opacity: .7;
-    pointer-events: none;
+    content: "❄"; position: absolute; top: 8px; right: 12px;
+    font-size: 14px; color: #bcd6ff; opacity: .7; pointer-events: none;
   }
-
   @media (prefers-reduced-motion: reduce) {
-    .ny-garland, .ny-garland::before, .ny-snow i, .ny-santa { animation: none !important; }
+    .ny-garland .bulb, .ny-snow i, .ny-santa { animation: none !important; }
     .ny-snow i { display: none; }
   }
-  /* ============================================ */
 
   .header {
     display: flex; align-items: center; justify-content: space-between;
     padding: 14px 0; border-bottom: 1px solid #dbe7f5; margin-bottom: 18px;
-    margin-top: 14px;
+    margin-top: 34px;
   }
   .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; }
   .logo .dot {
@@ -296,16 +299,26 @@
     .grade-btn { min-width: 38px; height: 32px; font-size: .85rem; }
     .journal-summary { align-items: flex-start; }
     .summary-badges { justify-content: flex-start; }
+    .ny-garland .bulb { width: 12px; height: 17px; }
+    .ny-garland { height: 28px; }
   }
 </style>
 </head>
 <body>
 
-<!-- НОВОГОДНИЕ ЭЛЕМЕНТЫ (легкие) -->
-<div class="ny-garland"></div>
+<!-- КРАСИВАЯ ГИРЛЯНДА ИЗ ЛАМПОЧЕК -->
+<div class="ny-garland">
+  <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+  <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+  <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+  <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+  <span class="bulb"></span><span class="bulb"></span>
+</div>
+
+<!-- СНЕЖИНКИ -->
 <div class="ny-snow">
-  <i>❄</i><i>❄</i><i>❄</i><i>❄</i><i>❄</i><i>❄</i>
-  <i>❄</i><i>❄</i><i>❄</i><i>❄</i><i>❄</i><i>❄</i>
+  <i>❄</i><i>❄</i><i>❄</i><i>❄</i><i>❄</i>
+  <i>❄</i><i>❄</i><i>❄</i><i>❄</i><i>❄</i>
 </div>
 
 <div class="header">
@@ -947,7 +960,6 @@ function gradeClass(val) {
   return 'g' + (val === 'Н' ? 'N' : val);
 }
 
-/* Сегодняшняя дата в формате YYYY-MM-DD */
 function todayISO() {
   const d = new Date();
   const y = d.getFullYear();
@@ -956,7 +968,6 @@ function todayISO() {
   return `${y}-${m}-${day}`;
 }
 
-/* Сводка: только за СЕГОДНЯ */
 function renderJournalSummary(subject, quarter, dates) {
   const box = document.getElementById('summaryBadges');
   const title = document.getElementById('summaryTitle');
@@ -1022,7 +1033,6 @@ function renderJournal() {
   wrap.innerHTML = html;
 }
 
-/* Окно со всеми выставленными оценками */
 function openAllGradesPopup() {
   const subject = document.getElementById('subjectSelect').value;
   const quarter = document.getElementById('quarterSelect').value;
