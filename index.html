@@ -263,7 +263,6 @@
   }
   .subjects-pick input[type=checkbox] { width: auto; margin: 0; }
 
-  .grade-cell { position: relative; display: inline-block; }
   .grade-btn {
     min-width: 44px; height: 34px; padding: 0 8px; border-radius: 8px;
     border: 1px solid #cdd7e3; background: #fff; color: #0f172a;
@@ -279,7 +278,7 @@
   .grade-btn.gN { background: #e4e6eb; color: #65676b; border-color: #d0d2d6; }
   .grade-btn.final { border-width: 2px; border-color: #1e7e34; }
 
-  /* Оранжевый кружок заметки в правом верхнем углу */
+  /* Оранжевый кружок заметки — внутри кнопки, не мешает клику */
   .note-dot {
     position: absolute;
     top: -4px; right: -4px;
@@ -1197,7 +1196,6 @@ function todayISO() {
   return `${y}-${m}-${day}`;
 }
 
-/* Проверка: есть ли заметка по ученику, предмету и дате */
 function hasNoteFor(student, subject, date) {
   const notes = state.notes || {};
   return Object.keys(notes).some(k => {
@@ -1262,12 +1260,12 @@ function renderJournal() {
     html += `<tr><td class="name">${esc(st.name)}</td>`;
     dates.forEach(d => {
       const val = state.grades[st.name + '||' + subject + '||' + d] || '';
-      const dot = hasNoteFor(st.name, subject, d) ? '<span class="note-dot" title="Есть заметка"></span>' : '';
-      html += `<td><span class="grade-cell"><button type="button" class="grade-btn ${gradeClass(val)}" data-open-grade="grade" data-student="${escAttr(st.name)}" data-subject="${escAttr(subject)}" data-date="${d}" data-value="${escAttr(val)}">${val || '—'}</button>${dot}</span></td>`;
+      const dot = hasNoteFor(st.name, subject, d) ? '<span class="note-dot"></span>' : '';
+      html += `<td><button type="button" class="grade-btn ${gradeClass(val)}" data-open-grade="grade" data-student="${escAttr(st.name)}" data-subject="${escAttr(subject)}" data-date="${d}" data-value="${escAttr(val)}">${val || '—'}${dot}</button></td>`;
     });
     const fin = state.finals[st.name + '||' + subject + '||' + quarter] || '';
     html += `<td class="avg">${averageFor(st.name, subject, quarter, dates)}</td>`;
-    html += `<td><span class="grade-cell"><button type="button" class="grade-btn final ${gradeClass(fin)}" data-open-grade="final" data-student="${escAttr(st.name)}" data-subject="${escAttr(subject)}" data-date="${quarter}" data-value="${escAttr(fin)}">${fin || '—'}</button></span></td></tr>`;
+    html += `<td><button type="button" class="grade-btn final ${gradeClass(fin)}" data-open-grade="final" data-student="${escAttr(st.name)}" data-subject="${escAttr(subject)}" data-date="${quarter}" data-value="${escAttr(fin)}">${fin || '—'}</button></td></tr>`;
   });
   html += '</tbody></table>';
   wrap.innerHTML = html;
@@ -1493,7 +1491,7 @@ document.addEventListener('click', e => {
   const rmLesson = e.target.closest('[data-remove-lesson]');
   if (rmLesson) return removeLesson(rmLesson.dataset.lessonSubject, rmLesson.dataset.removeLesson);
   const rmNote = e.target.closest('[data-remove-note]');
-  if (rmNote) return removeNote(rmNote.dataset.removeNote); вы
+  if (rmNote) return removeNote(rmNote.dataset.removeNote);
   const gradeBtn = e.target.closest('[data-open-grade]');
   if (gradeBtn) {
     openGradePopup(gradeBtn.dataset.openGrade, gradeBtn.dataset.student, gradeBtn.dataset.subject, gradeBtn.dataset.date, gradeBtn.dataset.value);
