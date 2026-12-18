@@ -491,16 +491,14 @@
             <h2>📝 Журнал оценок</h2>
             <div class="row" style="margin-bottom:0">
               <div style="min-width:160px"><label>Предмет</label><select id="subjectSelect" onchange="renderJournal()" style="width:100%"></select></div>
-              <div style="min-width:150px"><label>Добавить дату</label><input id="journalDate" type="date" style="width:100%"></div>
-              <button type="button" onclick="addJournalDate()">+ Добавить дату</button>
-              <button type="button" class="secondary" onclick="clearJournalDates()">Очистить даты</button>
+              <div style="min-width:150px"><label>Дата</label><input id="journalDate" type="date" onchange="renderJournal()" style="width:100%"></div>
+              <button type="button" onclick="setJournalDateToday()">Сегодня</button>
               <div style="min-width:130px"><label>Четверть (итог/средний)</label>
                 <select id="quarterSelect" onchange="renderJournal()" style="width:100%">
                   <option value="1">1 четверть</option><option value="2" selected>2 четверть</option><option value="3">3 четверть</option><option value="4">4 четверть</option>
                 </select>
               </div>
             </div>
-            <div class="date-chips" id="journalDateChips"></div>
           </div>
           <div class="journal-summary" id="journalSummary">
             <div class="summary-title" id="summaryTitle"></div>
@@ -757,7 +755,6 @@ const DEFAULT_SCHEDULE = {
 let state = null, currentUser = null, saveTimer = null, savingCount = 0;
 let lastLoginAt = 0;
 
-/* Тайминги сессии */
 const STUDENT_TTL = 4 * 60 * 60 * 1000;
 const TEACHER_TTL = 5 * 60 * 60 * 1000;
 const SESSION_CHECK_INTERVAL = 5000;
@@ -1169,7 +1166,6 @@ function addLesson() {
   if (subject.includes('||')) return alert('Название не должно содержать "||"');
   if (!state.subjects.some(s => s.name === subject)) { if (!currentUser.admin) return alert('Предмет не найден'); state.subjects.push({ name: subject }); renderNoteSubjectsPick(); renderSchedSubjectsPick(); }
   state.lessons[subject + '||' + date] = { topic, hw, quarter };
-  if (!isDateInJournal(subject, date)) addDateToJournal(subject, date, false);
   save(); renderTeacher();
   document.getElementById('lessonTopic').value = ''; document.getElementById('lessonHw').value = '';
 }
@@ -1305,11 +1301,12 @@ function setGrade(student, subject, date, value) {
     if (v === 'Н') {
       if (!cur.includes('Н')) cur.push('Н');
     } else {
-      const onlyNums = cur.filter(x => x !== 'Н');
-      onlyNums.push(v);
+      const hasN = cur.includes('Н');
+      const nums = cur.filter(x => x !== 'Н');
+      nums.push(v);
       cur.length = 0;
-      if (state.grades[key] && parseGradeDayValue(state.grades[key]).includes('Н')) cur.push('Н');
-      onlyNums.forEach(x => cur.push(x));
+      if (hasN) cur.push('Н');
+      nums.forEach(x => cur.push(x));
     }
     state.grades[key] = cur.length === 1 ? cur[0] : cur;
   }
@@ -1342,60 +1339,21 @@ function averageFor(student, subject, quarter, dates) {
   return (all.reduce((a,b) => a + b, 0) / all.length).toFixed(Number(r));
 }
 
-/* Несколько дат журнала */
-const JOURNAL_DATES_KEY = 'gradebook_journal_dates';
-function journalDatesMap() { try { return JSON.parse(localStorage.getItem(JOURNAL_DATES_KEY) || '{}'); } catch(e) { return {}; } }
-function saveJournalDatesMap(map) { try { localStorage.setItem(JOURNAL_DATES_KEY, JSON.stringify(map)); } catch(e) {} }
-function journalDatesKey(subject) { return (currentUser.login || 'anon') + '||' + subject; }
-function getJournalDates(subject) {
-  const map = journalDatesMap();
-  return Array.isArray(map[journalDatesKey(subject)]) ? map[journalDatesKey(subject)] : [];
-}
-function setJournalDates(subject, dates) {
-  const map = journalDatesMap();
-  map[journalDatesKey(subject)] = Array.from(new Set(dates)).sort();
-  saveJournalDatesMap(map);
-}
-function isDateInJournal(subject, date) { return getJournalDates(subject).includes(date); }
-function addDateToJournal(subject, date, rerender = true) {
-  if (!subject || !date) return;
-  const cur = getJournalDates(subject);
-  if (!cur.includes(date)) setJournalDates(subject, cur.concat(date));
-  if (rerender) renderJournal();
-}
-function addJournalDate() {
-  const subjSel = document.getElementById('subjectSelect');
-  const subject = subjSel ? subjSel.value : '';
+/* Одна выбранная дата журнала (не копим) */
+const JOURNAL_DATE_KEY = 'gradebook_journal_date';
+function selectedJournalDate() {
   const inp = document.getElementById('journalDate');
-  const d = inp && inp.value ? inp.value : todayISO();
-  if (!subject) return alert('Выберите предмет');
-  addDateToJournal(subject, d);
-  inp.value = '';
+  if (inp && inp.value) return inp.value;
+  return todayISO();
 }
-function removeJournalDate(subject, date) {
-  setJournalDates(subject, getJournalDates(subject).filter(d => d !== date));
-  renderJournal();
-}
-function clearJournalDates() {
-  const subjSel = document.getElementById('subjectSelect');
-  const subject = subjSel ? subjSel.value : '';
-  if (!subject) return;
-  setJournalDates(subject, []);
+function setJournalDateToday() {
+  const inp = document.getElementById('journalDate');
+  if (inp) inp.value = todayISO();
   renderJournal();
 }
 function ensureJournalDatesInitial() {
-  const subjSel = document.getElementById('subjectSelect');
-  const allowed = currentUser.admin ? state.subjects.map(s => s.name) : currentUser.subjects;
-  const subject = (subjSel && allowed.includes(subjSel.value)) ? subjSel.value : (allowed[0] || '');
-  if (!subject) return;
-  if (!getJournalDates(subject).length) setJournalDates(subject, [todayISO()]);
-}
-function renderJournalDateChips(subject) {
-  const box = document.getElementById('journalDateChips'); if (!box) return;
-  const dates = getJournalDates(subject);
-  box.innerHTML = dates.length
-    ? dates.map(d => `<span class="date-chip">${esc(fmtDate(d))}<button type="button" data-remove-jdate="${escAttr(subject)}||${escAttr(d)}">✕</button></span>`).join('')
-    : '<span class="hint">Даты не добавлены — нажмите «+ Добавить дату»</span>';
+  const inp = document.getElementById('journalDate');
+  if (inp && !inp.value) inp.value = todayISO();
 }
 
 function renderJournal() {
@@ -1409,54 +1367,46 @@ function renderJournal() {
     if (allowed.includes(prev)) subjSel.value = prev;
   }
   const subject = subjSel ? subjSel.value : (allowed[0] || '');
-  if (!subject) { wrap.innerHTML = '<p class="empty">Нет предметов для журнала.</p>'; renderJournalDateChips(''); return; }
+  const dateInput = document.getElementById('journalDate');
+  if (dateInput && !dateInput.value) dateInput.value = todayISO();
+  const date = dateInput ? dateInput.value : todayISO();
 
-  let dates = getJournalDates(subject);
-  if (!dates.length) { dates = [todayISO()]; setJournalDates(subject, dates); }
-  renderJournalDateChips(subject);
+  if (!subject) { wrap.innerHTML = '<p class="empty">Нет предметов для журнала.</p>'; return; }
 
   const students = state.students || [];
   if (!students.length) { wrap.innerHTML = '<p class="empty">Нет учеников.</p>'; return; }
 
-  const head = `<tr><th>Ученик</th>${dates.map(d => {
-    const l = state.lessons[subject + '||' + d] || {};
-    return `<th title="${escAttr(l.topic || '')}">${esc(fmtDate(d))}${l.topic ? `<span class="topic-tag">${esc(l.topic)}</span>` : ''}<br><button type="button" class="date-del" data-remove-jdate="${escAttr(subject)}||${escAttr(d)}" title="Убрать дату">✕</button></th>`;
-  }).join('')}<th>Ср.</th><th>Итог</th></tr>`;
+  const l = state.lessons[subject + '||' + date] || {};
+  const head = `<tr><th>Ученик</th><th title="${escAttr(l.topic || '')}">${esc(fmtDate(date))}${l.topic ? `<span class="topic-tag">${esc(l.topic)}</span>` : ''}<br><button type="button" class="date-del" data-remove-lesson="${escAttr(subject)}||${escAttr(date)}" title="Убрать дату">✕</button></th><th>Ср.</th><th>Итог</th></tr>`;
 
   const rows = students.map(st => {
-    const cells = dates.map(d => {
-      const disp = dayGradeDisplay(st.name, subject, d);
-      const hasNote = Object.keys(state.notes || {}).some(k => {
-        const n = state.notes[k];
-        if (!n) return false;
-        const sameStudent = noteStudentName(n, k).trim().toLowerCase() === st.name.trim().toLowerCase();
-        const sameSubject = !n.subject || String(n.subject).trim().toLowerCase() === String(subject || '').trim().toLowerCase();
-        const sameDate = normalizeDateKey(n.date) === normalizeDateKey(d);
-        return sameStudent && sameSubject && sameDate;
-      });
-      const btnClass = 'grade-btn ' + disp.cls + (disp.text !== '—' && disp.text.includes('-') ? ' multi' : '');
-      return `<td><button type="button" class="${btnClass}" data-grade="${escAttr(st.name)}||${escAttr(subject)}||${escAttr(d)}">${esc(disp.text)}${hasNote ? '<span class="note-dot"></span>' : ''}</button></td>`;
-    }).join('');
-
+    const disp = dayGradeDisplay(st.name, subject, date);
+    const hasNote = Object.keys(state.notes || {}).some(k => {
+      const n = state.notes[k];
+      if (!n) return false;
+      const sameStudent = noteStudentName(n, k).trim().toLowerCase() === st.name.trim().toLowerCase();
+      const sameSubject = !n.subject || String(n.subject).trim().toLowerCase() === String(subject || '').trim().toLowerCase();
+      const sameDate = normalizeDateKey(n.date) === normalizeDateKey(date);
+      return sameStudent && sameSubject && sameDate;
+    });
+    const btnClass = 'grade-btn ' + disp.cls;
+    const cell = `<td><button type="button" class="${btnClass}" data-grade="${escAttr(st.name)}||${escAttr(subject)}||${escAttr(date)}">${esc(disp.text)}${hasNote ? '<span class="note-dot"></span>' : ''}</button></td>`;
     const qDates = lessonDates(subject, quarter);
     const avg = averageFor(st.name, subject, quarter, qDates);
     const fkey = st.name + '||' + subject + '||' + quarter;
     const fval = state.finals[fkey] || '';
-    return `<tr><td class="name">${esc(st.name)}</td>${cells}<td class="avg">${esc(avg)}</td><td><button type="button" class="grade-btn ${gradeClass(fval)}" data-final="${escAttr(fkey)}">${esc(fval || '—')}</button></td></tr>`;
+    return `<tr><td class="name">${esc(st.name)}</td>${cell}<td class="avg">${esc(avg)}</td><td><button type="button" class="grade-btn ${gradeClass(fval)}" data-final="${escAttr(fkey)}">${esc(fval || '—')}</button></td></tr>`;
   }).join('');
 
   wrap.innerHTML = `<table><thead>${head}</thead><tbody>${rows}</tbody></table>`;
 
   const title = document.getElementById('summaryTitle');
-  if (title) title.textContent = `${subject} • ${dates.length} дат(ы)`;
+  if (title) title.textContent = `${subject} • ${fmtDate(date)}`;
   const badges = document.getElementById('summaryBadges');
   if (badges) {
     const cnt = { '5':0, '4':0, '3':0, '2':0, 'Н':0 };
-    Object.keys(state.grades).forEach(k => {
-      const p = k.split('||');
-      if (p[1] === subject && dates.includes(p[2])) {
-        parseGradeDayValue(state.grades[k]).forEach(v => { if (cnt[v] !== undefined) cnt[v]++; });
-      }
+    students.forEach(st => {
+      parseGradeDayValue(state.grades[st.name + '||' + subject + '||' + date]).forEach(v => { if (cnt[v] !== undefined) cnt[v]++; });
     });
     badges.innerHTML = ['5','4','3','2','Н'].map(v => `<span class="summary-badge ${gradeClass(v)}">${v}: ${cnt[v]}</span>`).join('');
   }
@@ -1470,9 +1420,10 @@ function openGradePopup(target, title) {
   const t = document.getElementById('gradePopupTitle');
   const g = document.getElementById('gradePopupGrid');
   if (t) t.textContent = title || 'Оценка';
-  const cur = (target && target.type === 'grade') ? parseGradeDayValue(state.grades[target.student + '||' + target.subject + '||' + target.date]) : [];
-  const curText = cur.length ? ` (сейчас: ${cur.join('-')})` : '';
-  if (t) t.textContent = (title || 'Оценка') + curText;
+  if (target && target.type === 'grade') {
+    const cur = parseGradeDayValue(state.grades[target.student + '||' + target.subject + '||' + target.date]);
+    if (t) t.textContent = (title || 'Оценка') + (cur.length ? ` (сейчас: ${cur.join('-')})` : '');
+  }
   g.innerHTML = ['5','4','3','2','Н'].map(v => `<button type="button" class="p${v === 'Н' ? 'N' : v}" data-pick-grade="${v}">${v}</button>`).join('') + '<button type="button" class="pClear" data-pick-grade="">Очистить</button>';
   ov.classList.remove('hidden');
 }
@@ -1543,7 +1494,7 @@ function renderTeacher() {
 <script>
 /* Делегирование событий */
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-remove-teacher],[data-remove-student],[data-remove-subject],[data-remove-sched],[data-remove-note],[data-remove-lesson],[data-remove-jdate],[data-grade],[data-final],[data-pick-grade]');
+  const t = e.target.closest('[data-remove-teacher],[data-remove-student],[data-remove-subject],[data-remove-sched],[data-remove-note],[data-remove-lesson],[data-grade],[data-final],[data-pick-grade]');
   if (!t) return;
   if (t.dataset.removeTeacher) return removeTeacher(t.dataset.removeTeacher);
   if (t.dataset.removeStudent) return removeStudent(t.dataset.removeStudent);
@@ -1551,7 +1502,6 @@ document.addEventListener('click', e => {
   if (t.dataset.removeSched) return removeScheduleItem(t.dataset.removeSched);
   if (t.dataset.removeNote) return removeNote(t.dataset.removeNote);
   if (t.dataset.removeLesson) { const p = t.dataset.removeLesson.split('||'); return removeLesson(p[0], p[1]); }
-  if (t.dataset.removeJdate) { const p = t.dataset.removeJdate.split('||'); return removeJournalDate(p[0], p[1]); }
   if (t.dataset.grade) {
     const p = t.dataset.grade.split('||');
     return openGradePopup({ type:'grade', student:p[0], subject:p[1], date:p[2] }, `${p[0]} • ${p[1]} • ${fmtDate(p[2])}`);
