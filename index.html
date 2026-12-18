@@ -78,6 +78,99 @@
   .ny-snow i:nth-child(20) { left: 97%; font-size: 12px; animation-duration: 22s; animation-delay: 9s; }
   @keyframes nyFall { 0% { transform: translate3d(0, -20px, 0) rotate(0deg); } 100% { transform: translate3d(25px, 105vh, 0) rotate(360deg); } }
 
+  /* ===== НОВАЯ ЗАСТАВКА ПРИ ЗАПУСКЕ ===== */
+  .splash-overlay {
+    position: fixed; inset: 0; z-index: 3500;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #f6fbff 0%, #e8f6ff 45%, #e4f8f1 100%);
+    overflow: hidden;
+    opacity: 1; visibility: visible;
+    transition: opacity .6s ease, visibility .6s ease;
+  }
+  .splash-overlay.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+  .splash-waves { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+  .splash-waves svg { width: 100%; height: 100%; display: block; }
+  .splash-grid {
+    position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(30,100,200,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(30,100,200,.06) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(circle at 50% 45%, #000 0%, transparent 78%);
+    -webkit-mask-image: radial-gradient(circle at 50% 45%, #000 0%, transparent 78%);
+  }
+  .splash-content {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    padding: 24px 20px; max-width: 640px; width: 100%;
+    animation: splashIn .8s cubic-bezier(.2,.8,.25,1) both;
+  }
+  @keyframes splashIn { from { opacity: 0; transform: scale(.94) translateY(10px); } to { opacity: 1; transform: none; } }
+  .splash-emblem { width: 132px; height: 132px; margin-bottom: 14px; filter: drop-shadow(0 8px 20px rgba(24,90,180,.25)); animation: emblemFloat 3.2s ease-in-out infinite; }
+  @keyframes emblemFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .splash-title {
+    font-size: clamp(2rem, 7vw, 3.2rem); font-weight: 900; letter-spacing: .5px;
+    background: linear-gradient(90deg, #0b3fa6, #1565c0 55%, #0d6b52);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    line-height: 1.05;
+  }
+  .splash-sub { font-size: clamp(.95rem, 2.8vw, 1.15rem); color: #123a6b; font-weight: 600; margin-top: 6px; }
+  .splash-pill {
+    margin-top: 18px; display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,.85); border: 1px solid rgba(30,100,200,.18);
+    border-radius: 14px; padding: 10px 18px; color: #123a6b; font-size: .85rem; font-weight: 600;
+    box-shadow: 0 8px 24px rgba(24,90,180,.10);
+  }
+  .splash-pill .check { width: 18px; height: 18px; flex-shrink: 0; }
+  .splash-loader { margin-top: 22px; width: 150px; height: 5px; background: rgba(20,90,180,.15); border-radius: 4px; overflow: hidden; }
+  .splash-loader::after { content: ""; display: block; height: 100%; width: 42%; border-radius: 4px; background: linear-gradient(90deg, #1565c0, #19b37a); animation: splashLoad 1.2s ease-in-out infinite; }
+  @keyframes splashLoad { 0% { transform: translateX(-110%); } 100% { transform: translateX(280%); } }
+
+  /* декоративные элементы */
+  .splash-deco { position: absolute; z-index: 1; pointer-events: none; }
+  .splash-badge {
+    width: 58px; height: 58px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 1.5rem; color: #fff;
+    box-shadow: 0 8px 18px rgba(0,0,0,.14), inset 0 2px 4px rgba(255,255,255,.5);
+    border: 3px solid rgba(255,255,255,.7);
+  }
+  .splash-badge.green { background: radial-gradient(circle at 35% 30%, #7ee08e, #1e9e46 70%); }
+  .splash-badge.cyan  { background: radial-gradient(circle at 35% 30%, #8fe8ff, #1b93c9 70%); }
+  .splash-badge.small { width: 44px; height: 44px; font-size: 1.15rem; }
+  .splash-badge.b3 { background: radial-gradient(circle at 35% 30%, #8fe8ff, #2a9fd6 70%); }
+
+  .deco-cal {
+    width: 86px; height: 86px; border-radius: 16px; background: #fff;
+    box-shadow: 0 10px 26px rgba(24,90,180,.18);
+    overflow: hidden; transform: rotate(8deg);
+    border: 1px solid rgba(20,90,180,.10);
+  }
+  .deco-cal .cal-top { height: 24px; background: linear-gradient(90deg, #2bb673, #1f9fd6); }
+  .deco-cal .cal-body { padding: 8px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .deco-cal .cal-body span { height: 8px; border-radius: 2px; background: #d7e8ff; }
+  .deco-cal .cal-body span.on { background: #2f8fe0; }
+
+  .deco-plane { font-size: 2rem; transform: rotate(-12deg); opacity: .9; filter: drop-shadow(0 4px 8px rgba(0,0,0,.12)); }
+  .deco-bell { font-size: 1.9rem; opacity: .9; transform: rotate(10deg); filter: drop-shadow(0 4px 8px rgba(0,0,0,.12)); }
+  .deco-pencil { font-size: 1.9rem; transform: rotate(38deg); opacity: .9; filter: drop-shadow(0 4px 8px rgba(0,0,0,.12)); }
+  .deco-cap { font-size: 1.8rem; opacity: .9; filter: drop-shadow(0 4px 8px rgba(0,0,0,.12)); }
+  .deco-star { color: #f5b93b; font-size: 1.1rem; opacity: .9; }
+  .deco-chart { width: 110px; height: 46px; }
+  .deco-chart svg { width: 100%; height: 100%; overflow: visible; }
+  .deco-chart .val { font-size: .8rem; font-weight: 800; fill: #123a6b; }
+
+  @media (max-width: 720px) {
+    .splash-deco { transform: scale(.72); transform-origin: center; }
+  }
+  @media (max-width: 480px) {
+    .splash-emblem { width: 104px; height: 104px; }
+    .splash-deco { transform: scale(.58); }
+    .splash-title { font-size: 2rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .splash-content, .splash-emblem, .splash-loader::after { animation: none !important; }
+  }
+
+  /* ===== прежние стили ===== */
   .welcome-overlay { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #0d4cd3 0%, #2b8cff 50%, #6a5cff 100%); color: #fff; text-align: center; opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility .45s ease; }
   .welcome-overlay.show { opacity: 1; visibility: visible; }
   .welcome-box { padding: 24px 34px; transform: scale(.85); transition: transform .55s cubic-bezier(.2,.9,.3,1.2); display: flex; flex-direction: column; align-items: center; position: relative; }
@@ -280,6 +373,109 @@
 </head>
 <body>
 
+<!-- ===== ЗАСТАВКА ПРИ ЗАПУСКЕ ===== -->
+<div id="splashOverlay" class="splash-overlay">
+  <div class="splash-grid"></div>
+  <div class="splash-waves">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="sw1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e5fc0"/><stop offset="1" stop-color="#1aa37a"/></linearGradient>
+        <linearGradient id="sw2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82d6"/><stop offset="1" stop-color="#2bbf8e"/></linearGradient>
+        <linearGradient id="sw3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1450a8"/><stop offset="1" stop-color="#16a37c"/></linearGradient>
+      </defs>
+      <path d="M0 640 C 220 560, 420 760, 680 690 C 940 620, 1120 760, 1440 660 L1440 900 L0 900 Z" fill="url(#sw3)" opacity=".85"/>
+      <path d="M0 720 C 260 640, 480 820, 760 740 C 1040 660, 1220 800, 1440 720 L1440 900 L0 900 Z" fill="url(#sw2)" opacity=".65"/>
+      <path d="M0 800 C 260 740, 520 860, 820 800 C 1100 744, 1260 860, 1440 800 L1440 900 L0 900 Z" fill="url(#sw1)" opacity=".55"/>
+      <path d="M0 420 C 260 480, 420 360, 720 420 C 1020 480, 1200 400, 1440 450 L1440 0 L0 0 Z" fill="#dff0ff" opacity=".45"/>
+      <path d="M900 0 C 1000 160, 1180 220, 1440 260 L1440 0 Z" fill="#e2f8ee" opacity=".7"/>
+    </svg>
+  </div>
+
+  <!-- декор -->
+  <div class="splash-deco" style="left: 8%; top: 26%;"><div class="splash-badge green">5</div></div>
+  <div class="splash-deco" style="left: 5%; top: 58%; transform: rotate(-6deg);">
+    <div class="deco-cal">
+      <div class="cal-top"></div>
+      <div class="cal-body">
+        <span></span><span></span><span class="on"></span><span></span>
+        <span></span><span class="on"></span><span></span><span></span>
+        <span></span><span></span><span></span><span class="on"></span>
+      </div>
+    </div>
+  </div>
+  <div class="splash-deco" style="left: 12%; top: 78%;"><div class="splash-badge b3 small">4</div></div>
+  <div class="splash-deco" style="left: 22%; top: 34%;"><span class="deco-plane">✈️</span></div>
+  <div class="splash-deco" style="left: 26%; top: 72%;">
+    <div class="deco-chart">
+      <svg viewBox="0 0 110 46"><polyline points="6,34 30,26 54,30 80,14 104,6" fill="none" stroke="#2f8fe0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="26" r="3.5" fill="#2bb673"/><circle cx="54" cy="30" r="3.5" fill="#2bb673"/><circle cx="80" cy="14" r="3.5" fill="#2bb673"/><circle cx="104" cy="6" r="3.5" fill="#2bb673"/><text x="4" y="18" class="val">4.8</text></svg>
+    </div>
+  </div>
+
+  <div class="splash-deco" style="right: 8%; top: 22%;"><div class="splash-badge green">5</div></div>
+  <div class="splash-deco" style="right: 6%; top: 36%;"><span class="deco-star">★</span></div>
+  <div class="splash-deco" style="right: 14%; top: 48%;"><span class="deco-pencil">✏️</span></div>
+  <div class="splash-deco" style="right: 22%; top: 58%;"><div class="splash-badge cyan small">5</div></div>
+  <div class="splash-deco" style="right: 10%; top: 64%;"><span class="deco-bell">🔔</span></div>
+  <div class="splash-deco" style="right: 24%; top: 76%;"><span class="deco-cap">🎓</span></div>
+  <div class="splash-deco" style="left: 6%; top: 12%;"><span class="deco-star">★</span></div>
+  <div class="splash-deco" style="right: 30%; top: 12%;"><span class="deco-star" style="font-size:.8rem">★</span></div>
+  <div class="splash-deco" style="left: 40%; top: 10%;"><span class="deco-star" style="font-size:.8rem">★</span></div>
+
+  <div class="splash-content">
+    <svg class="splash-emblem" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="embShield" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c56b0"/><stop offset="1" stop-color="#0f3a86"/></linearGradient>
+        <linearGradient id="embGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d27a"/><stop offset="1" stop-color="#c99b36"/></linearGradient>
+        <linearGradient id="embBookL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d8ecff"/></linearGradient>
+        <linearGradient id="embBookR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fd7ff"/><stop offset="1" stop-color="#2f8fe0"/></linearGradient>
+      </defs>
+      <!-- лавровые ветви -->
+      <g fill="url(#embGold)">
+        <ellipse cx="48" cy="96" rx="7" ry="14" transform="rotate(-28 48 96)"/>
+        <ellipse cx="43" cy="116" rx="7" ry="14" transform="rotate(-18 43 116)"/>
+        <ellipse cx="44" cy="136" rx="7" ry="14" transform="rotate(-6 44 136)"/>
+        <ellipse cx="50" cy="154" rx="7" ry="13" transform="rotate(8 50 154)"/>
+        <ellipse cx="152" cy="96" rx="7" ry="14" transform="rotate(28 152 96)"/>
+        <ellipse cx="157" cy="116" rx="7" ry="14" transform="rotate(18 157 116)"/>
+        <ellipse cx="156" cy="136" rx="7" ry="14" transform="rotate(6 156 136)"/>
+        <ellipse cx="150" cy="154" rx="7" ry="13" transform="rotate(-8 150 154)"/>
+      </g>
+      <!-- звезда -->
+      <path d="M100 14 l6 13 14 2 -10 10 2 14 -12 -7 -12 7 2 -14 -10 -10 14 -2 z" fill="url(#embGold)"/>
+      <!-- щит -->
+      <path d="M100 34 C 126 34, 148 44, 152 60 L152 112 C 152 144, 128 166, 100 180 C 72 166, 48 144, 48 112 L48 60 C 52 44, 74 34, 100 34 Z" fill="url(#embShield)" stroke="url(#embGold)" stroke-width="5"/>
+      <path d="M100 44 C 122 44, 140 52, 143 64 L143 110 C 143 137, 123 156, 100 168 C 77 156, 57 137, 57 110 L57 64 C 60 52, 78 44, 100 44 Z" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2"/>
+      <!-- книга -->
+      <g>
+        <path d="M64 76 C 78 70, 90 72, 100 78 L100 132 C 90 126, 78 124, 64 130 Z" fill="url(#embBookL)"/>
+        <path d="M136 76 C 122 70, 110 72, 100 78 L100 132 C 110 126, 122 124, 136 130 Z" fill="url(#embBookR)"/>
+        <path d="M100 78 L100 132" stroke="#0f3a86" stroke-width="3"/>
+        <g stroke="#2f6fc0" stroke-width="2" opacity=".7">
+          <line x1="72" y1="88" x2="92" y2="92"/>
+          <line x1="72" y1="98" x2="92" y2="102"/>
+          <line x1="72" y1="108" x2="92" y2="112"/>
+          <line x1="108" y1="92" x2="128" y2="88"/>
+          <line x1="108" y1="102" x2="128" y2="98"/>
+          <line x1="108" y1="112" x2="128" y2="108"/>
+        </g>
+        <circle cx="100" cy="62" r="4" fill="url(#embGold)"/>
+        <path d="M100 48 l3 6 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 z" fill="url(#embGold)" opacity=".95"/>
+      </g>
+    </svg>
+
+    <div class="splash-title">Гос Дневник</div>
+    <div class="splash-sub">Электронный журнал и дневник</div>
+
+    <div class="splash-pill">
+      <svg class="check" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="#e6f4ff" stroke="#2f8fe0" stroke-width="2"/><path d="M7 12.5l3 3 7-7" stroke="#2f8fe0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Единая образовательная платформа<br>Государственный сервис</span>
+    </div>
+
+    <div class="splash-loader"></div>
+  </div>
+</div>
+
+<!-- прежнее приветствие -->
 <div id="welcomeOverlay" class="welcome-overlay">
   <div class="welcome-box">
     <div class="welcome-brand"><span>ГосДневник</span></div>
@@ -744,6 +940,22 @@ let lastLoginAt = 0;
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 function escAttr(s) { return esc(s).replace(/`/g, '&#96;'); }
 
+/* ===== ПОКАЗ ЗАСТАВКИ ПРИ ЗАПУСКЕ ===== */
+let splashDone = false;
+function finishSplash(cb) {
+  if (splashDone) { cb && cb(); return; }
+  splashDone = true;
+  const ov = document.getElementById('splashOverlay');
+  if (!ov) { cb && cb(); return; }
+  ov.classList.add('hide');
+  setTimeout(() => { ov.remove(); cb && cb(); }, 650);
+}
+window.addEventListener('load', () => {
+  setTimeout(() => finishSplash(), 2400);
+});
+/* страховка — если load уже прошёл */
+setTimeout(() => finishSplash(), 3200);
+
 /* НАСТРОЙКИ — раздельно для роли и логина */
 const PREFS_KEY = 'gradebook_prefs';
 function prefsStorageKey() {
@@ -894,7 +1106,11 @@ stateRef.once('value').then(snap => {
     else if (saved.role === 'student') { const st = state.students.find(s => s.name === saved.name && s.login === saved.login); if (st) { pendingUser = { role:'student', name:st.name, login:st.login }; welcomeName = st.name || ''; } }
     if (!pendingUser) clearSession();
   }
-  showWelcome(welcomeName, () => { if (pendingUser) { currentUser = pendingUser; showApp(); } else document.getElementById('loginScreen').classList.remove('hidden'); });
+  /* ждём окончания заставки, потом приветствие */
+  const startAfterSplash = () => {
+    showWelcome(welcomeName, () => { if (pendingUser) { currentUser = pendingUser; showApp(); } else document.getElementById('loginScreen').classList.remove('hidden'); });
+  };
+  if (splashDone) startAfterSplash(); else setTimeout(startAfterSplash, 2600);
 });
 
 stateRef.on('value', snap => {
