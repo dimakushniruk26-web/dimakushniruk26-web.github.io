@@ -163,7 +163,7 @@
   .grade-popup-grid button { padding: 14px 0; font-size: 1.1rem; font-weight: 700; border-radius: 10px; box-shadow: none; }
   .grade-popup-grid .p5 { background: #d4f5dd; color: #1e7e34; } .grade-popup-grid .p4 { background: #dbeafe; color: #1d4ed8; } .grade-popup-grid .p3 { background: #fff3cd; color: #946c00; } .grade-popup-grid .p2 { background: #fde2e1; color: #b42318; } .grade-popup-grid .pN { background: #e4e6eb; color: #65676b; } .grade-popup-grid .pClear { background: #f1f5f9; color: #64748b; }
 
-  /* ЗАМЕТКИ — контрастные цвета */
+  /* ЗАМЕТКИ */
   .note-item { border-left: 4px solid #0d4cd3; background: var(--hover-bg); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; font-size: .9rem; color: var(--text); }
   .note-item.bad { border-left-color: #b42318; background: #fdeceb; color: #7a1a12; }
   .note-item.good { border-left-color: #1e7e34; background: #eaf7ec; color: #14532d; }
@@ -193,6 +193,10 @@
   .summary-badge { display: inline-flex; align-items: center; gap: 3px; padding: 3px 7px; border-radius: 8px; font-weight: 700; font-size: .78rem; }
   .summary-badge.g5 { background: #d4f5dd; color: #1e7e34; } .summary-badge.g4 { background: #dbeafe; color: #1d4ed8; } .summary-badge.g3 { background: #fff3cd; color: #946c00; } .summary-badge.g2 { background: #fde2e1; color: #b42318; } .summary-badge.gN { background: #e4e6eb; color: #65676b; }
   .summary-open-btn { padding: 6px 12px; font-size: .8rem; border-radius: 8px; background: #e6eefc; color: #0d4cd3; box-shadow: none; }
+
+  .date-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .date-chip { display: inline-flex; align-items: center; gap: 4px; background: var(--th-bg); color: var(--text); padding: 3px 8px; border-radius: 999px; font-size: .75rem; font-weight: 600; }
+  .date-chip button { background: none; color: #b42318; border: none; box-shadow: none; padding: 0 2px; font-size: .85rem; line-height: 1; cursor: pointer; }
 
   .collapsible-head { display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none; margin-bottom: 12px; }
   .collapsible-head h2 { margin-bottom: 0; }
@@ -463,13 +467,16 @@
             <h2>📝 Журнал оценок</h2>
             <div class="row" style="margin-bottom:0">
               <div style="min-width:160px"><label>Предмет</label><select id="subjectSelect" onchange="renderJournal()" style="width:100%"></select></div>
-              <div style="min-width:150px"><label>Дата</label><input id="journalDate" type="date" onchange="renderJournal()" style="width:100%"></div>
+              <div style="min-width:150px"><label>Добавить дату</label><input id="journalDate" type="date" style="width:100%"></div>
+              <button type="button" onclick="addJournalDate()">+ Добавить дату</button>
+              <button type="button" class="secondary" onclick="clearJournalDates()">Очистить даты</button>
               <div style="min-width:130px"><label>Четверть (итог/средний)</label>
                 <select id="quarterSelect" onchange="renderJournal()" style="width:100%">
                   <option value="1">1 четверть</option><option value="2" selected>2 четверть</option><option value="3">3 четверть</option><option value="4">4 четверть</option>
                 </select>
               </div>
             </div>
+            <div class="date-chips" id="journalDateChips"></div>
           </div>
           <div class="journal-summary" id="journalSummary">
             <div class="summary-title" id="summaryTitle"></div>
@@ -837,11 +844,7 @@ function switchTab(tab) {
   const panel = currentUser && currentUser.role === 'teacher' ? document.getElementById('teacherPanel') : document.getElementById('studentPanel');
   if (!panel) return;
   panel.querySelectorAll('.tab-page').forEach(page => page.classList.toggle('active', page.dataset.page === tab));
-  if (tab === 'grades' && currentUser && currentUser.role === 'teacher') {
-    const jd = document.getElementById('journalDate');
-    if (jd && !jd.value) jd.value = todayISO();
-    renderJournal();
-  }
+  if (tab === 'grades' && currentUser && currentUser.role === 'teacher') renderJournal();
   if (tab === 'schedule') { if (currentUser && currentUser.role === 'teacher') renderSchedule(); if (currentUser && currentUser.role === 'student') renderStudentSchedule(); }
   if (tab === 'settings') applyPrefsUI();
 }
@@ -1018,8 +1021,7 @@ function showApp() {
       subjWrap.innerHTML = `<label>Предмет</label><input id="subjectName" placeholder="Алгебра" style="width:100%">`;
       document.getElementById('subjectList').style.display = '';
     }
-    const jd = document.getElementById('journalDate');
-    if (jd && !jd.value) jd.value = todayISO();
+    ensureJournalDatesInitial();
     renderTeacher();
   } else {
     document.getElementById('whoAmI').textContent = '🎓 ' + currentUser.name;
@@ -1130,6 +1132,8 @@ function addLesson() {
   if (subject.includes('||')) return alert('Название не должно содержать "||"');
   if (!state.subjects.some(s => s.name === subject)) { if (!currentUser.admin) return alert('Предмет не найден'); state.subjects.push({ name: subject }); renderNoteSubjectsPick(); renderSchedSubjectsPick(); }
   state.lessons[subject + '||' + date] = { topic, hw, quarter };
+  // если этой даты нет в списке дат журнала — добавим
+  if (!isDateInJournal(subject, date)) addDateToJournal(subject, date, false);
   save(); renderTeacher();
   document.getElementById('lessonTopic').value = ''; document.getElementById('lessonHw').value = '';
 }
@@ -1243,16 +1247,69 @@ function lessonDates(subject, quarter) {
     .map(k => k.split('||')[1])
     .sort();
 }
-function journalDates() {
-  const jd = document.getElementById('journalDate');
-  return [jd && jd.value ? jd.value : todayISO()];
-}
 function averageFor(student, subject, quarter, dates) {
   const vals = dates.map(d => state.grades[student + '||' + subject + '||' + d]).filter(v => v && /^[2-5]$/.test(v)).map(Number);
   if (!vals.length) return '—';
   const r = getPrefs().round || '2';
   return (vals.reduce((a,b) => a + b, 0) / vals.length).toFixed(Number(r));
 }
+
+/* Несколько дат журнала: храним в localStorage по предмету+логину */
+const JOURNAL_DATES_KEY = 'gradebook_journal_dates';
+function journalDatesMap() { try { return JSON.parse(localStorage.getItem(JOURNAL_DATES_KEY) || '{}'); } catch(e) { return {}; } }
+function saveJournalDatesMap(map) { try { localStorage.setItem(JOURNAL_DATES_KEY, JSON.stringify(map)); } catch(e) {} }
+function journalDatesKey(subject) { return (currentUser.login || 'anon') + '||' + subject; }
+function getJournalDates(subject) {
+  const map = journalDatesMap();
+  return Array.isArray(map[journalDatesKey(subject)]) ? map[journalDatesKey(subject)] : [];
+}
+function setJournalDates(subject, dates) {
+  const map = journalDatesMap();
+  map[journalDatesKey(subject)] = Array.from(new Set(dates)).sort();
+  saveJournalDatesMap(map);
+}
+function isDateInJournal(subject, date) { return getJournalDates(subject).includes(date); }
+function addDateToJournal(subject, date, rerender = true) {
+  if (!subject || !date) return;
+  const cur = getJournalDates(subject);
+  if (!cur.includes(date)) setJournalDates(subject, cur.concat(date));
+  if (rerender) renderJournal();
+}
+function addJournalDate() {
+  const subjSel = document.getElementById('subjectSelect');
+  const subject = subjSel ? subjSel.value : '';
+  const inp = document.getElementById('journalDate');
+  const d = inp && inp.value ? inp.value : todayISO();
+  if (!subject) return alert('Выберите предмет');
+  addDateToJournal(subject, d);
+  inp.value = '';
+}
+function removeJournalDate(subject, date) {
+  setJournalDates(subject, getJournalDates(subject).filter(d => d !== date));
+  renderJournal();
+}
+function clearJournalDates() {
+  const subjSel = document.getElementById('subjectSelect');
+  const subject = subjSel ? subjSel.value : '';
+  if (!subject) return;
+  setJournalDates(subject, []);
+  renderJournal();
+}
+function ensureJournalDatesInitial() {
+  const subjSel = document.getElementById('subjectSelect');
+  const allowed = currentUser.admin ? state.subjects.map(s => s.name) : currentUser.subjects;
+  const subject = (subjSel && allowed.includes(subjSel.value)) ? subjSel.value : (allowed[0] || '');
+  if (!subject) return;
+  if (!getJournalDates(subject).length) setJournalDates(subject, [todayISO()]);
+}
+function renderJournalDateChips(subject) {
+  const box = document.getElementById('journalDateChips'); if (!box) return;
+  const dates = getJournalDates(subject);
+  box.innerHTML = dates.length
+    ? dates.map(d => `<span class="date-chip">${esc(fmtDate(d))}<button type="button" data-remove-jdate="${escAttr(subject)}||${escAttr(d)}">✕</button></span>`).join('')
+    : '<span class="hint">Даты не добавлены — нажмите «+ Добавить дату»</span>';
+}
+
 function renderJournal() {
   const wrap = document.getElementById('journalWrap'); if (!wrap) return;
   const subjSel = document.getElementById('subjectSelect');
@@ -1264,15 +1321,18 @@ function renderJournal() {
     if (allowed.includes(prev)) subjSel.value = prev;
   }
   const subject = subjSel ? subjSel.value : (allowed[0] || '');
-  if (!subject) { wrap.innerHTML = '<p class="empty">Нет предметов для журнала.</p>'; return; }
+  if (!subject) { wrap.innerHTML = '<p class="empty">Нет предметов для журнала.</p>'; renderJournalDateChips(''); return; }
 
-  const dates = journalDates(); // только сегодня / выбранная дата
+  let dates = getJournalDates(subject);
+  if (!dates.length) { dates = [todayISO()]; setJournalDates(subject, dates); }
+  renderJournalDateChips(subject);
+
   const students = state.students || [];
   if (!students.length) { wrap.innerHTML = '<p class="empty">Нет учеников.</p>'; return; }
 
   const head = `<tr><th>Ученик</th>${dates.map(d => {
     const l = state.lessons[subject + '||' + d] || {};
-    return `<th title="${escAttr(l.topic || '')}">${esc(fmtDate(d))}${l.topic ? `<span class="topic-tag">${esc(l.topic)}</span>` : ''}<br><button type="button" class="date-del" data-remove-lesson="${escAttr(subject)}||${escAttr(d)}">✕</button></th>`;
+    return `<th title="${escAttr(l.topic || '')}">${esc(fmtDate(d))}${l.topic ? `<span class="topic-tag">${esc(l.topic)}</span>` : ''}<br><button type="button" class="date-del" data-remove-jdate="${escAttr(subject)}||${escAttr(d)}" title="Убрать дату">✕</button></th>`;
   }).join('')}<th>Ср.</th><th>Итог</th></tr>`;
 
   const rows = students.map(st => {
@@ -1293,7 +1353,7 @@ function renderJournal() {
   wrap.innerHTML = `<table><thead>${head}</thead><tbody>${rows}</tbody></table>`;
 
   const title = document.getElementById('summaryTitle');
-  if (title) title.textContent = `${subject} • ${dates[0] === todayISO() ? 'сегодня' : fmtDate(dates[0])}`;
+  if (title) title.textContent = `${subject} • ${dates.length} дат(ы)`;
   const badges = document.getElementById('summaryBadges');
   if (badges) {
     const cnt = { '5':0, '4':0, '3':0, '2':0, 'Н':0 };
@@ -1357,13 +1417,14 @@ function renderTeacher() {
   renderStudentList();
   renderNotes();
   renderSchedule();
+  ensureJournalDatesInitial();
   renderJournal();
 }
 </script>
 <script>
 /* Делегирование событий */
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-remove-teacher],[data-remove-student],[data-remove-subject],[data-remove-sched],[data-remove-note],[data-remove-lesson],[data-grade],[data-final],[data-pick-grade]');
+  const t = e.target.closest('[data-remove-teacher],[data-remove-student],[data-remove-subject],[data-remove-sched],[data-remove-note],[data-remove-lesson],[data-remove-jdate],[data-grade],[data-final],[data-pick-grade]');
   if (!t) return;
   if (t.dataset.removeTeacher) return removeTeacher(t.dataset.removeTeacher);
   if (t.dataset.removeStudent) return removeStudent(t.dataset.removeStudent);
@@ -1371,6 +1432,7 @@ document.addEventListener('click', e => {
   if (t.dataset.removeSched) return removeScheduleItem(t.dataset.removeSched);
   if (t.dataset.removeNote) return removeNote(t.dataset.removeNote);
   if (t.dataset.removeLesson) { const p = t.dataset.removeLesson.split('||'); return removeLesson(p[0], p[1]); }
+  if (t.dataset.removeJdate) { const p = t.dataset.removeJdate.split('||'); return removeJournalDate(p[0], p[1]); }
   if (t.dataset.grade) {
     const p = t.dataset.grade.split('||');
     return openGradePopup({ type:'grade', student:p[0], subject:p[1], date:p[2] }, `${p[0]} • ${p[1]} • ${fmtDate(p[2])}`);
@@ -1389,6 +1451,6 @@ document.addEventListener('click', e => {
 });
 document.getElementById('gradePopupOverlay')?.addEventListener('click', e => { if (e.target.id === 'gradePopupOverlay') closeGradePopup(); });
 document.getElementById('allGradesOverlay')?.addEventListener('click', e => { if (e.target.id === 'allGradesOverlay') closeAllGradesPopup(); });
-  </script>
+</script>
 </body>
 </html>
