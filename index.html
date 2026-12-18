@@ -152,9 +152,8 @@
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
 
-  /* 🎅 */
   .ny-santa {
-    display: inline-block; margin-left: 6px; font-size: 1.15rem;
+    display: inline-block; margin-left: 8px; font-size: 1.6rem;
     animation: santaWave 2.4s ease-in-out infinite; transform-origin: 70% 80%;
   }
   @keyframes santaWave {
@@ -163,29 +162,35 @@
     75% { transform: rotate(12deg); }
   }
 
-  /* ===== СТИКЕР 67 (6 вниз, 7 вверх и наоборот) ===== */
+  /* ===== КРУПНЫЙ СТИКЕР 67 ===== */
   .sticker-67 {
-    display: inline-flex; align-items: center; margin-left: 6px;
-    font-size: 1.05rem; font-weight: 800; color: #0d4cd3;
-    line-height: 1; user-select: none;
-    text-shadow: 0 2px 6px rgba(13,76,211,.25);
+    display: inline-flex; align-items: center;
+    margin-left: 10px;
+    font-size: 1.8rem;         /* КРУПНЕЕ */
+    font-weight: 900;
+    color: #0d4cd3;
+    line-height: 1;
+    user-select: none;
+    text-shadow: 0 3px 10px rgba(13,76,211,.28);
+    padding: 2px 6px;
+    border-radius: 10px;
   }
   .sticker-67 span { display: inline-block; }
   .sticker-67 .six {
-    animation: move6 1.6s ease-in-out infinite alternate;
+    animation: move6 1.4s ease-in-out infinite alternate;
   }
   .sticker-67 .seven {
-    animation: move7 1.6s ease-in-out infinite alternate;
+    animation: move7 1.4s ease-in-out infinite alternate;
   }
   @keyframes move6 {
-    0% { transform: translateY(0); }
-    100% { transform: translateY(4px); }
+    0%   { transform: translateY(-5px); }
+    100% { transform: translateY(5px); }
   }
   @keyframes move7 {
-    0% { transform: translateY(4px); }
-    100% { transform: translateY(0); }
+    0%   { transform: translateY(5px); }
+    100% { transform: translateY(-5px); }
   }
-  body.dark .sticker-67 { color: #8ab4ff; text-shadow: 0 2px 6px rgba(138,180,255,.25); }
+  body.dark .sticker-67 { color: #8ab4ff; text-shadow: 0 3px 10px rgba(138,180,255,.28); }
 
   .card { position: relative; }
   @media (prefers-reduced-motion: reduce) {
@@ -466,7 +471,8 @@
     .welcome-brand { font-size: 1.9rem; }
     .welcome-title { font-size: 1.2rem; }
     .login-theme-toggle { top: 40px; right: 10px; }
-    .sticker-67 { font-size: .95rem; margin-left: 4px; }
+    .sticker-67 { font-size: 1.45rem; margin-left: 6px; }
+    .ny-santa { font-size: 1.35rem; margin-left: 6px; }
   }
 </style>
 </head>
@@ -577,7 +583,6 @@
     </div>
     <span class="brand">ГосДневник</span>
     <span class="ny-santa">🎅</span>
-    <!-- Стикер 67: 6 вниз, 7 вверх и наоборот -->
     <span class="sticker-67" title="67"><span class="six">6</span><span class="seven">7</span></span>
   </div>
   <div class="header-right">
