@@ -163,12 +163,25 @@
   .grade-popup-grid button { padding: 14px 0; font-size: 1.1rem; font-weight: 700; border-radius: 10px; box-shadow: none; }
   .grade-popup-grid .p5 { background: #d4f5dd; color: #1e7e34; } .grade-popup-grid .p4 { background: #dbeafe; color: #1d4ed8; } .grade-popup-grid .p3 { background: #fff3cd; color: #946c00; } .grade-popup-grid .p2 { background: #fde2e1; color: #b42318; } .grade-popup-grid .pN { background: #e4e6eb; color: #65676b; } .grade-popup-grid .pClear { background: #f1f5f9; color: #64748b; }
 
-  .note-item { border-left: 4px solid #0d4cd3; background: var(--hover-bg); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; font-size: .9rem; }
-  .note-item.bad { border-left-color: #b42318; background: #fdeceb; }
-  .note-item.good { border-left-color: #1e7e34; background: #eaf7ec; }
-  .note-meta { font-size: .78rem; color: var(--muted); margin-bottom: 4px; }
-  .note-text { color: var(--text); white-space: pre-wrap; }
+  /* ЗАМЕТКИ — исправленные цвета */
+  .note-item { border-left: 4px solid #0d4cd3; background: var(--hover-bg); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; font-size: .9rem; color: var(--text); }
+  .note-item.bad { border-left-color: #b42318; background: #fdeceb; color: #7a1a12; }
+  .note-item.good { border-left-color: #1e7e34; background: #eaf7ec; color: #14532d; }
+  .note-item.info { border-left-color: #0d4cd3; background: #eef4ff; color: #1e3a8a; }
+  .note-meta { font-size: .78rem; color: #475569; margin-bottom: 4px; }
+  .note-text { color: #7a1a12; white-space: pre-wrap; font-size: .92rem; font-weight: 500; }
+  .note-item.good .note-text { color: #14532d; }
+  .note-item.info .note-text { color: #1e3a8a; }
+  .note-item .note-text { color: inherit; }
   .note-subject { display: inline-block; background: var(--th-bg); color: #0d4cd3; padding: 1px 7px; border-radius: 6px; font-weight: 600; font-size: .75rem; margin-left: 6px; }
+
+  body.dark .note-item { background: #16223a; color: #e2e8f0; }
+  body.dark .note-item.bad { background: #3a1c1c; color: #ffd2cc; }
+  body.dark .note-item.good { background: #173b22; color: #c9f5d6; }
+  body.dark .note-item.info { background: #1a2742; color: #cfe0ff; }
+  body.dark .note-meta { color: #cbd5e1; }
+  body.dark .note-text { color: inherit; }
+  body.dark .note-subject { background: #23365a; color: #9dc4ff; }
 
   .journal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
   .journal-head-left { flex: 1; min-width: 220px; }
@@ -213,22 +226,19 @@
   body:not(.dark) .profile-item .arrow { color: #64748b; }
   body:not(.dark) .profile-class { color: #0d4cd3; }
 
-  /* НАСТРОЙКИ (в стиле скриншота) */
+  /* НАСТРОЙКИ */
   .settings-card { background: #1f2937; color: #fff; border-radius: 18px; padding: 16px; margin-bottom: 16px; border: 1px solid #334155; }
   body:not(.dark) .settings-card { background: #fff; color: #0f172a; border-color: #e2e8f0; }
   .settings-card h2 { font-size: 1rem; margin-bottom: 12px; }
   .settings-label { font-size: .85rem; color: #94a3b8; margin: 10px 0 8px; }
   .settings-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .theme-option {
-    background: #111827; color: #fff; border: 2px solid #334155; border-radius: 12px;
-    padding: 12px 6px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: .82rem;
-  }
+  .theme-option { background: #111827; color: #fff; border: 2px solid #334155; border-radius: 12px; padding: 12px 6px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: .82rem; }
   body:not(.dark) .theme-option { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; }
   .theme-option.active { border-color: #2b8cff; box-shadow: 0 0 0 2px rgba(43,140,255,.35); }
   .theme-option .ic { font-size: 1.3rem; }
 
   .radio-row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; margin: 6px 0 10px; }
-  .radio-item { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: .9rem; }
+  .radio-item { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: .9rem; background: none; border: none; color: inherit; padding: 4px; box-shadow: none; }
   .radio-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #64748b; display: inline-flex; align-items: center; justify-content: center; }
   .radio-item.selected .radio-dot { border-color: #2b8cff; }
   .radio-item.selected .radio-dot::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #2b8cff; }
@@ -474,9 +484,61 @@
       <div class="card">
         <h2>👤 Профиль</h2>
         <p class="hint">Вы вошли как <b id="profileName"></b></p>
+        <div class="profile-item" onclick="openSettings()" style="margin-top:12px"><div class="left">⚙️ Настройки</div><div class="arrow">›</div></div>
         <div class="row" style="margin-top:12px">
           <button type="button" class="secondary" onclick="openChange()">Сменить логин/пароль</button>
           <button type="button" class="secondary" onclick="logout()">Выйти</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-page" data-page="settings">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+        <button type="button" class="secondary" onclick="switchTab('profile')" style="padding:8px 12px">‹ Назад</button>
+        <h2 style="margin:0">Настройки</h2>
+      </div>
+
+      <div class="settings-card">
+        <h2>Оформление</h2>
+        <div class="settings-grid">
+          <div class="theme-option" id="tOptLight" onclick="setThemeOption('light')"><div class="ic">☀️</div>Светлая</div>
+          <div class="theme-option" id="tOptDark" onclick="setThemeOption('dark')"><div class="ic">🌙</div>Тёмная</div>
+          <div class="theme-option" id="tOptSystem" onclick="setThemeOption('system')"><div class="ic">🌓</div>Системная</div>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <h2>Домашнее задание</h2>
+        <div class="settings-label">Как отображать</div>
+        <div class="radio-row">
+          <button type="button" class="radio-item" id="tHwDay" onclick="setPref('hwView','day')"><span class="radio-dot"></span>По дням</button>
+          <button type="button" class="radio-item" id="tHwWeek" onclick="setPref('hwView','week')"><span class="radio-dot"></span>По неделям</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+          <div>Показывать предметы только с домашним заданием</div>
+          <label class="switch"><input type="checkbox" id="tHwOnly" onchange="setPref('hwOnly', this.checked)"><span class="slider"></span></label>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <h2>Оценки</h2>
+        <div class="settings-label">Округлять средний балл до</div>
+        <div class="radio-row">
+          <button type="button" class="radio-item" id="tRound1" onclick="setPref('round','1')"><span class="radio-dot"></span>4,9</button>
+          <button type="button" class="radio-item" id="tRound2" onclick="setPref('round','2')"><span class="radio-dot"></span>4,99</button>
+        </div>
+        <div class="settings-label">Как отображать</div>
+        <div class="radio-row">
+          <button type="button" class="radio-item" id="tGrByDate" onclick="setPref('gradeView','date')"><span class="radio-dot"></span>По дате</button>
+          <button type="button" class="radio-item" id="tGrBySubject" onclick="setPref('gradeView','subject')"><span class="radio-dot"></span>По предметам</button>
+        </div>
+      </div>
+
+      <div class="settings-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <div><b>Сферум</b></div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="color:var(--muted)" id="tSphereName">Учитель</span>
+          <label class="switch"><input type="checkbox" id="tSphereToggle" onchange="profileStub()"><span class="slider"></span></label>
         </div>
       </div>
     </div>
@@ -538,8 +600,8 @@
         <h2>Домашнее задание</h2>
         <div class="settings-label">Как отображать</div>
         <div class="radio-row">
-          <div class="radio-item" id="hwDay" onclick="setPref('hwView','day')"><span class="radio-dot"></span>По дням</div>
-          <div class="radio-item" id="hwWeek" onclick="setPref('hwView','week')"><span class="radio-dot"></span>По неделям</div>
+          <button type="button" class="radio-item" id="hwDay" onclick="setPref('hwView','day')"><span class="radio-dot"></span>По дням</button>
+          <button type="button" class="radio-item" id="hwWeek" onclick="setPref('hwView','week')"><span class="radio-dot"></span>По неделям</button>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
           <div>Показывать предметы только с домашним заданием</div>
@@ -551,13 +613,13 @@
         <h2>Оценки</h2>
         <div class="settings-label">Округлять средний балл до</div>
         <div class="radio-row">
-          <div class="radio-item" id="round1" onclick="setPref('round','1')"><span class="radio-dot"></span>4,9</div>
-          <div class="radio-item" id="round2" onclick="setPref('round','2')"><span class="radio-dot"></span>4,99</div>
+          <button type="button" class="radio-item" id="round1" onclick="setPref('round','1')"><span class="radio-dot"></span>4,9</button>
+          <button type="button" class="radio-item" id="round2" onclick="setPref('round','2')"><span class="radio-dot"></span>4,99</button>
         </div>
         <div class="settings-label">Как отображать</div>
         <div class="radio-row">
-          <div class="radio-item" id="grByDate" onclick="setPref('gradeView','date')"><span class="radio-dot"></span>По дате</div>
-          <div class="radio-item" id="grBySubject" onclick="setPref('gradeView','subject')"><span class="radio-dot"></span>По предметам</div>
+          <button type="button" class="radio-item" id="grByDate" onclick="setPref('gradeView','date')"><span class="radio-dot"></span>По дате</button>
+          <button type="button" class="radio-item" id="grBySubject" onclick="setPref('gradeView','subject')"><span class="radio-dot"></span>По предметам</button>
         </div>
       </div>
 
@@ -660,74 +722,78 @@ const DEFAULT_SCHEDULE = {
   pt7:{day:'5',num:'7',subject:'Физика',time:'13:30–14:10',room:'309'}
 };
 
-let state = null, currentUser = null, saveTimer = null, isSaving = false;
+let state = null, currentUser = null, saveTimer = null, savingCount = 0;
+let lastLoginAt = 0;
 
-/* НАСТРОЙКИ */
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function escAttr(s) { return esc(s).replace(/`/g, '&#96;'); }
+
+/* НАСТРОЙКИ — раздельно для роли и логина */
 const PREFS_KEY = 'gradebook_prefs';
-function getPrefs() {
-  try { return JSON.parse(localStorage.getItem(PREFS_KEY) || '{}'); } catch(e) { return {}; }
+function prefsStorageKey() {
+  if (!currentUser) return PREFS_KEY;
+  return PREFS_KEY + '_' + currentUser.role + '_' + (currentUser.login || currentUser.name || 'anon');
 }
+function getPrefs() { try { return JSON.parse(localStorage.getItem(prefsStorageKey()) || '{}'); } catch(e) { return {}; } }
 function setPref(key, val) {
   const p = getPrefs(); p[key] = val;
-  try { localStorage.setItem(PREFS_KEY, JSON.stringify(p)); } catch(e) {}
+  try { localStorage.setItem(prefsStorageKey(), JSON.stringify(p)); } catch(e) {}
   applyPrefsUI();
   if (currentUser && currentUser.role === 'student') renderStudent();
-  if (currentUser && currentUser.role === 'teacher') renderJournal();
+  if (currentUser && currentUser.role === 'teacher') { renderJournal(); }
+}
+function setRadioPair(ids, activeId) {
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.classList.toggle('selected', id === activeId); el.setAttribute('aria-pressed', id === activeId ? 'true' : 'false'); }
+  });
 }
 function applyPrefsUI() {
   const p = getPrefs();
-  // тема
   const t = p.theme || 'light';
-  ['optLight','optDark','optSystem'].forEach(id => document.getElementById(id)?.classList.remove('active'));
-  document.getElementById('opt' + (t === 'light' ? 'Light' : t === 'dark' ? 'Dark' : 'System'))?.classList.add('active');
+  const suffix = t === 'light' ? 'Light' : t === 'dark' ? 'Dark' : 'System';
+  ['optLight','optDark','optSystem','tOptLight','tOptDark','tOptSystem'].forEach(id => document.getElementById(id)?.classList.remove('active'));
+  ['opt' + suffix, 'tOpt' + suffix].forEach(id => document.getElementById(id)?.classList.add('active'));
+
   if (t === 'dark') applyTheme('dark');
   else if (t === 'light') applyTheme('light');
-  else if (t === 'system') {
-    const dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    applyTheme(dark ? 'dark' : 'light');
-  }
-  // дз
-  document.getElementById('hwDay')?.classList.toggle('selected', (p.hwView||'day') === 'day');
-  document.getElementById('hwWeek')?.classList.toggle('selected', (p.hwView||'day') === 'week');
-  const hwOnly = document.getElementById('hwOnly');
-  if (hwOnly) hwOnly.checked = !!p.hwOnly;
-  // оценки
-  document.getElementById('round1')?.classList.toggle('selected', (p.round||'2') === '1');
-  document.getElementById('round2')?.classList.toggle('selected', (p.round||'2') === '2');
-  document.getElementById('grByDate')?.classList.toggle('selected', (p.gradeView||'subject') === 'date');
-  document.getElementById('grBySubject')?.classList.toggle('selected', (p.gradeView||'subject') === 'subject');
+  else if (t === 'system') { const dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches; applyTheme(dark ? 'dark' : 'light'); }
+
+  const hwView = p.hwView || 'day';
+  setRadioPair(['hwDay','hwWeek'], hwView === 'week' ? 'hwWeek' : 'hwDay');
+  setRadioPair(['tHwDay','tHwWeek'], hwView === 'week' ? 'tHwWeek' : 'tHwDay');
+
+  const hwOnly = !!p.hwOnly;
+  const e1 = document.getElementById('hwOnly'); if (e1) e1.checked = hwOnly;
+  const e2 = document.getElementById('tHwOnly'); if (e2) e2.checked = hwOnly;
+
+  const round = p.round || '2';
+  setRadioPair(['round1','round2'], round === '1' ? 'round1' : 'round2');
+  setRadioPair(['tRound1','tRound2'], round === '1' ? 'tRound1' : 'tRound2');
+
+  const gv = p.gradeView || 'subject';
+  setRadioPair(['grByDate','grBySubject'], gv === 'date' ? 'grByDate' : 'grBySubject');
+  setRadioPair(['tGrByDate','tGrBySubject'], gv === 'date' ? 'tGrByDate' : 'tGrBySubject');
 }
 function setThemeOption(opt) { setPref('theme', opt); }
 
 /* ТЕМА */
 const THEME_KEY = 'gradebook_theme';
-function updateThemeButtons(isDark) {
-  ['themeToggle', 'loginThemeToggle'].forEach(id => {
-    const btn = document.getElementById(id);
-    if (btn) btn.textContent = isDark ? '☀️' : '🌙';
-  });
-}
-function applyTheme(theme) {
-  const isDark = theme === 'dark';
-  document.body.classList.toggle('dark', isDark);
-  updateThemeButtons(isDark);
-}
+function updateThemeButtons(isDark) { ['themeToggle', 'loginThemeToggle'].forEach(id => { const btn = document.getElementById(id); if (btn) btn.textContent = isDark ? '☀️' : '🌙'; }); }
+function applyTheme(theme) { const isDark = theme === 'dark'; document.body.classList.toggle('dark', isDark); updateThemeButtons(isDark); }
 function toggleTheme() {
   const isDark = document.body.classList.contains('dark');
   const next = isDark ? 'light' : 'dark';
   applyTheme(next);
   try { localStorage.setItem(THEME_KEY, next); } catch(e) {}
   const p = getPrefs(); p.theme = next;
-  try { localStorage.setItem(PREFS_KEY, JSON.stringify(p)); } catch(e) {}
+  try { localStorage.setItem(prefsStorageKey(), JSON.stringify(p)); } catch(e) {}
   applyPrefsUI();
 }
 function initTheme() {
   const saved = localStorage.getItem(THEME_KEY);
   applyTheme(saved === 'dark' ? 'dark' : 'light');
-  ['themeToggle', 'loginThemeToggle'].forEach(id => {
-    const btn = document.getElementById(id);
-    if (btn) btn.addEventListener('click', toggleTheme);
-  });
+  ['themeToggle', 'loginThemeToggle'].forEach(id => { const btn = document.getElementById(id); if (btn) btn.addEventListener('click', toggleTheme); });
 }
 
 /* СЕССИЯ */
@@ -736,11 +802,10 @@ const SESSION_TTL = 2 * 60 * 60 * 1000;
 function saveSession(user) { try { localStorage.setItem(SESSION_KEY, JSON.stringify({ user, loginAt: Date.now() })); } catch(e) {} }
 function loadSession() {
   try {
-    const raw = localStorage.getItem(SESSION_KEY);
-    if (!raw) return null;
-    const data = JSON.parse(raw);
-    if (!data || !data.user || !data.loginAt) return null;
+    const raw = localStorage.getItem(SESSION_KEY); if (!raw) return null;
+    const data = JSON.parse(raw); if (!data || !data.user || !data.loginAt) return null;
     if (Date.now() - data.loginAt > SESSION_TTL) { localStorage.removeItem(SESSION_KEY); return null; }
+    lastLoginAt = data.loginAt;
     return data.user;
   } catch(e) { return null; }
 }
@@ -753,9 +818,7 @@ function setCollapsed(obj) { try { localStorage.setItem(COLLAPSE_KEY, JSON.strin
 function initCollapsibles() {
   const saved = getCollapsed();
   document.querySelectorAll('.collapsible-head').forEach(head => {
-    const bodyId = head.dataset.collapse;
-    const body = document.getElementById(bodyId);
-    if (!body) return;
+    const bodyId = head.dataset.collapse; const body = document.getElementById(bodyId); if (!body) return;
     if (saved[bodyId]) { body.classList.add('collapsed'); head.classList.add('collapsed'); }
     head.addEventListener('click', () => {
       const isCollapsed = body.classList.toggle('collapsed');
@@ -774,18 +837,18 @@ function switchTab(tab) {
   if (!panel) return;
   panel.querySelectorAll('.tab-page').forEach(page => page.classList.toggle('active', page.dataset.page === tab));
   if (tab === 'grades' && currentUser && currentUser.role === 'teacher') renderJournal();
-  if (tab === 'schedule') {
-    if (currentUser && currentUser.role === 'teacher') renderSchedule();
-    if (currentUser && currentUser.role === 'student') renderStudentSchedule();
-  }
+  if (tab === 'schedule') { if (currentUser && currentUser.role === 'teacher') renderSchedule(); if (currentUser && currentUser.role === 'student') renderStudentSchedule(); }
   if (tab === 'settings') applyPrefsUI();
 }
+function openSettings() { switchTab('settings'); }
 
 setInterval(() => {
-  if (currentUser && !loadSession()) {
+  if (!currentUser) return;
+  if (Date.now() - lastLoginAt > SESSION_TTL) {
     currentUser = null; closeGradePopup(); closeAllGradesPopup();
     document.getElementById('appScreen').classList.add('hidden');
     document.getElementById('loginScreen').classList.remove('hidden');
+    document.getElementById('bottomNav').classList.add('hidden');
     alert('Сессия истекла. Войдите снова.');
   }
 }, 30000);
@@ -795,18 +858,14 @@ function showWelcome(fio, cb) {
   const title = document.getElementById('welcomeTitle');
   if (title) title.textContent = fio ? 'Добро пожаловать, ' + fio + '!' : 'Добро пожаловать!';
   overlay.classList.add('show');
-  setTimeout(() => { overlay.classList.remove('show'); setTimeout(() => cb && cb(), 450); }, 3000);
+  setTimeout(() => { overlay.classList.remove('show'); setTimeout(() => cb && cb(), 450); }, 2200);
 }
 
-initTheme();
-applyPrefsUI();
+initTheme(); applyPrefsUI();
 
 stateRef.once('value').then(snap => {
   if (snap.val()) state = snap.val();
-  else {
-    state = { teachers:[{name:'Администратор',login:ADMIN_LOGIN,pass:ADMIN_PASS,admin:true,subjects:[]}], students:[], subjects:[], lessons:{}, grades:{}, finals:{}, notes:{}, schedule:{} };
-    stateRef.set(state);
-  }
+  else { state = { teachers:[{name:'Администратор',login:ADMIN_LOGIN,pass:ADMIN_PASS,admin:true,subjects:[]}], students:[], subjects:[], lessons:{}, grades:{}, finals:{}, notes:{}, schedule:{} }; stateRef.set(state); }
   normalize();
   if (!state.schedule || !Object.keys(state.schedule).length) { state.schedule = JSON.parse(JSON.stringify(DEFAULT_SCHEDULE)); save(); }
   initCollapsibles();
@@ -815,23 +874,15 @@ stateRef.once('value').then(snap => {
   const saved = loadSession();
   let pendingUser = null, welcomeName = '';
   if (saved) {
-    if (saved.role === 'teacher') {
-      const t = state.teachers.find(t => t.login === saved.login);
-      if (t && t.pass === saved.pass) { pendingUser = { role:'teacher', login:t.login, name:t.name, admin:!!t.admin, subjects:(t.subjects||[]).slice() }; welcomeName = t.name || ''; }
-    } else if (saved.role === 'student') {
-      const st = state.students.find(s => s.name === saved.name && s.login === saved.login);
-      if (st) { pendingUser = { role:'student', name:st.name }; welcomeName = st.name || ''; }
-    }
+    if (saved.role === 'teacher') { const t = state.teachers.find(t => t.login === saved.login); if (t && t.pass === saved.pass) { pendingUser = { role:'teacher', login:t.login, name:t.name, admin:!!t.admin, subjects:(t.subjects||[]).slice() }; welcomeName = t.name || ''; } }
+    else if (saved.role === 'student') { const st = state.students.find(s => s.name === saved.name && s.login === saved.login); if (st) { pendingUser = { role:'student', name:st.name, login:st.login }; welcomeName = st.name || ''; } }
     if (!pendingUser) clearSession();
   }
-  showWelcome(welcomeName, () => {
-    if (pendingUser) { currentUser = pendingUser; showApp(); }
-    else document.getElementById('loginScreen').classList.remove('hidden');
-  });
+  showWelcome(welcomeName, () => { if (pendingUser) { currentUser = pendingUser; showApp(); } else document.getElementById('loginScreen').classList.remove('hidden'); });
 });
 
 stateRef.on('value', snap => {
-  if (!snap.val() || isSaving) return;
+  if (!snap.val() || savingCount > 0) return;
   state = snap.val(); normalize();
   renderTeacherSubjectsPick(); renderNoteSubjectsPick(); renderSchedSubjectsPick();
   if (currentUser && currentUser.role === 'teacher') renderTeacher();
@@ -847,8 +898,12 @@ function normalize() {
   if (!state.finals) state.finals = {}; if (!state.notes) state.notes = {};
   if (!state.schedule) state.schedule = {};
 }
-
-function save() { isSaving = true; clearTimeout(saveTimer); saveTimer = setTimeout(() => { stateRef.set(state).finally(() => setTimeout(() => isSaving = false, 500)); }, 300); }
+function save() {
+  savingCount++; clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    stateRef.set(state).finally(() => { setTimeout(() => { savingCount = Math.max(0, savingCount - 1); }, 300); });
+  }, 300);
+}
 window.addEventListener('beforeunload', () => { if (state) stateRef.set(state); });
 
 let loginTab = 'student';
@@ -860,7 +915,12 @@ function switchLoginTab(tab) {
   document.getElementById('loginHintTeacher').classList.toggle('hidden', tab !== 'teacher');
   document.getElementById('loginError').classList.add('hidden');
 }
-function normalizePhone(p) { let s = String(p||'').replace(/\D/g,''); if (s.length===11 && s[0]==='8') s='7'+s.slice(1); if (s.length===10 && s[0]==='9') s='7'+s; return s; }
+function normalizePhone(p) {
+  let s = String(p || '').replace(/\D/g, '');
+  if (s.length === 11 && s[0] === '8') s = '7' + s.slice(1);
+  if (s.length === 10 && s[0] === '9') s = '7' + s;
+  return s;
+}
 
 function login() {
   const u = document.getElementById('loginUser').value.trim();
@@ -874,7 +934,7 @@ function login() {
   }
   const uPhone = normalizePhone(u);
   const st = state.students.find(s => (s.login === u || (uPhone && normalizePhone(s.phone) === uPhone)) && s.pass === p);
-  if (st) { currentUser = { role:'student', name:st.name }; saveSession({role:'student',name:st.name,login:st.login}); showWelcome(st.name, showApp); return; }
+  if (st) { currentUser = { role:'student', name:st.name, login:st.login }; saveSession({role:'student',name:st.name,login:st.login}); showWelcome(st.name, showApp); return; }
   err.textContent = 'Неверный логин/телефон или пароль ученика'; err.classList.remove('hidden');
 }
 
@@ -886,7 +946,6 @@ function logout() {
   document.getElementById('changeScreen').classList.add('hidden');
   document.getElementById('bottomNav').classList.add('hidden');
 }
-
 function openChange() {
   document.getElementById('loginScreen').classList.add('hidden');
   document.getElementById('appScreen').classList.add('hidden');
@@ -940,6 +999,7 @@ function showApp() {
   const profS = document.getElementById('studentProfileName'); if (profS) profS.textContent = firstName;
   const av = document.getElementById('studentAvatar'); if (av) av.textContent = initials(name);
   const sph = document.getElementById('sphereName'); if (sph) sph.textContent = firstName;
+  const tsph = document.getElementById('tSphereName'); if (tsph) tsph.textContent = firstName;
   if (isTeacher) {
     document.getElementById('whoAmI').textContent = '👩‍🏫 ' + (currentUser.admin ? 'Администратор' : 'Учитель') + ' (' + currentUser.login + ')';
     document.getElementById('teachersCard').classList.toggle('hidden', !currentUser.admin);
@@ -958,14 +1018,17 @@ function showApp() {
     document.getElementById('whoAmI').textContent = '🎓 ' + currentUser.name;
     renderStudent();
   }
+  applyPrefsUI();
   switchTab('feed');
 }
 
-/* УЧИТЕЛЯ / УЧЕНИКИ / ПРЕДМЕТЫ / УРОКИ / РАСПИСАНИЕ / ОЦЕНКИ / ЗАМЕТКИ / УТИЛИТЫ */
+/* ---------- УЧИТЕЛЯ / ПРЕДМЕТЫ / УРОКИ ---------- */
 function renderTeacherSubjectsPick() {
   const box = document.getElementById('teacherSubjectsPick'); if (!box) return;
   if (!state.subjects.length) { box.innerHTML = '<span class="hint">Сначала добавьте предметы</span>'; return; }
-  box.innerHTML = state.subjects.map(s => `<label style="display:inline-flex;align-items:center;gap:4px"><input type="checkbox" value="${escAttr(s.name)}" class="subj-pick"> ${esc(s.name)}</label>`).join('');
+  const checked = new Set();
+  box.querySelectorAll('.subj-pick:checked').forEach(c => checked.add(c.value));
+  box.innerHTML = state.subjects.map(s => `<label style="display:inline-flex;align-items:center;gap:4px"><input type="checkbox" value="${escAttr(s.name)}" class="subj-pick"${checked.has(s.name) ? ' checked' : ''}> ${esc(s.name)}</label>`).join('');
 }
 function addTeacher() {
   if (!currentUser || !currentUser.admin) return alert('Только администратор');
@@ -1027,6 +1090,7 @@ function addSubject() {
   if (!currentUser.admin) return alert('Только администратор');
   const el = document.getElementById('subjectName'); const name = el.value.trim();
   if (!name) return alert('Введите название предмета');
+  if (name.includes('||')) return alert('Название не должно содержать "||"');
   if (state.subjects.some(s => s.name === name)) return alert('Такой предмет уже есть');
   state.subjects.push({ name }); el.value = '';
   renderTeacherSubjectsPick(); renderNoteSubjectsPick(); renderSchedSubjectsPick();
@@ -1038,7 +1102,9 @@ function removeSubject(name) {
   state.subjects = state.subjects.filter(s => s.name !== name);
   state.teachers.forEach(t => { t.subjects = (t.subjects||[]).filter(x => x !== name); });
   Object.keys(state.grades).forEach(k => { if (k.split('||')[1] === name) delete state.grades[k]; });
+  Object.keys(state.finals).forEach(k => { if (k.split('||')[1] === name) delete state.finals[k]; });
   Object.keys(state.lessons).forEach(k => { if (k.split('||')[0] === name) delete state.lessons[k]; });
+  if (state.schedule) Object.keys(state.schedule).forEach(k => { if (state.schedule[k] && state.schedule[k].subject === name) delete state.schedule[k]; });
   renderTeacherSubjectsPick(); renderNoteSubjectsPick(); renderSchedSubjectsPick();
   save(); renderTeacher();
 }
@@ -1054,6 +1120,7 @@ function addLesson() {
   const quarter = document.getElementById('quarterSelect').value;
   if (!currentUser.admin) { if (!subject && currentUser.subjects.length === 1) subject = currentUser.subjects[0]; if (!currentUser.subjects.includes(subject)) return alert('Выберите свой предмет'); }
   if (!subject || !date) return alert('Введите предмет и дату урока');
+  if (subject.includes('||')) return alert('Название не должно содержать "||"');
   if (!state.subjects.some(s => s.name === subject)) { if (!currentUser.admin) return alert('Предмет не найден'); state.subjects.push({ name: subject }); renderNoteSubjectsPick(); renderSchedSubjectsPick(); }
   state.lessons[subject + '||' + date] = { topic, hw, quarter };
   save(); renderTeacher();
@@ -1099,6 +1166,52 @@ function buildScheduleHTML(editable) {
 function renderSchedule() { const box = document.getElementById('scheduleList'); if (box) box.innerHTML = buildScheduleHTML(true); }
 function renderStudentSchedule() { const box = document.getElementById('studentSchedule'); if (box) box.innerHTML = '<h2>🗓️ Расписание уроков</h2>' + buildScheduleHTML(false); }
 
+/* ---------- ЗАМЕТКИ ---------- */
+function renderNoteSubjectsPick() {
+  const sel = document.getElementById('noteSubject'); if (!sel) return;
+  const prev = sel.value;
+  sel.innerHTML = '<option value="">— без предмета —</option>' + state.subjects.map(s => `<option value="${escAttr(s.name)}">${esc(s.name)}</option>`).join('');
+  if (state.subjects.some(s => s.name === prev)) sel.value = prev;
+}
+function noteTypeLabel(t) { return t === 'good' ? 'Похвала' : t === 'info' ? 'Информация' : 'Замечание'; }
+function addNote() {
+  const student = document.getElementById('noteStudent')?.value;
+  const subject = document.getElementById('noteSubject')?.value || '';
+  const date = document.getElementById('noteDate')?.value || todayISO();
+  const type = document.getElementById('noteType')?.value || 'bad';
+  const text = document.getElementById('noteText')?.value.trim();
+  if (!student) return alert('Выберите ученика');
+  if (!text) return alert('Введите текст заметки');
+  const key = student + '||' + Date.now();
+  state.notes[key] = { student, subject, date, type, text, author: currentUser.name || currentUser.login, createdAt: Date.now() };
+  document.getElementById('noteText').value = '';
+  save(); renderTeacher(); renderStudent();
+}
+function removeNote(key) {
+  if (!confirm('Удалить заметку?')) return;
+  delete state.notes[key]; save(); renderTeacher(); renderStudent();
+}
+function buildNotesHTML(filterStudent) {
+  const keys = Object.keys(state.notes || {}).filter(k => {
+    const n = state.notes[k];
+    if (!n) return false;
+    if (filterStudent && n.student !== filterStudent) return false;
+    return true;
+  }).sort((a,b) => (state.notes[b].date || '').localeCompare(state.notes[a].date || '') || (state.notes[b].createdAt || 0) - (state.notes[a].createdAt || 0));
+  if (!keys.length) return '<p class="empty">Заметок нет.</p>';
+  return keys.map(k => {
+    const n = state.notes[k];
+    const cls = n.type === 'good' ? 'good' : n.type === 'info' ? 'info' : 'bad';
+    return `<div class="note-item ${cls}">
+      <div class="note-meta"><b>${esc(n.student || '')}</b> — ${esc(fmtDate(n.date || ''))} — ${esc(noteTypeLabel(n.type))}${n.subject ? `<span class="note-subject">${esc(n.subject)}</span>` : ''} • Автор: ${esc(n.author || '—')}</div>
+      <div class="note-text">${esc(n.text || '')}</div>
+      ${currentUser && currentUser.role === 'teacher' ? `<div style="margin-top:6px;text-align:right"><button type="button" class="danger" data-remove-note="${escAttr(k)}">Удалить</button></div>` : ''}
+    </div>`;
+  }).join('');
+}
+function renderNotes() { const box = document.getElementById('noteList'); if (box) box.innerHTML = buildNotesHTML(null); }
+
+/* ---------- ОЦЕНКИ / ЖУРНАЛ ---------- */
 function normalizeGrade(v) { let s = String(v).trim(); if (!s) return ''; if (/^[2-5]$/.test(s)) return s; if (s === 'Н' || s === 'н' || s.toUpperCase() === 'N') return 'Н'; return null; }
 function setGrade(student, subject, date, value) {
   if (!currentUser || (!currentUser.admin && !currentUser.subjects.includes(subject))) return alert('Нет доступа');
@@ -1114,221 +1227,150 @@ function setFinal(student, subject, quarter, value) {
   if (v === '') delete state.finals[key]; else state.finals[key] = v;
   save(); renderJournal();
 }
+function gradeClass(val) { if (!val) return ''; return 'g' + (val === 'Н' ? 'N' : val); }
+function todayISO() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function fmtDate(iso) { if (!iso) return ''; const p = String(iso).split('-'); return p.length === 3 ? `${p[2]}.${p[1]}.${p[0].slice(2)}` : iso; }
+function lessonDates(subject, quarter) {
+  return Object.keys(state.lessons || {})
+    .filter(k => { const p = k.split('||'); return p[0] === subject && (!quarter || String(state.lessons[k].quarter) === String(quarter)); })
+    .map(k => k.split('||')[1])
+    .sort();
+}
 function averageFor(student, subject, quarter, dates) {
   const vals = dates.map(d => state.grades[student + '||' + subject + '||' + d]).filter(v => v && /^[2-5]$/.test(v)).map(Number);
   if (!vals.length) return '—';
   const r = getPrefs().round || '2';
   return (vals.reduce((a,b) => a + b, 0) / vals.length).toFixed(Number(r));
 }
-function gradeClass(val) { if (!val) return ''; return 'g' + (val === 'Н' ? 'N' : val); }
-function todayISO() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
-function hasNoteFor(student, subject, date) {
-  const notes = state.notes || {};
-  return Object.keys(notes).some(k => { const [st, dt] = k.split('||'); const n = notes[k]; return st === student && dt === date && n && n.subject === subject; });
-}
-function renderJournalSummary(subject, quarter, dates) {
-  const box = document.getElementById('summaryBadges'), title = document.getElementById('summaryTitle'); if (!box || !title) return;
-  if (!subject || !state.students.length) { box.innerHTML = ''; title.textContent = ''; return; }
-  const today = todayISO(); const counts = { '5':0,'4':0,'3':0,'2':0,'Н':0 };
-  state.students.forEach(st => { const v = state.grades[st.name + '||' + subject + '||' + today]; if (v && counts[v] !== undefined) counts[v]++; });
-  title.textContent = 'Сегодня (' + fmtDate(today) + '):';
-  box.innerHTML = ['5','4','3','2','Н'].map(g => `<span class="summary-badge ${g==='Н'?'gN':'g'+g}">${g}: ${counts[g]}</span>`).join('');
-}
 function renderJournal() {
-  if (!currentUser) return;
-  const sel = document.getElementById('subjectSelect'); const prev = sel.value;
-  let subjects = state.subjects.slice(); if (!currentUser.admin) subjects = subjects.filter(s => currentUser.subjects.includes(s.name));
-  sel.innerHTML = subjects.map(s => `<option value="${escAttr(s.name)}">${esc(s.name)}</option>`).join('');
-  if (subjects.some(s => s.name === prev)) sel.value = prev;
-  const subject = sel.value; const quarter = document.getElementById('quarterSelect').value; const wrap = document.getElementById('journalWrap');
-  if (!state.students.length || !subjects.length) { wrap.innerHTML = '<p class="empty">Добавьте учеников и предметы.</p>'; renderJournalSummary('', quarter, []); return; }
-  if (!subject) { wrap.innerHTML = '<p class="empty">Выберите предмет.</p>'; renderJournalSummary('', quarter, []); return; }
-  const dates = Object.keys(state.lessons).filter(k => k.split('||')[0] === subject && state.lessons[k].quarter === quarter).map(k => k.split('||')[1]).sort();
-  renderJournalSummary(subject, quarter, dates);
-  let html = '<table><thead><tr><th style="text-align:left">Ученик</th>';
-  dates.forEach(d => { const lesson = state.lessons[subject + '||' + d] || {}; html += `<th>${fmtDate(d)} <button type="button" class="date-del" data-remove-lesson="${d}" data-lesson-subject="${escAttr(subject)}">✕</button>${lesson.topic ? `<span class="topic-tag">${esc(lesson.topic)}</span>` : ''}${lesson.hw ? `<span class="topic-tag">ДЗ: ${esc(lesson.hw)}</span>` : ''}</th>`; });
-  html += '<th>Средний</th><th>Итоговая</th></tr></thead><tbody>';
-  state.students.forEach(st => {
-    html += `<tr><td class="name">${esc(st.name)}</td>`;
-    dates.forEach(d => { const val = state.grades[st.name + '||' + subject + '||' + d] || ''; const dot = hasNoteFor(st.name, subject, d) ? '<span class="note-dot"></span>' : ''; html += `<td><button type="button" class="grade-btn ${gradeClass(val)}" data-open-grade="grade" data-student="${escAttr(st.name)}" data-subject="${escAttr(subject)}" data-date="${d}" data-value="${escAttr(val)}">${val || '—'}${dot}</button></td>`; });
-    const fin = state.finals[st.name + '||' + subject + '||' + quarter] || '';
-    html += `<td class="avg">${averageFor(st.name, subject, quarter, dates)}</td><td><button type="button" class="grade-btn final ${gradeClass(fin)}" data-open-grade="final" data-student="${escAttr(st.name)}" data-subject="${escAttr(subject)}" data-date="${quarter}" data-value="${escAttr(fin)}">${fin || '—'}</button></td></tr>`;
-  });
-  html += '</tbody></table>'; wrap.innerHTML = html;
+  const wrap = document.getElementById('journalWrap'); if (!wrap) return;
+  const subjSel = document.getElementById('subjectSelect');
+  const quarter = document.getElementById('quarterSelect')?.value || '2';
+  const allowed = currentUser.admin ? state.subjects.map(s => s.name) : currentUser.subjects;
+  if (subjSel) {
+    const prev = subjSel.value;
+    subjSel.innerHTML = allowed.map(s => `<option value="${escAttr(s)}">${esc(s)}</option>`).join('') || '<option value="">— нет предметов —</option>';
+    if (allowed.includes(prev)) subjSel.value = prev;
+  }
+  const subject = subjSel ? subjSel.value : (allowed[0] || '');
+  if (!subject) { wrap.innerHTML = '<p class="empty">Нет предметов для журнала.</p>'; return; }
+  const dates = lessonDates(subject, quarter);
+  const students = state.students || [];
+  if (!students.length) { wrap.innerHTML = '<p class="empty">Нет учеников.</p>'; return; }
+  const head = `<tr><th>Ученик</th>${dates.map(d => {
+    const l = state.lessons[subject + '||' + d] || {};
+    return `<th title="${escAttr(l.topic || '')}">${esc(fmtDate(d))}${l.topic ? `<span class="topic-tag">${esc(l.topic)}</span>` : ''}<br><button type="button" class="date-del" data-remove-lesson="${escAttr(subject)}||${escAttr(d)}">✕</button></th>`;
+  }).join('')}<th>Ср.</th><th>Итог</th></tr>`;
+  const rows = students.map(st => {
+    const cells = dates.map(d => {
+      const key = st.name + '||' + subject + '||' + d;
+      const val = state.grades[key] || '';
+      const hasNote = Object.keys(state.notes || {}).some(k => { const n = state.notes[k]; return n.student === st.name && n.subject === subject && n.date === d; });
+      return `<td><button type="button" class="grade-btn ${gradeClass(val)}" data-grade="${escAttr(st.name)}||${escAttr(subject)}||${escAttr(d)}">${esc(val || '—')}</button>${hasNote ? '<span class="note-dot"></span>' : ''}</td>`;
+    }).join('');
+    const avg = averageFor(st.name, subject, quarter, dates);
+    const fkey = st.name + '||' + subject + '||' + quarter;
+    const fval = state.finals[fkey] || '';
+    return `<tr><td class="name">${esc(st.name)}</td>${cells}<td class="avg">${esc(avg)}</td><td><button type="button" class="grade-btn ${gradeClass(fval)}" data-final="${escAttr(fkey)}">${esc(fval || '—')}</button></td></tr>`;
+  }).join('');
+  wrap.innerHTML = `<table><thead>${head}</thead><tbody>${rows}</tbody></table>`;
+  const title = document.getElementById('summaryTitle');
+  if (title) title.textContent = `${subject} • ${quarter} четверть`;
+  const badges = document.getElementById('summaryBadges');
+  if (badges) {
+    const cnt = { '5':0, '4':0, '3':0, '2':0, 'Н':0 };
+    Object.keys(state.grades).forEach(k => { const p = k.split('||'); if (p[1] === subject && dates.includes(p[2])) { const v = state.grades[k]; if (cnt[v] !== undefined) cnt[v]++; } });
+    badges.innerHTML = ['5','4','3','2','Н'].map(v => `<span class="summary-badge ${gradeClass(v)}">${v}: ${cnt[v]}</span>`).join('');
+  }
 }
 
+/* ---------- ПОПАПЫ ОЦЕНОК ---------- */
+let popupTarget = null;
+function openGradePopup(target, title) {
+  popupTarget = target;
+  const ov = document.getElementById('gradePopupOverlay');
+  const t = document.getElementById('gradePopupTitle');
+  const g = document.getElementById('gradePopupGrid');
+  if (t) t.textContent = title || 'Оценка';
+  g.innerHTML = ['5','4','3','2','Н'].map(v => `<button type="button" class="p${v === 'Н' ? 'N' : v}" data-pick-grade="${v}">${v}</button>`).join('') + '<button type="button" class="pClear" data-pick-grade="">Очистить</button>';
+  ov.classList.remove('hidden');
+}
+function closeGradePopup() { document.getElementById('gradePopupOverlay')?.classList.add('hidden'); popupTarget = null; }
 function openAllGradesPopup() {
-  const subject = document.getElementById('subjectSelect').value; const quarter = document.getElementById('quarterSelect').value; const box = document.getElementById('allGradesContent');
-  if (!subject) box.innerHTML = '<p class="empty">Предмет не выбран.</p>';
-  else {
-    const dates = Object.keys(state.lessons).filter(k => k.split('||')[0] === subject && state.lessons[k].quarter === quarter).map(k => k.split('||')[1]).sort();
-    let rows = '';
-    state.students.forEach(st => {
-      const cells = dates.map(d => { const v = state.grades[st.name + '||' + subject + '||' + d]; return v ? `<span class="grade-badge ${v==='Н'?'gN':'g'+v}">${v}</span>` : '<span style="color:#cbd5e1">—</span>'; }).join(' ');
-      const fin = state.finals[st.name + '||' + subject + '||' + quarter];
-      rows += `<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--card-border)"><b style="flex:1">${esc(st.name)}</b><div style="flex:2;text-align:right">${cells}${fin ? ` <span class="grade-badge g${fin==='Н'?'N':fin}">Итог: ${fin}</span>` : ''}</div></div>`;
-    });
-    box.innerHTML = `<div style="margin-bottom:6px;color:var(--muted)">${esc(subject)} — ${quarter} четверть</div>` + (rows || '<p class="empty">Нет данных.</p>');
-  }
+  const box = document.getElementById('allGradesContent'); if (!box) return;
+  const items = Object.keys(state.grades || {}).map(k => { const p = k.split('||'); return { student:p[0], subject:p[1], date:p[2], val:state.grades[k] }; })
+    .sort((a,b) => (b.date||'').localeCompare(a.date||''));
+  box.innerHTML = items.length ? items.map(i => `<div class="student-list-item"><div><b>${esc(i.student)}</b> <span class="note-subject">${esc(i.subject)}</span> <span class="badge-login">${esc(fmtDate(i.date))}</span></div><span class="grade-badge ${gradeClass(i.val)}">${esc(i.val)}</span></div>`).join('') : '<p class="empty">Оценок нет.</p>';
   document.getElementById('allGradesOverlay').classList.remove('hidden');
 }
-function closeAllGradesPopup() { document.getElementById('allGradesOverlay').classList.add('hidden'); }
-document.getElementById('allGradesOverlay').addEventListener('click', e => { if (e.target.id === 'allGradesOverlay') closeAllGradesPopup(); });
+function closeAllGradesPopup() { document.getElementById('allGradesOverlay')?.classList.add('hidden'); }
 
-function renderNoteSubjectsPick() {
-  const sel = document.getElementById('noteSubject'); if (!sel) return;
-  const prev = sel.value; const subs = state.subjects.slice();
-  sel.innerHTML = subs.map(s => `<option value="${escAttr(s.name)}">${esc(s.name)}</option>`).join('') || '<option value="">— нет предметов —</option>';
-  if (subs.some(s => s.name === prev)) sel.value = prev;
-}
-function addNote() {
-  const student = document.getElementById('noteStudent').value;
-  const subject = document.getElementById('noteSubject').value;
-  const date = document.getElementById('noteDate').value || new Date().toISOString().slice(0,10);
-  const type = document.getElementById('noteType').value;
-  const text = document.getElementById('noteText').value.trim();
-  if (!student || !text) return alert('Выберите ученика и введите текст');
-  if (!subject) return alert('Выберите предмет (урок)');
-  if (!state.notes) state.notes = {};
-  const author = (currentUser && currentUser.name) ? currentUser.name : 'Учитель';
-  const key = student + '||' + date + '||' + Date.now();
-  state.notes[key] = { type, text, author, subject };
-  document.getElementById('noteText').value = '';
-  save(); renderNotes(); renderJournal();
-}
-function removeNote(key) { if (!confirm('Удалить заметку?')) return; delete state.notes[key]; save(); renderNotes(); renderJournal(); }
-function renderNotes() {
-  const box = document.getElementById('noteList'); if (!box) return;
-  const keys = Object.keys(state.notes || {}).sort((a,b) => b.split('||')[1].localeCompare(a.split('||')[1]));
-  if (!keys.length) { box.innerHTML = '<p class="empty">Заметок нет.</p>'; return; }
-  box.innerHTML = keys.map(k => {
-    const [student, date] = k.split('||'); const n = state.notes[k];
-    const cls = n.type === 'bad' ? 'bad' : n.type === 'good' ? 'good' : '';
-    const t = n.type === 'bad' ? 'Замечание' : n.type === 'good' ? 'Похвала' : 'Информация';
-    const author = n.author ? ' • Автор: ' + esc(n.author) : '';
-    const subj = n.subject ? `<span class="note-subject">${esc(n.subject)}</span>` : '';
-    return `<div class="note-item ${cls}"><div class="note-meta"><b>${esc(student)}</b> — ${fmtDate(date)} — ${t}${subj}${author}<button type="button" class="danger" style="float:right" data-remove-note="${escAttr(k)}">Удалить</button></div><div class="note-text">${esc(n.text)}</div></div>`;
-  }).join('');
-}
-
-function renderTeacher() {
-  renderTeacherList(); renderStudentList(); renderSubjectList(); renderJournal();
-  renderNoteSubjectsPick(); renderNotes(); renderSchedSubjectsPick(); renderSchedule();
-}
-
+/* ---------- УЧЕНИК ---------- */
 function renderStudent() {
-  const name = currentUser.name;
-  document.getElementById('studentTitle').textContent = name;
-  const box = document.getElementById('studentJournal'); const notesBox = document.getElementById('studentNotes');
+  const title = document.getElementById('studentTitle'); if (title) title.textContent = currentUser.name || '';
+  const notesBox = document.getElementById('studentNotes');
+  if (notesBox) notesBox.innerHTML = '<h2>🗒️ Заметки</h2>' + buildNotesHTML(currentUser.name);
+  const jbox = document.getElementById('studentJournal');
+  if (jbox) {
+    const p = getPrefs();
+    const subs = state.subjects.map(s => s.name);
+    let html = '<h2>📝 Мои оценки</h2>';
+    if (p.gradeView === 'date') {
+      const items = Object.keys(state.grades || {}).filter(k => k.startsWith(currentUser.name + '||')).map(k => { const q = k.split('||'); return { subject:q[1], date:q[2], val:state.grades[k] }; }).sort((a,b) => b.date.localeCompare(a.date));
+      html += items.length ? items.map(i => `<div class="student-list-item"><div><span class="note-subject">${esc(i.subject)}</span> <span class="badge-login">${esc(fmtDate(i.date))}</span></div><span class="grade-badge ${gradeClass(i.val)}">${esc(i.val)}</span></div>`).join('') : '<p class="empty">Оценок нет.</p>';
+    } else {
+      html += subs.map(sub => {
+        const items = Object.keys(state.grades || {}).filter(k => { const q = k.split('||'); return q[0] === currentUser.name && q[1] === sub; }).map(k => { const q = k.split('||'); return { date:q[2], val:state.grades[k] }; }).sort((a,b) => a.date.localeCompare(b.date));
+        if (p.hwOnly && !items.length) return '';
+        const avg = averageFor(currentUser.name, sub, null, items.map(i => i.date));
+        return `<div class="student-list-item"><div><b>${esc(sub)}</b> ${items.map(i => `<span class="grade-badge ${gradeClass(i.val)}">${esc(i.val)}</span>`).join(' ')}</div><span class="avg">${esc(avg)}</span></div>`;
+      }).join('') || '<p class="empty">Оценок нет.</p>';
+    }
+    jbox.innerHTML = html;
+  }
   renderStudentSchedule();
-  const nkeys = Object.keys(state.notes || {}).filter(k => k.startsWith(name + '||')).sort((a,b) => b.split('||')[1].localeCompare(a.split('||')[1]));
-  if (notesBox) {
-    if (!nkeys.length) notesBox.innerHTML = '<h2>🗒️ Заметки учителя</h2><p class="empty">Заметок нет.</p>';
-    else notesBox.innerHTML = '<h2>🗒️ Заметки учителя</h2>' + nkeys.map(k => {
-      const [, date] = k.split('||'); const n = state.notes[k];
-      const cls = n.type === 'bad' ? 'bad' : n.type === 'good' ? 'good' : '';
-      const t = n.type === 'bad' ? 'Замечание' : n.type === 'good' ? 'Похвала' : 'Информация';
-      const author = n.author ? ' • ' + esc(n.author) : '';
-      const subj = n.subject ? `<span class="note-subject">${esc(n.subject)}</span>` : '';
-      return `<div class="note-item ${cls}"><div class="note-meta"><b>${fmtDate(date)}</b> — ${t}${subj}${author}</div><div class="note-text">${esc(n.text)}</div></div>`;
-    }).join('');
-  }
-  if (!state.subjects.length) { box.innerHTML = '<p class="empty">Предметов нет.</p>'; return; }
-
-  const prefs = getPrefs();
-  const gradeView = prefs.gradeView || 'subject';
-  const hwOnly = !!prefs.hwOnly;
-
-  let html = '';
-  if (gradeView === 'date') {
-    // группировка по датам
-    const allDates = Object.keys(state.lessons).map(k => k.split('||')[1]);
-    const uniqDates = [...new Set(allDates)].sort();
-    uniqDates.forEach(d => {
-      const lessons = Object.keys(state.lessons).filter(k => k.split('||')[1] === d).map(k => ({ subject: k.split('||')[0], ...state.lessons[k] }));
-      const rows = lessons.filter(l => !hwOnly || (l.hw && l.hw.trim()));
-      if (!rows.length) return;
-      html += `<h3 style="margin:12px 0 6px;font-size:1rem">${fmtDate(d)}</h3>`;
-      html += '<div class="table-wrap"><table><thead><tr><th>Предмет</th><th>Оценка</th><th>Тема</th><th>ДЗ</th></tr></thead><tbody>';
-      rows.forEach(l => {
-        const g = state.grades[name + '||' + l.subject + '||' + d];
-        const hasNote = hasNoteFor(name, l.subject, d);
-        html += `<tr><td class="name">${esc(l.subject)}</td><td>`;
-        if (g === 'Н') html += '<span class="grade-badge gN">Н</span>';
-        else if (g) html += `<span class="grade-badge g${g}">${g}</span>`;
-        else html += '—';
-        html += `</td><td>${esc(l.topic || '')}${hasNote ? ' <span style="color:#ff8c00">●</span>' : ''}</td><td>${esc(l.hw || '')}</td></tr>`;
-      });
-      html += '</tbody></table></div>';
-    });
-  } else {
-    state.subjects.forEach(sub => {
-      const subject = sub.name;
-      const datesByQuarter = {};
-      Object.keys(state.lessons).forEach(k => {
-        const [s, d] = k.split('||'); if (s !== subject) return;
-        if (hwOnly && !(state.lessons[k].hw && state.lessons[k].hw.trim())) return;
-        const q = state.lessons[k].quarter || '2';
-        (datesByQuarter[q] = datesByQuarter[q] || []).push(d);
-      });
-      Object.keys(datesByQuarter).forEach(q => {
-        datesByQuarter[q].sort(); const dates = datesByQuarter[q];
-        html += `<h3 style="margin:12px 0 6px;font-size:1rem">${esc(subject)} — ${q} четверть</h3>`;
-        html += '<div class="table-wrap"><table><thead><tr><th>Дата</th><th>Оценка</th><th>Тема</th><th>ДЗ</th></tr></thead><tbody>';
-        dates.forEach(d => {
-          const g = state.grades[name + '||' + subject + '||' + d];
-          const lesson = state.lessons[subject + '||' + d] || {};
-          const hasNote = hasNoteFor(name, subject, d);
-          html += `<tr><td>${fmtDate(d)}${hasNote ? ' <span style="color:#ff8c00">●</span>' : ''}</td><td>`;
-          if (g === 'Н') html += '<span class="grade-badge gN">Н</span>';
-          else if (g) html += `<span class="grade-badge g${g}">${g}</span>`;
-          else html += '—';
-          html += `</td><td>${esc(lesson.topic || '')}</td><td>${esc(lesson.hw || '')}</td></tr>`;
-        });
-        html += '</tbody></table></div>';
-        const avg = averageFor(name, subject, q, dates);
-        html += `<p style="text-align:right;margin-top:4px">Средний: <b class="avg">${avg}</b></p>`;
-        const fin = state.finals[name + '||' + subject + '||' + q] || '';
-        if (fin) html += `<p style="text-align:right">Итоговая: <b class="final">${fin}</b></p>`;
-      });
-    });
-  }
-  box.innerHTML = html || '<p class="empty">Пока нет данных.</p>';
 }
 
-let popupCtx = null;
-function openGradePopup(kind, student, subject, date, currentVal) {
-  if (!currentUser || (!currentUser.admin && !currentUser.subjects.includes(subject))) return alert('Нет доступа');
-  popupCtx = { kind, student, subject, date };
-  document.getElementById('gradePopupTitle').textContent = (kind === 'final' ? 'Итоговая: ' : 'Оценка: ') + student + ' — ' + fmtDate(date);
-  document.getElementById('gradePopupGrid').innerHTML = `<button type="button" class="p5" data-pick="5">5</button><button type="button" class="p4" data-pick="4">4</button><button type="button" class="p3" data-pick="3">3</button><button type="button" class="p2" data-pick="2">2</button><button type="button" class="pN" data-pick="Н">Н</button><button type="button" class="pClear" data-pick="">Очистить</button>`;
-  document.getElementById('gradePopupOverlay').classList.remove('hidden');
+/* ---------- РЕНДЕР УЧИТЕЛЯ ---------- */
+function renderTeacher() {
+  if (!currentUser || currentUser.role !== 'teacher') return;
+  renderTeacherList();
+  renderSubjectList();
+  renderStudentList();
+  renderNotes();
+  renderSchedule();
+  renderJournal();
 }
-function closeGradePopup() { document.getElementById('gradePopupOverlay').classList.add('hidden'); popupCtx = null; }
-document.getElementById('gradePopupGrid').addEventListener('click', e => {
-  const btn = e.target.closest('[data-pick]'); if (!btn || !popupCtx) return;
-  const val = btn.dataset.pick;
-  if (popupCtx.kind === 'final') setFinal(popupCtx.student, popupCtx.subject, popupCtx.date, val);
-  else setGrade(popupCtx.student, popupCtx.subject, popupCtx.date, val);
-  closeGradePopup();
-});
-document.getElementById('gradePopupOverlay').addEventListener('click', e => { if (e.target.id === 'gradePopupOverlay') closeGradePopup(); });
-
-function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-function escAttr(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
-function fmtDate(d) { if (!d) return ''; const parts = d.split('-'); if (parts.length !== 3) return d; const [y,m,day] = parts; return `${day}.${m}.${y.slice(2)}`; }
-
+</script>
+<script>
+/* Делегирование событий */
 document.addEventListener('click', e => {
-  const rmTeacher = e.target.closest('[data-remove-teacher]'); if (rmTeacher) return removeTeacher(rmTeacher.dataset.removeTeacher);
-  const rmStudent = e.target.closest('[data-remove-student]'); if (rmStudent) return removeStudent(rmStudent.dataset.removeStudent);
-  const rmSubject = e.target.closest('[data-remove-subject]'); if (rmSubject) return removeSubject(rmSubject.dataset.removeSubject);
-  const rmLesson = e.target.closest('[data-remove-lesson]'); if (rmLesson) return removeLesson(rmLesson.dataset.lessonSubject, rmLesson.dataset.removeLesson);
-  const rmNote = e.target.closest('[data-remove-note]'); if (rmNote) return removeNote(rmNote.dataset.removeNote);
-  const rmSched = e.target.closest('[data-remove-sched]'); if (rmSched) return removeScheduleItem(rmSched.dataset.removeSched);
-  const gradeBtn = e.target.closest('[data-open-grade]'); if (gradeBtn) openGradePopup(gradeBtn.dataset.openGrade, gradeBtn.dataset.student, gradeBtn.dataset.subject, gradeBtn.dataset.date, gradeBtn.dataset.value);
+  const t = e.target.closest('[data-remove-teacher],[data-remove-student],[data-remove-subject],[data-remove-sched],[data-remove-note],[data-remove-lesson],[data-grade],[data-final],[data-pick-grade]');
+  if (!t) return;
+  if (t.dataset.removeTeacher) return removeTeacher(t.dataset.removeTeacher);
+  if (t.dataset.removeStudent) return removeStudent(t.dataset.removeStudent);
+  if (t.dataset.removeSubject) return removeSubject(t.dataset.removeSubject);
+  if (t.dataset.removeSched) return removeScheduleItem(t.dataset.removeSched);
+  if (t.dataset.removeNote) return removeNote(t.dataset.removeNote);
+  if (t.dataset.removeLesson) { const p = t.dataset.removeLesson.split('||'); return removeLesson(p[0], p[1]); }
+  if (t.dataset.grade) {
+    const p = t.dataset.grade.split('||');
+    return openGradePopup({ type:'grade', student:p[0], subject:p[1], date:p[2] }, `${p[0]} • ${p[1]} • ${fmtDate(p[2])}`);
+  }
+  if (t.dataset.final) {
+    const p = t.dataset.final.split('||');
+    return openGradePopup({ type:'final', student:p[0], subject:p[1], quarter:p[2] }, `Итоговая: ${p[0]} • ${p[1]} • ${p[2]} четв.`);
+  }
+  if (t.dataset.pickGrade !== undefined) {
+    if (!popupTarget) return;
+    const v = t.dataset.pickGrade;
+    if (popupTarget.type === 'grade') setGrade(popupTarget.student, popupTarget.subject, popupTarget.date, v);
+    else setFinal(popupTarget.student, popupTarget.subject, popupTarget.quarter, v);
+    closeGradePopup();
+  }
 });
-
-switchLoginTab('student');
+document.getElementById('gradePopupOverlay')?.addEventListener('click', e => { if (e.target.id === 'gradePopupOverlay') closeGradePopup(); });
+document.getElementById('allGradesOverlay')?.addEventListener('click', e => { if (e.target.id === 'allGradesOverlay') closeAllGradesPopup(); });
 </script>
 </body>
 </html>
