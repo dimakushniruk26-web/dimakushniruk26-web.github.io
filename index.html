@@ -155,6 +155,7 @@
 
   .grade-btn { min-width: 44px; height: 34px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--input-border); background: var(--input-bg); color: var(--text); font-weight: 700; font-size: .9rem; cursor: pointer; box-shadow: none; display: inline-flex; align-items: center; justify-content: center; position: relative; }
   .grade-btn.g5 { background: #d4f5dd; color: #1e7e34; border-color: #b6e6c4; } .grade-btn.g4 { background: #dbeafe; color: #1d4ed8; border-color: #bfdbfe; } .grade-btn.g3 { background: #fff3cd; color: #946c00; border-color: #ffe69c; } .grade-btn.g2 { background: #fde2e1; color: #b42318; border-color: #f8c4c2; } .grade-btn.gN { background: #e4e6eb; color: #65676b; border-color: #d0d2d6; }
+  .grade-btn.multi { font-size: .75rem; padding: 0 5px; }
   .note-dot { position: absolute; top: -5px; right: -5px; width: 12px; height: 12px; border-radius: 50%; background: #ff8c00; border: 2px solid #fff; pointer-events: none; z-index: 4; box-shadow: 0 0 0 1px rgba(0,0,0,.15); }
 
   .grade-popup-overlay { position: fixed; inset: 0; background: rgba(15,23,42,.35); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
@@ -757,9 +758,9 @@ let state = null, currentUser = null, saveTimer = null, savingCount = 0;
 let lastLoginAt = 0;
 
 /* Тайминги сессии */
-const STUDENT_TTL = 4 * 60 * 60 * 1000;   // ученик — 4 часа
-const TEACHER_TTL = 5 * 60 * 60 * 1000;   // учитель — 5 часов
-const SESSION_CHECK_INTERVAL = 5000;      // проверка каждые 5 секунд
+const STUDENT_TTL = 4 * 60 * 60 * 1000;
+const TEACHER_TTL = 5 * 60 * 60 * 1000;
+const SESSION_CHECK_INTERVAL = 5000;
 
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 function escAttr(s) { return esc(s).replace(/`/g, '&#96;'); }
@@ -1277,11 +1278,41 @@ function renderNotes() { const box = document.getElementById('noteList'); if (bo
 
 /* ---------- ОЦЕНКИ / ЖУРНАЛ ---------- */
 function normalizeGrade(v) { let s = String(v).trim(); if (!s) return ''; if (/^[2-5]$/.test(s)) return s; if (s === 'Н' || s === 'н' || s.toUpperCase() === 'N') return 'Н'; return null; }
+function parseGradeDayValue(val) {
+  if (!val) return [];
+  if (Array.isArray(val)) return val.filter(x => x !== null && x !== undefined && String(x).trim() !== '');
+  return String(val).split(/[-,]/).map(x => x.trim()).filter(Boolean);
+}
+function dayGradeDisplay(student, subject, date) {
+  const key = student + '||' + subject + '||' + date;
+  const raw = state.grades[key];
+  const arr = parseGradeDayValue(raw);
+  if (!arr.length) return { text: '—', cls: '' };
+  const uniq = Array.from(new Set(arr));
+  const text = uniq.join('-');
+  const last = uniq[uniq.length - 1];
+  const cls = (uniq.length > 1) ? 'multi ' + gradeClass(last) : gradeClass(last);
+  return { text, cls };
+}
 function setGrade(student, subject, date, value) {
   if (!currentUser || (!currentUser.admin && !currentUser.subjects.includes(subject))) return alert('Нет доступа');
-  const key = student + '||' + subject + '||' + date; const v = normalizeGrade(value);
+  const key = student + '||' + subject + '||' + date;
+  const v = normalizeGrade(value);
   if (v === null) return alert('Оценка 2, 3, 4, 5 или Н');
-  if (v === '') delete state.grades[key]; else state.grades[key] = v;
+  if (v === '') { delete state.grades[key]; }
+  else {
+    const cur = parseGradeDayValue(state.grades[key]);
+    if (v === 'Н') {
+      if (!cur.includes('Н')) cur.push('Н');
+    } else {
+      const onlyNums = cur.filter(x => x !== 'Н');
+      onlyNums.push(v);
+      cur.length = 0;
+      if (state.grades[key] && parseGradeDayValue(state.grades[key]).includes('Н')) cur.push('Н');
+      onlyNums.forEach(x => cur.push(x));
+    }
+    state.grades[key] = cur.length === 1 ? cur[0] : cur;
+  }
   save(); renderJournal();
 }
 function setFinal(student, subject, quarter, value) {
@@ -1301,10 +1332,14 @@ function lessonDates(subject, quarter) {
     .sort();
 }
 function averageFor(student, subject, quarter, dates) {
-  const vals = dates.map(d => state.grades[student + '||' + subject + '||' + d]).filter(v => v && /^[2-5]$/.test(v)).map(Number);
-  if (!vals.length) return '—';
+  const all = [];
+  dates.forEach(d => {
+    const raw = state.grades[student + '||' + subject + '||' + d];
+    parseGradeDayValue(raw).forEach(v => { if (/^[2-5]$/.test(v)) all.push(Number(v)); });
+  });
+  if (!all.length) return '—';
   const r = getPrefs().round || '2';
-  return (vals.reduce((a,b) => a + b, 0) / vals.length).toFixed(Number(r));
+  return (all.reduce((a,b) => a + b, 0) / all.length).toFixed(Number(r));
 }
 
 /* Несколько дат журнала */
@@ -1390,8 +1425,7 @@ function renderJournal() {
 
   const rows = students.map(st => {
     const cells = dates.map(d => {
-      const key = st.name + '||' + subject + '||' + d;
-      const val = state.grades[key] || '';
+      const disp = dayGradeDisplay(st.name, subject, d);
       const hasNote = Object.keys(state.notes || {}).some(k => {
         const n = state.notes[k];
         if (!n) return false;
@@ -1400,7 +1434,8 @@ function renderJournal() {
         const sameDate = normalizeDateKey(n.date) === normalizeDateKey(d);
         return sameStudent && sameSubject && sameDate;
       });
-      return `<td><button type="button" class="grade-btn ${gradeClass(val)}" data-grade="${escAttr(st.name)}||${escAttr(subject)}||${escAttr(d)}">${esc(val || '—')}${hasNote ? '<span class="note-dot"></span>' : ''}</button></td>`;
+      const btnClass = 'grade-btn ' + disp.cls + (disp.text !== '—' && disp.text.includes('-') ? ' multi' : '');
+      return `<td><button type="button" class="${btnClass}" data-grade="${escAttr(st.name)}||${escAttr(subject)}||${escAttr(d)}">${esc(disp.text)}${hasNote ? '<span class="note-dot"></span>' : ''}</button></td>`;
     }).join('');
 
     const qDates = lessonDates(subject, quarter);
@@ -1417,7 +1452,12 @@ function renderJournal() {
   const badges = document.getElementById('summaryBadges');
   if (badges) {
     const cnt = { '5':0, '4':0, '3':0, '2':0, 'Н':0 };
-    Object.keys(state.grades).forEach(k => { const p = k.split('||'); if (p[1] === subject && dates.includes(p[2])) { const v = state.grades[k]; if (cnt[v] !== undefined) cnt[v]++; } });
+    Object.keys(state.grades).forEach(k => {
+      const p = k.split('||');
+      if (p[1] === subject && dates.includes(p[2])) {
+        parseGradeDayValue(state.grades[k]).forEach(v => { if (cnt[v] !== undefined) cnt[v]++; });
+      }
+    });
     badges.innerHTML = ['5','4','3','2','Н'].map(v => `<span class="summary-badge ${gradeClass(v)}">${v}: ${cnt[v]}</span>`).join('');
   }
 }
@@ -1430,14 +1470,21 @@ function openGradePopup(target, title) {
   const t = document.getElementById('gradePopupTitle');
   const g = document.getElementById('gradePopupGrid');
   if (t) t.textContent = title || 'Оценка';
+  const cur = (target && target.type === 'grade') ? parseGradeDayValue(state.grades[target.student + '||' + target.subject + '||' + target.date]) : [];
+  const curText = cur.length ? ` (сейчас: ${cur.join('-')})` : '';
+  if (t) t.textContent = (title || 'Оценка') + curText;
   g.innerHTML = ['5','4','3','2','Н'].map(v => `<button type="button" class="p${v === 'Н' ? 'N' : v}" data-pick-grade="${v}">${v}</button>`).join('') + '<button type="button" class="pClear" data-pick-grade="">Очистить</button>';
   ov.classList.remove('hidden');
 }
 function closeGradePopup() { document.getElementById('gradePopupOverlay')?.classList.add('hidden'); popupTarget = null; }
 function openAllGradesPopup() {
   const box = document.getElementById('allGradesContent'); if (!box) return;
-  const items = Object.keys(state.grades || {}).map(k => { const p = k.split('||'); return { student:p[0], subject:p[1], date:p[2], val:state.grades[k] }; })
-    .sort((a,b) => (b.date||'').localeCompare(a.date||''));
+  const items = [];
+  Object.keys(state.grades || {}).forEach(k => {
+    const p = k.split('||');
+    parseGradeDayValue(state.grades[k]).forEach(v => items.push({ student:p[0], subject:p[1], date:p[2], val:v }));
+  });
+  items.sort((a,b) => (b.date||'').localeCompare(a.date||''));
   box.innerHTML = items.length ? items.map(i => `<div class="student-list-item"><div><b>${esc(i.student)}</b> <span class="note-subject">${esc(i.subject)}</span> <span class="badge-login">${esc(fmtDate(i.date))}</span></div><span class="grade-badge ${gradeClass(i.val)}">${esc(i.val)}</span></div>`).join('') : '<p class="empty">Оценок нет.</p>';
   document.getElementById('allGradesOverlay').classList.remove('hidden');
 }
@@ -1454,11 +1501,23 @@ function renderStudent() {
     const subs = state.subjects.map(s => s.name);
     let html = '<h2>📝 Мои оценки</h2>';
     if (p.gradeView === 'date') {
-      const items = Object.keys(state.grades || {}).filter(k => k.startsWith(currentUser.name + '||')).map(k => { const q = k.split('||'); return { subject:q[1], date:q[2], val:state.grades[k] }; }).sort((a,b) => b.date.localeCompare(a.date));
+      const items = [];
+      Object.keys(state.grades || {}).forEach(k => {
+        if (!k.startsWith(currentUser.name + '||')) return;
+        const q = k.split('||');
+        parseGradeDayValue(state.grades[k]).forEach(v => items.push({ subject:q[1], date:q[2], val:v }));
+      });
+      items.sort((a,b) => b.date.localeCompare(a.date));
       html += items.length ? items.map(i => `<div class="student-list-item"><div><span class="note-subject">${esc(i.subject)}</span> <span class="badge-login">${esc(fmtDate(i.date))}</span></div><span class="grade-badge ${gradeClass(i.val)}">${esc(i.val)}</span></div>`).join('') : '<p class="empty">Оценок нет.</p>';
     } else {
       html += subs.map(sub => {
-        const items = Object.keys(state.grades || {}).filter(k => { const q = k.split('||'); return q[0] === currentUser.name && q[1] === sub; }).map(k => { const q = k.split('||'); return { date:q[2], val:state.grades[k] }; }).sort((a,b) => a.date.localeCompare(b.date));
+        const items = [];
+        Object.keys(state.grades || {}).forEach(k => {
+          const q = k.split('||');
+          if (q[0] !== currentUser.name || q[1] !== sub) return;
+          parseGradeDayValue(state.grades[k]).forEach(v => items.push({ date:q[2], val:v }));
+        });
+        items.sort((a,b) => a.date.localeCompare(b.date));
         if (p.hwOnly && !items.length) return '';
         const avg = averageFor(currentUser.name, sub, null, items.map(i => i.date));
         return `<div class="student-list-item"><div><b>${esc(sub)}</b> ${items.map(i => `<span class="grade-badge ${gradeClass(i.val)}">${esc(i.val)}</span>`).join(' ')}</div><span class="avg">${esc(avg)}</span></div>`;
