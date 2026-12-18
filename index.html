@@ -1225,6 +1225,18 @@ function noteStudentName(n, key) {
   const fromKey = key ? String(key).split('||')[0] : '';
   return n.student || n.studentName || n.name || n.fio || fromKey || '';
 }
+function normalizeDateKey(v) {
+  if (!v) return '';
+  const s = String(v).trim();
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{2,4})$/);
+  if (m) {
+    let y = m[3].length === 2 ? '20' + m[3] : m[3];
+    return `${y}-${String(m[2]).padStart(2,'0')}-${String(m[1]).padStart(2,'0')}`;
+  }
+  return s;
+}
 function addNote() {
   const student = document.getElementById('noteStudent')?.value;
   const subject = document.getElementById('noteSubject')?.value || '';
@@ -1246,7 +1258,7 @@ function buildNotesHTML(filterStudent) {
   const keys = Object.keys(state.notes || {}).filter(k => {
     const n = state.notes[k];
     if (!n) return false;
-    if (filterStudent && noteStudentName(n, k) !== filterStudent) return false;
+    if (filterStudent && noteStudentName(n, k).trim().toLowerCase() !== filterStudent.trim().toLowerCase()) return false;
     return true;
   }).sort((a,b) => (state.notes[b].date || '').localeCompare(state.notes[a].date || '') || (state.notes[b].createdAt || 0) - (state.notes[a].createdAt || 0));
   if (!keys.length) return '<p class="empty">Заметок нет.</p>';
@@ -1380,7 +1392,14 @@ function renderJournal() {
     const cells = dates.map(d => {
       const key = st.name + '||' + subject + '||' + d;
       const val = state.grades[key] || '';
-      const hasNote = Object.keys(state.notes || {}).some(k => { const n = state.notes[k]; return noteStudentName(n, k) === st.name && n.subject === subject && n.date === d; });
+      const hasNote = Object.keys(state.notes || {}).some(k => {
+        const n = state.notes[k];
+        if (!n) return false;
+        const sameStudent = noteStudentName(n, k).trim().toLowerCase() === st.name.trim().toLowerCase();
+        const sameSubject = String(n.subject || '').trim().toLowerCase() === String(subject || '').trim().toLowerCase();
+        const sameDate = normalizeDateKey(n.date) === normalizeDateKey(d);
+        return sameStudent && sameSubject && sameDate;
+      });
       return `<td><button type="button" class="grade-btn ${gradeClass(val)}" data-grade="${escAttr(st.name)}||${escAttr(subject)}||${escAttr(d)}">${esc(val || '—')}</button>${hasNote ? '<span class="note-dot"></span>' : ''}</td>`;
     }).join('');
 
