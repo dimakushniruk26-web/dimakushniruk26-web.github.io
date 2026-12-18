@@ -12,6 +12,9 @@
     --input-bg: #fff; --input-border: #cdd7e3;
     --th-bg: #eaf1fd; --sticky-bg: #f5f9ff; --hover-bg: #f4f8ff;
     --nav-bg: rgba(255,255,255,.97); --nav-active: #f2b705; --nav-inactive: #94a3b8;
+
+    /* ФОН ЭКРАНА ВХОДА: замените эту строку на свою картинку (url или data-url) */
+    --login-bg: linear-gradient(135deg, #0d4cd3 0%, #2b8cff 50%, #6a5cff 100%);
   }
   body.dark {
     --bg1: #0b1220; --bg2: #0f172a; --bg3: #111c33;
@@ -78,7 +81,7 @@
   .ny-snow i:nth-child(20) { left: 97%; font-size: 12px; animation-duration: 22s; animation-delay: 9s; }
   @keyframes nyFall { 0% { transform: translate3d(0, -20px, 0) rotate(0deg); } 100% { transform: translate3d(25px, 105vh, 0) rotate(360deg); } }
 
-  .welcome-overlay { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #0d4cd3 0%, #2b8cff 50%, #6a5cff 100%); color: #fff; text-align: center; opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility .45s ease; }
+  .welcome-overlay { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center; background: var(--login-bg) center/cover no-repeat, linear-gradient(135deg, #0d4cd3 0%, #2b8cff 50%, #6a5cff 100%); color: #fff; text-align: center; opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility .45s ease; }
   .welcome-overlay.show { opacity: 1; visibility: visible; }
   .welcome-box { padding: 24px 34px; transform: scale(.85); transition: transform .55s cubic-bezier(.2,.9,.3,1.2); display: flex; flex-direction: column; align-items: center; position: relative; }
   .welcome-overlay.show .welcome-box { transform: scale(1); }
@@ -163,7 +166,6 @@
   .grade-popup-grid button { padding: 14px 0; font-size: 1.1rem; font-weight: 700; border-radius: 10px; box-shadow: none; }
   .grade-popup-grid .p5 { background: #d4f5dd; color: #1e7e34; } .grade-popup-grid .p4 { background: #dbeafe; color: #1d4ed8; } .grade-popup-grid .p3 { background: #fff3cd; color: #946c00; } .grade-popup-grid .p2 { background: #fde2e1; color: #b42318; } .grade-popup-grid .pN { background: #e4e6eb; color: #65676b; } .grade-popup-grid .pClear { background: #f1f5f9; color: #64748b; }
 
-  /* ЗАМЕТКИ */
   .note-item { border-left: 4px solid #0d4cd3; background: var(--hover-bg); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; font-size: .9rem; color: var(--text); }
   .note-item.bad { border-left-color: #b42318; background: #fdeceb; color: #7a1a12; }
   .note-item.good { border-left-color: #1e7e34; background: #eaf7ec; color: #14532d; }
@@ -270,12 +272,12 @@
   .tab-page { display: none; }
   .tab-page.active { display: block; }
 
-  /* ФОН ЭКРАНА ВХОДА */
+  /* ФОН ЭКРАНА ВХОДА (одна реализация) */
   #loginScreen {
     position: fixed;
     inset: 0;
     z-index: 400;
-    background: url('login-bg.jpg') center/cover no-repeat;
+    background: var(--login-bg) center/cover no-repeat, linear-gradient(135deg, #0d4cd3 0%, #2b8cff 50%, #6a5cff 100%);
     padding: 24px 16px 40px;
     overflow-y: auto;
     display: block;
