@@ -1339,8 +1339,7 @@ function averageFor(student, subject, quarter, dates) {
   return (all.reduce((a,b) => a + b, 0) / all.length).toFixed(Number(r));
 }
 
-/* Одна выбранная дата журнала (не копим) */
-const JOURNAL_DATE_KEY = 'gradebook_journal_date';
+/* Одна выбранная дата журнала */
 function selectedJournalDate() {
   const inp = document.getElementById('journalDate');
   if (inp && inp.value) return inp.value;
@@ -1354,6 +1353,23 @@ function setJournalDateToday() {
 function ensureJournalDatesInitial() {
   const inp = document.getElementById('journalDate');
   if (inp && !inp.value) inp.value = todayISO();
+}
+
+/* Проверка, есть ли заметка по ученику на дату */
+function hasNoteForDay(studentName, subject, date) {
+  const targetStudent = String(studentName || '').trim().toLowerCase();
+  const targetDate = normalizeDateKey(date);
+  return Object.keys(state.notes || {}).some(k => {
+    const n = state.notes[k];
+    if (!n) return false;
+    const st = noteStudentName(n, k).trim().toLowerCase();
+    if (st !== targetStudent) return false;
+    const nd = normalizeDateKey(n.date);
+    if (nd !== targetDate) return false;
+    const ns = String(n.subject || '').trim().toLowerCase();
+    if (!ns) return true; // заметка без предмета — показываем для любого предмета
+    return ns === String(subject || '').trim().toLowerCase();
+  });
 }
 
 function renderJournal() {
@@ -1381,14 +1397,7 @@ function renderJournal() {
 
   const rows = students.map(st => {
     const disp = dayGradeDisplay(st.name, subject, date);
-    const hasNote = Object.keys(state.notes || {}).some(k => {
-      const n = state.notes[k];
-      if (!n) return false;
-      const sameStudent = noteStudentName(n, k).trim().toLowerCase() === st.name.trim().toLowerCase();
-      const sameSubject = !n.subject || String(n.subject).trim().toLowerCase() === String(subject || '').trim().toLowerCase();
-      const sameDate = normalizeDateKey(n.date) === normalizeDateKey(date);
-      return sameStudent && sameSubject && sameDate;
-    });
+    const hasNote = hasNoteForDay(st.name, subject, date);
     const btnClass = 'grade-btn ' + disp.cls;
     const cell = `<td><button type="button" class="${btnClass}" data-grade="${escAttr(st.name)}||${escAttr(subject)}||${escAttr(date)}">${esc(disp.text)}${hasNote ? '<span class="note-dot"></span>' : ''}</button></td>`;
     const qDates = lessonDates(subject, quarter);
