@@ -13,7 +13,7 @@
     --th-bg: #eaf1fd; --sticky-bg: #f5f9ff; --hover-bg: #f4f8ff;
     --nav-bg: rgba(255,255,255,.97); --nav-active: #f2b705; --nav-inactive: #94a3b8;
 
-        /* ФОН ЭКРАНА ВХОДА: замените эту строку на свою картинку (url или data-url) */
+    /* ФОН ЭКРАНА ВХОДА */
     --login-bg: url("login-bg.jpg");
   }
   body.dark {
@@ -272,7 +272,7 @@
   .tab-page { display: none; }
   .tab-page.active { display: block; }
 
-  /* ФОН ЭКРАНА ВХОДА (одна реализация) */
+  /* ФОН ЭКРАНА ВХОДА */
   #loginScreen {
     position: fixed;
     inset: 0;
@@ -759,6 +759,11 @@ const DEFAULT_SCHEDULE = {
 let state = null, currentUser = null, saveTimer = null, savingCount = 0;
 let lastLoginAt = 0;
 
+/* Тайминги сессии */
+const STUDENT_TTL = 15 * 1000;          // ученик — 15 секунд
+const TEACHER_TTL = 45 * 60 * 1000;     // учитель — 45 минут
+const SESSION_CHECK_INTERVAL = 5000;    // проверка каждые 5 секунд
+
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 function escAttr(s) { return esc(s).replace(/`/g, '&#96;'); }
 
@@ -832,13 +837,14 @@ function initTheme() {
 
 /* СЕССИЯ */
 const SESSION_KEY = 'gradebook_session';
-const SESSION_TTL = 2 * 60 * 60 * 1000;
+function ttlForRole(role) { return role === 'student' ? STUDENT_TTL : TEACHER_TTL; }
 function saveSession(user) { try { localStorage.setItem(SESSION_KEY, JSON.stringify({ user, loginAt: Date.now() })); } catch(e) {} }
 function loadSession() {
   try {
     const raw = localStorage.getItem(SESSION_KEY); if (!raw) return null;
     const data = JSON.parse(raw); if (!data || !data.user || !data.loginAt) return null;
-    if (Date.now() - data.loginAt > SESSION_TTL) { localStorage.removeItem(SESSION_KEY); return null; }
+    const ttl = ttlForRole(data.user.role);
+    if (Date.now() - data.loginAt > ttl) { localStorage.removeItem(SESSION_KEY); return null; }
     lastLoginAt = data.loginAt;
     return data.user;
   } catch(e) { return null; }
@@ -878,15 +884,16 @@ function openSettings() { switchTab('settings'); }
 
 setInterval(() => {
   if (!currentUser) return;
-  if (Date.now() - lastLoginAt > SESSION_TTL) {
-    currentUser = null; closeGradePopup(); closeAllGradesPopup();
+  const ttl = ttlForRole(currentUser.role);
+  if (Date.now() - lastLoginAt > ttl) {
+    currentUser = null; closeGradePopup(); closeAllGradesPopup(); clearSession();
     document.getElementById('appScreen').classList.add('hidden');
     document.getElementById('loginScreen').classList.remove('hidden');
     document.body.classList.add('login-mode');
     document.getElementById('bottomNav').classList.add('hidden');
     alert('Сессия истекла. Войдите снова.');
   }
-}, 30000);
+}, SESSION_CHECK_INTERVAL);
 
 function showWelcome(fio, cb) {
   const overlay = document.getElementById('welcomeOverlay');
