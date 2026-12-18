@@ -492,7 +492,7 @@
   body.dark .sched-item .sched-del { background: #3a1c1c; color: #ff8b81; }
   .sched-empty { color: var(--muted); font-size: .85rem; font-style: italic; padding: 6px 2px; }
 
-  /* ===== НИЖНЯЯ ПАНЕЛЬ НАВИГАЦИИ ===== */
+  /* НИЖНЯЯ НАВИГАЦИЯ */
   .bottom-nav {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 500;
     background: var(--nav-bg);
@@ -704,7 +704,6 @@
   </div>
 
   <div id="teacherPanel">
-    <!-- Лента (главная) -->
     <div class="tab-page active" data-page="feed">
       <div class="card hidden" id="teachersCard">
         <div class="collapsible-head" data-collapse="teachersCardBody">
@@ -782,7 +781,6 @@
       </div>
     </div>
 
-    <!-- Расписание -->
     <div class="tab-page" data-page="schedule">
       <div class="card">
         <div class="collapsible-head" data-collapse="scheduleCardBody">
@@ -819,7 +817,6 @@
       </div>
     </div>
 
-    <!-- Задания (заглушка) -->
     <div class="tab-page" data-page="tasks">
       <div class="card">
         <h2>📚 Задания</h2>
@@ -827,7 +824,6 @@
       </div>
     </div>
 
-    <!-- Оценки -->
     <div class="tab-page" data-page="grades">
       <div class="card">
         <div class="journal-head">
@@ -856,7 +852,6 @@
       </div>
     </div>
 
-    <!-- Профиль -->
     <div class="tab-page" data-page="profile">
       <div class="card">
         <h2>👤 Профиль</h2>
@@ -873,6 +868,7 @@
     <div class="tab-page active" data-page="feed">
       <h1>Мой дневник</h1>
       <p class="subtitle" id="studentTitle"></p>
+      <div class="card" id="studentNotes"></div>
     </div>
     <div class="tab-page" data-page="schedule">
       <div class="card" id="studentSchedule"></div>
@@ -969,7 +965,7 @@ const DEFAULT_SCHEDULE = {
   v1: { day: '2', num: '1', subject: 'География', time: '08:00–08:40', room: '301' },
   v2: { day: '2', num: '2', subject: 'Алгебра', time: '08:50–09:30', room: '303' },
   v3: { day: '2', num: '3', subject: 'Русский язык', time: '09:50–10:30', room: '210' },
-  v4: { day: '2', num: '4', subject: 'Литература', time: '10:50–11:30', room:210' },
+  v4: { day: '2', num: '4', subject: 'Литература', time: '10:50–11:30', room: '210' },
   v5: { day: '2', num: '5', subject: 'Геометрия', time: '11:50–12:30', room: '303' },
   v6: { day: '2', num: '6', subject: 'Музыка', time: '12:40–13:20', room: '310' },
   s1: { day: '3', num: '1', subject: 'Русский язык', time: '08:00–08:40', room: '210' },
@@ -1091,7 +1087,6 @@ function switchTab(tab) {
   panel.querySelectorAll('.tab-page').forEach(page => {
     page.classList.toggle('active', page.dataset.page === tab);
   });
-  // при переходе на оценки — перерисовать
   if (tab === 'grades' && currentUser && currentUser.role === 'teacher') renderJournal();
   if (tab === 'schedule') {
     if (currentUser && currentUser.role === 'teacher') { renderSchedule(); }
@@ -1331,7 +1326,6 @@ function showApp() {
   document.getElementById('changeCredsBtn').style.display = isTeacher ? 'inline-block' : 'none';
   document.getElementById('bottomNav').classList.remove('hidden');
 
-  // Имя пользователя в профиле/навигации
   const name = currentUser.name || currentUser.login || '';
   const firstName = String(name).split(' ')[0] || 'Профиль';
   const navName = document.getElementById('navUserName');
