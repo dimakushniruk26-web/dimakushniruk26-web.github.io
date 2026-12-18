@@ -163,16 +163,16 @@
   .grade-popup-grid button { padding: 14px 0; font-size: 1.1rem; font-weight: 700; border-radius: 10px; box-shadow: none; }
   .grade-popup-grid .p5 { background: #d4f5dd; color: #1e7e34; } .grade-popup-grid .p4 { background: #dbeafe; color: #1d4ed8; } .grade-popup-grid .p3 { background: #fff3cd; color: #946c00; } .grade-popup-grid .p2 { background: #fde2e1; color: #b42318; } .grade-popup-grid .pN { background: #e4e6eb; color: #65676b; } .grade-popup-grid .pClear { background: #f1f5f9; color: #64748b; }
 
-  /* ЗАМЕТКИ — исправленные цвета */
+  /* ЗАМЕТКИ — контрастные цвета */
   .note-item { border-left: 4px solid #0d4cd3; background: var(--hover-bg); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; font-size: .9rem; color: var(--text); }
   .note-item.bad { border-left-color: #b42318; background: #fdeceb; color: #7a1a12; }
   .note-item.good { border-left-color: #1e7e34; background: #eaf7ec; color: #14532d; }
   .note-item.info { border-left-color: #0d4cd3; background: #eef4ff; color: #1e3a8a; }
   .note-meta { font-size: .78rem; color: #475569; margin-bottom: 4px; }
-  .note-text { color: #7a1a12; white-space: pre-wrap; font-size: .92rem; font-weight: 500; }
+  .note-text { white-space: pre-wrap; font-size: .92rem; font-weight: 500; color: inherit; }
+  .note-item.bad .note-text { color: #7a1a12; }
   .note-item.good .note-text { color: #14532d; }
   .note-item.info .note-text { color: #1e3a8a; }
-  .note-item .note-text { color: inherit; }
   .note-subject { display: inline-block; background: var(--th-bg); color: #0d4cd3; padding: 1px 7px; border-radius: 6px; font-weight: 600; font-size: .75rem; margin-left: 6px; }
 
   body.dark .note-item { background: #16223a; color: #e2e8f0; }
@@ -180,7 +180,9 @@
   body.dark .note-item.good { background: #173b22; color: #c9f5d6; }
   body.dark .note-item.info { background: #1a2742; color: #cfe0ff; }
   body.dark .note-meta { color: #cbd5e1; }
-  body.dark .note-text { color: inherit; }
+  body.dark .note-item.bad .note-text { color: #ffd2cc; }
+  body.dark .note-item.good .note-text { color: #c9f5d6; }
+  body.dark .note-item.info .note-text { color: #cfe0ff; }
   body.dark .note-subject { background: #23365a; color: #9dc4ff; }
 
   .journal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
@@ -207,7 +209,6 @@
   .sched-item .sched-del { background: #fde8e8; color: #b42318; border: none; border-radius: 6px; padding: 4px 9px; font-size: .75rem; cursor: pointer; box-shadow: none; }
   .sched-empty { color: var(--muted); font-size: .85rem; font-style: italic; padding: 6px 2px; }
 
-  /* ПРОФИЛЬ */
   .profile-card { background: #111827; color: #fff; border-radius: 22px; padding: 24px 18px 18px; display: flex; flex-direction: column; align-items: center; gap: 8px; position: relative; overflow: hidden; margin-bottom: 16px; }
   .profile-avatar { width: 92px; height: 92px; border-radius: 50%; border: 3px solid #2b8cff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 2rem; color: #fff; background: #1f2937; }
   .profile-name { font-size: 1.35rem; font-weight: 800; }
@@ -226,7 +227,6 @@
   body:not(.dark) .profile-item .arrow { color: #64748b; }
   body:not(.dark) .profile-class { color: #0d4cd3; }
 
-  /* НАСТРОЙКИ */
   .settings-card { background: #1f2937; color: #fff; border-radius: 18px; padding: 16px; margin-bottom: 16px; border: 1px solid #334155; }
   body:not(.dark) .settings-card { background: #fff; color: #0f172a; border-color: #e2e8f0; }
   .settings-card h2 { font-size: 1rem; margin-bottom: 12px; }
@@ -463,7 +463,8 @@
             <h2>📝 Журнал оценок</h2>
             <div class="row" style="margin-bottom:0">
               <div style="min-width:160px"><label>Предмет</label><select id="subjectSelect" onchange="renderJournal()" style="width:100%"></select></div>
-              <div style="min-width:130px"><label>Четверть</label>
+              <div style="min-width:150px"><label>Дата</label><input id="journalDate" type="date" onchange="renderJournal()" style="width:100%"></div>
+              <div style="min-width:130px"><label>Четверть (итог/средний)</label>
                 <select id="quarterSelect" onchange="renderJournal()" style="width:100%">
                   <option value="1">1 четверть</option><option value="2" selected>2 четверть</option><option value="3">3 четверть</option><option value="4">4 четверть</option>
                 </select>
@@ -740,7 +741,7 @@ function setPref(key, val) {
   try { localStorage.setItem(prefsStorageKey(), JSON.stringify(p)); } catch(e) {}
   applyPrefsUI();
   if (currentUser && currentUser.role === 'student') renderStudent();
-  if (currentUser && currentUser.role === 'teacher') { renderJournal(); }
+  if (currentUser && currentUser.role === 'teacher') renderJournal();
 }
 function setRadioPair(ids, activeId) {
   ids.forEach(id => {
@@ -836,7 +837,11 @@ function switchTab(tab) {
   const panel = currentUser && currentUser.role === 'teacher' ? document.getElementById('teacherPanel') : document.getElementById('studentPanel');
   if (!panel) return;
   panel.querySelectorAll('.tab-page').forEach(page => page.classList.toggle('active', page.dataset.page === tab));
-  if (tab === 'grades' && currentUser && currentUser.role === 'teacher') renderJournal();
+  if (tab === 'grades' && currentUser && currentUser.role === 'teacher') {
+    const jd = document.getElementById('journalDate');
+    if (jd && !jd.value) jd.value = todayISO();
+    renderJournal();
+  }
   if (tab === 'schedule') { if (currentUser && currentUser.role === 'teacher') renderSchedule(); if (currentUser && currentUser.role === 'student') renderStudentSchedule(); }
   if (tab === 'settings') applyPrefsUI();
 }
@@ -1013,6 +1018,8 @@ function showApp() {
       subjWrap.innerHTML = `<label>Предмет</label><input id="subjectName" placeholder="Алгебра" style="width:100%">`;
       document.getElementById('subjectList').style.display = '';
     }
+    const jd = document.getElementById('journalDate');
+    if (jd && !jd.value) jd.value = todayISO();
     renderTeacher();
   } else {
     document.getElementById('whoAmI').textContent = '🎓 ' + currentUser.name;
@@ -1236,6 +1243,10 @@ function lessonDates(subject, quarter) {
     .map(k => k.split('||')[1])
     .sort();
 }
+function journalDates() {
+  const jd = document.getElementById('journalDate');
+  return [jd && jd.value ? jd.value : todayISO()];
+}
 function averageFor(student, subject, quarter, dates) {
   const vals = dates.map(d => state.grades[student + '||' + subject + '||' + d]).filter(v => v && /^[2-5]$/.test(v)).map(Number);
   if (!vals.length) return '—';
@@ -1254,13 +1265,16 @@ function renderJournal() {
   }
   const subject = subjSel ? subjSel.value : (allowed[0] || '');
   if (!subject) { wrap.innerHTML = '<p class="empty">Нет предметов для журнала.</p>'; return; }
-  const dates = lessonDates(subject, quarter);
+
+  const dates = journalDates(); // только сегодня / выбранная дата
   const students = state.students || [];
   if (!students.length) { wrap.innerHTML = '<p class="empty">Нет учеников.</p>'; return; }
+
   const head = `<tr><th>Ученик</th>${dates.map(d => {
     const l = state.lessons[subject + '||' + d] || {};
     return `<th title="${escAttr(l.topic || '')}">${esc(fmtDate(d))}${l.topic ? `<span class="topic-tag">${esc(l.topic)}</span>` : ''}<br><button type="button" class="date-del" data-remove-lesson="${escAttr(subject)}||${escAttr(d)}">✕</button></th>`;
   }).join('')}<th>Ср.</th><th>Итог</th></tr>`;
+
   const rows = students.map(st => {
     const cells = dates.map(d => {
       const key = st.name + '||' + subject + '||' + d;
@@ -1268,14 +1282,18 @@ function renderJournal() {
       const hasNote = Object.keys(state.notes || {}).some(k => { const n = state.notes[k]; return n.student === st.name && n.subject === subject && n.date === d; });
       return `<td><button type="button" class="grade-btn ${gradeClass(val)}" data-grade="${escAttr(st.name)}||${escAttr(subject)}||${escAttr(d)}">${esc(val || '—')}</button>${hasNote ? '<span class="note-dot"></span>' : ''}</td>`;
     }).join('');
-    const avg = averageFor(st.name, subject, quarter, dates);
+
+    const qDates = lessonDates(subject, quarter);
+    const avg = averageFor(st.name, subject, quarter, qDates);
     const fkey = st.name + '||' + subject + '||' + quarter;
     const fval = state.finals[fkey] || '';
     return `<tr><td class="name">${esc(st.name)}</td>${cells}<td class="avg">${esc(avg)}</td><td><button type="button" class="grade-btn ${gradeClass(fval)}" data-final="${escAttr(fkey)}">${esc(fval || '—')}</button></td></tr>`;
   }).join('');
+
   wrap.innerHTML = `<table><thead>${head}</thead><tbody>${rows}</tbody></table>`;
+
   const title = document.getElementById('summaryTitle');
-  if (title) title.textContent = `${subject} • ${quarter} четверть`;
+  if (title) title.textContent = `${subject} • ${dates[0] === todayISO() ? 'сегодня' : fmtDate(dates[0])}`;
   const badges = document.getElementById('summaryBadges');
   if (badges) {
     const cnt = { '5':0, '4':0, '3':0, '2':0, 'Н':0 };
@@ -1371,6 +1389,6 @@ document.addEventListener('click', e => {
 });
 document.getElementById('gradePopupOverlay')?.addEventListener('click', e => { if (e.target.id === 'gradePopupOverlay') closeGradePopup(); });
 document.getElementById('allGradesOverlay')?.addEventListener('click', e => { if (e.target.id === 'allGradesOverlay') closeAllGradesPopup(); });
-</script>
+  </script>
 </body>
 </html>
