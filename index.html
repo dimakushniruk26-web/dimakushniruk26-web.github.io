@@ -221,11 +221,7 @@
   }
   .theme-toggle:hover { background: var(--hover-bg); }
   .theme-toggle:active { transform: scale(.95); }
-
-  /* Кнопка темы на экране входа */
-  .login-theme-toggle {
-    position: fixed; top: 44px; right: 16px; z-index: 200;
-  }
+  .login-theme-toggle { position: fixed; top: 44px; right: 16px; z-index: 200; }
 
   h1 { font-size: 1.55rem; text-align: center; margin-bottom: 4px; color: var(--text); }
   .subtitle { text-align: center; color: var(--muted); margin-bottom: 20px; font-size: .95rem; }
@@ -575,7 +571,6 @@
   <i>❄</i><i>❄</i><i>❄</i><i>❄</i><i>❄</i>
 </div>
 
-<!-- Кнопка темы на экране входа -->
 <button type="button" class="theme-toggle login-theme-toggle" id="loginThemeToggle" title="Сменить тему">🌙</button>
 
 <div class="header">
@@ -835,12 +830,54 @@ const ADMIN_LOGIN = 'Administrator991';
 const ADMIN_PASS = 'Admin2026!';
 const DAY_NAMES = { '1':'Понедельник', '2':'Вторник', '3':'Среда', '4':'Четверг', '5':'Пятница' };
 
+/* ===== ЗАПОЛНЕННОЕ РАСПИСАНИЕ ПО СКРИНШОТАМ ===== */
+const DEFAULT_SCHEDULE = {
+  // Понедельник
+  p1: { day: '1', num: '1', subject: 'Разговор о важном', time: '08:00–08:40', room: '210' },
+  p2: { day: '1', num: '2', subject: 'Русский язык', time: '08:50–09:30', room: '210' },
+  p3: { day: '1', num: '3', subject: 'Информатика', time: '09:50–10:30', room: '311' },
+  p4: { day: '1', num: '4', subject: 'История', time: '10:50–11:30', room: '213' },
+  p5: { day: '1', num: '5', subject: 'Физкультура', time: '11:50–12:30', room: '' },
+  p6: { day: '1', num: '6', subject: 'ТВиС', time: '12:40–13:20', room: '303' },
+  // Вторник
+  v1: { day: '2', num: '1', subject: 'География', time: '08:00–08:40', room: '301' },
+  v2: { day: '2', num: '2', subject: 'Алгебра', time: '08:50–09:30', room: '303' },
+  v3: { day: '2', num: '3', subject: 'Русский язык', time: '09:50–10:30', room: '210' },
+  v4: { day: '2', num: '4', subject: 'Литература', time: '10:50–11:30', room: '210' },
+  v5: { day: '2', num: '5', subject: 'Геометрия', time: '11:50–12:30', room: '303' },
+  v6: { day: '2', num: '6', subject: 'Музыка', time: '12:40–13:20', room: '310' },
+  // Среда
+  s1: { day: '3', num: '1', subject: 'Русский язык', time: '08:00–08:40', room: '210' },
+  s2: { day: '3', num: '2', subject: 'Информатика', time: '08:50–09:30', room: '311' },
+  s3: { day: '3', num: '3', subject: 'Биология', time: '09:50–10:30', room: '315' },
+  s4: { day: '3', num: '4', subject: 'Английский язык', time: '10:50–11:30', room: '209' },
+  s5: { day: '3', num: '5', subject: 'Физика', time: '11:50–12:30', room: '309' },
+  s6: { day: '3', num: '6', subject: 'История', time: '12:40–13:20', room: '213' },
+  s7: { day: '3', num: '7', subject: 'Алгебра', time: '13:30–14:10', room: '303' },
+  // Четверг
+  ch1: { day: '4', num: '1', subject: 'Русский язык', time: '08:00–08:40', room: '210' },
+  ch2: { day: '4', num: '2', subject: 'Геометрия', time: '08:50–09:30', room: '303' },
+  ch3: { day: '4', num: '3', subject: 'Литература', time: '09:50–10:30', room: '210' },
+  ch4: { day: '4', num: '4', subject: 'Физкультура', time: '10:50–11:30', room: '' },
+  ch5: { day: '4', num: '5', subject: 'Химия', time: '11:50–12:30', room: '314' },
+  ch6: { day: '4', num: '6', subject: 'Труд (технология)', time: '12:40–13:20', room: '112' },
+  ch7: { day: '4', num: '7', subject: 'Английский язык', time: '13:30–14:10', room: '313' },
+  // Пятница
+  pt1: { day: '5', num: '1', subject: 'ОБЗР', time: '08:00–08:40', room: '111а' },
+  pt2: { day: '5', num: '2', subject: 'Алгебра', time: '08:50–09:30', room: '303' },
+  pt3: { day: '5', num: '3', subject: 'География', time: '09:50–10:30', room: '301' },
+  pt4: { day: '5', num: '4', subject: 'История', time: '10:50–11:30', room: '213' },
+  pt5: { day: '5', num: '5', subject: 'Химия', time: '11:50–12:30', room: '314' },
+  pt6: { day: '5', num: '6', subject: 'Биология', time: '12:40–13:20', room: '315' },
+  pt7: { day: '5', num: '7', subject: 'Физика', time: '13:30–14:10', room: '309' }
+};
+
 let state = null;
 let currentUser = null;
 let saveTimer = null;
 let isSaving = false;
 
-/* ---------- ТЕМА (СВЕТЛАЯ / ТЁМНАЯ) ---------- */
+/* ---------- ТЕМА ---------- */
 const THEME_KEY = 'gradebook_theme';
 function updateThemeButtons(isDark) {
   ['themeToggle', 'loginThemeToggle'].forEach(id => {
@@ -959,6 +996,11 @@ stateRef.once('value').then(snap => {
     stateRef.set(state);
   }
   normalize();
+  // Автозаполнение расписания, если оно пустое
+  if (!state.schedule || !Object.keys(state.schedule).length) {
+    state.schedule = JSON.parse(JSON.stringify(DEFAULT_SCHEDULE));
+    save();
+  }
   initCollapsibles();
   document.getElementById('loadingScreen').classList.add('hidden');
   renderTeacherSubjectsPick();
