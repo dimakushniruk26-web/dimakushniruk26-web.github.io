@@ -155,7 +155,7 @@
 
   .grade-btn { min-width: 44px; height: 34px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--input-border); background: var(--input-bg); color: var(--text); font-weight: 700; font-size: .9rem; cursor: pointer; box-shadow: none; display: inline-flex; align-items: center; justify-content: center; position: relative; }
   .grade-btn.g5 { background: #d4f5dd; color: #1e7e34; border-color: #b6e6c4; } .grade-btn.g4 { background: #dbeafe; color: #1d4ed8; border-color: #bfdbfe; } .grade-btn.g3 { background: #fff3cd; color: #946c00; border-color: #ffe69c; } .grade-btn.g2 { background: #fde2e1; color: #b42318; border-color: #f8c4c2; } .grade-btn.gN { background: #e4e6eb; color: #65676b; border-color: #d0d2d6; }
-  .note-dot { position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border-radius: 50%; background: #ff8c00; border: 1.5px solid #fff; pointer-events: none; z-index: 4; }
+  .note-dot { position: absolute; top: -5px; right: -5px; width: 12px; height: 12px; border-radius: 50%; background: #ff8c00; border: 2px solid #fff; pointer-events: none; z-index: 4; box-shadow: 0 0 0 1px rgba(0,0,0,.15); }
 
   .grade-popup-overlay { position: fixed; inset: 0; background: rgba(15,23,42,.35); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
   .grade-popup { background: var(--card-bg); border-radius: 16px; padding: 16px; box-shadow: 0 12px 40px rgba(0,0,0,.25); max-width: 340px; width: 100%; }
@@ -1396,11 +1396,11 @@ function renderJournal() {
         const n = state.notes[k];
         if (!n) return false;
         const sameStudent = noteStudentName(n, k).trim().toLowerCase() === st.name.trim().toLowerCase();
-        const sameSubject = String(n.subject || '').trim().toLowerCase() === String(subject || '').trim().toLowerCase();
+        const sameSubject = !n.subject || String(n.subject).trim().toLowerCase() === String(subject || '').trim().toLowerCase();
         const sameDate = normalizeDateKey(n.date) === normalizeDateKey(d);
         return sameStudent && sameSubject && sameDate;
       });
-      return `<td><button type="button" class="grade-btn ${gradeClass(val)}" data-grade="${escAttr(st.name)}||${escAttr(subject)}||${escAttr(d)}">${esc(val || '—')}</button>${hasNote ? '<span class="note-dot"></span>' : ''}</td>`;
+      return `<td><button type="button" class="grade-btn ${gradeClass(val)}" data-grade="${escAttr(st.name)}||${escAttr(subject)}||${escAttr(d)}">${esc(val || '—')}${hasNote ? '<span class="note-dot"></span>' : ''}</button></td>`;
     }).join('');
 
     const qDates = lessonDates(subject, quarter);
