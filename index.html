@@ -168,7 +168,11 @@
   .note-item.bad { border-left-color: #b42318; background: #fdeceb; color: #7a1a12; }
   .note-item.good { border-left-color: #1e7e34; background: #eaf7ec; color: #14532d; }
   .note-item.info { border-left-color: #0d4cd3; background: #eef4ff; color: #1e3a8a; }
-  .note-meta { font-size: .78rem; color: #475569; margin-bottom: 4px; }
+  .note-meta { font-size: .78rem; color: #475569; margin-bottom: 4px; line-height: 1.5; }
+  .note-student { font-weight: 700; color: #0d4cd3; }
+  .note-item.bad .note-student { color: #7a1a12; }
+  .note-item.good .note-student { color: #14532d; }
+  .note-item.info .note-student { color: #1e3a8a; }
   .note-text { white-space: pre-wrap; font-size: .92rem; font-weight: 500; color: inherit; }
   .note-item.bad .note-text { color: #7a1a12; }
   .note-item.good .note-text { color: #14532d; }
@@ -180,6 +184,10 @@
   body.dark .note-item.good { background: #173b22; color: #c9f5d6; }
   body.dark .note-item.info { background: #1a2742; color: #cfe0ff; }
   body.dark .note-meta { color: #cbd5e1; }
+  body.dark .note-student { color: #9dc4ff; }
+  body.dark .note-item.bad .note-student { color: #ffd2cc; }
+  body.dark .note-item.good .note-student { color: #c9f5d6; }
+  body.dark .note-item.info .note-student { color: #cfe0ff; }
   body.dark .note-item.bad .note-text { color: #ffd2cc; }
   body.dark .note-item.good .note-text { color: #c9f5d6; }
   body.dark .note-item.info .note-text { color: #cfe0ff; }
@@ -1132,7 +1140,6 @@ function addLesson() {
   if (subject.includes('||')) return alert('Название не должно содержать "||"');
   if (!state.subjects.some(s => s.name === subject)) { if (!currentUser.admin) return alert('Предмет не найден'); state.subjects.push({ name: subject }); renderNoteSubjectsPick(); renderSchedSubjectsPick(); }
   state.lessons[subject + '||' + date] = { topic, hw, quarter };
-  // если этой даты нет в списке дат журнала — добавим
   if (!isDateInJournal(subject, date)) addDateToJournal(subject, date, false);
   save(); renderTeacher();
   document.getElementById('lessonTopic').value = ''; document.getElementById('lessonHw').value = '';
@@ -1185,6 +1192,11 @@ function renderNoteSubjectsPick() {
   if (state.subjects.some(s => s.name === prev)) sel.value = prev;
 }
 function noteTypeLabel(t) { return t === 'good' ? 'Похвала' : t === 'info' ? 'Информация' : 'Замечание'; }
+function noteStudentName(n, key) {
+  if (!n) return '';
+  const fromKey = key ? String(key).split('||')[0] : '';
+  return n.student || n.studentName || n.name || n.fio || fromKey || '';
+}
 function addNote() {
   const student = document.getElementById('noteStudent')?.value;
   const subject = document.getElementById('noteSubject')?.value || '';
@@ -1194,7 +1206,7 @@ function addNote() {
   if (!student) return alert('Выберите ученика');
   if (!text) return alert('Введите текст заметки');
   const key = student + '||' + Date.now();
-  state.notes[key] = { student, subject, date, type, text, author: currentUser.name || currentUser.login, createdAt: Date.now() };
+  state.notes[key] = { student, studentName: student, name: student, subject, date, type, text, author: currentUser.name || currentUser.login, createdAt: Date.now() };
   document.getElementById('noteText').value = '';
   save(); renderTeacher(); renderStudent();
 }
@@ -1206,15 +1218,16 @@ function buildNotesHTML(filterStudent) {
   const keys = Object.keys(state.notes || {}).filter(k => {
     const n = state.notes[k];
     if (!n) return false;
-    if (filterStudent && n.student !== filterStudent) return false;
+    if (filterStudent && noteStudentName(n, k) !== filterStudent) return false;
     return true;
   }).sort((a,b) => (state.notes[b].date || '').localeCompare(state.notes[a].date || '') || (state.notes[b].createdAt || 0) - (state.notes[a].createdAt || 0));
   if (!keys.length) return '<p class="empty">Заметок нет.</p>';
   return keys.map(k => {
     const n = state.notes[k];
     const cls = n.type === 'good' ? 'good' : n.type === 'info' ? 'info' : 'bad';
+    const studentName = noteStudentName(n, k) || 'Ученик не указан';
     return `<div class="note-item ${cls}">
-      <div class="note-meta"><b>${esc(n.student || '')}</b> — ${esc(fmtDate(n.date || ''))} — ${esc(noteTypeLabel(n.type))}${n.subject ? `<span class="note-subject">${esc(n.subject)}</span>` : ''} • Автор: ${esc(n.author || '—')}</div>
+      <div class="note-meta"><span class="note-student">${esc(studentName)}</span> — ${esc(fmtDate(n.date || ''))} — ${esc(noteTypeLabel(n.type))}${n.subject ? `<span class="note-subject">${esc(n.subject)}</span>` : ''} • Автор: ${esc(n.author || '—')}</div>
       <div class="note-text">${esc(n.text || '')}</div>
       ${currentUser && currentUser.role === 'teacher' ? `<div style="margin-top:6px;text-align:right"><button type="button" class="danger" data-remove-note="${escAttr(k)}">Удалить</button></div>` : ''}
     </div>`;
@@ -1254,7 +1267,7 @@ function averageFor(student, subject, quarter, dates) {
   return (vals.reduce((a,b) => a + b, 0) / vals.length).toFixed(Number(r));
 }
 
-/* Несколько дат журнала: храним в localStorage по предмету+логину */
+/* Несколько дат журнала */
 const JOURNAL_DATES_KEY = 'gradebook_journal_dates';
 function journalDatesMap() { try { return JSON.parse(localStorage.getItem(JOURNAL_DATES_KEY) || '{}'); } catch(e) { return {}; } }
 function saveJournalDatesMap(map) { try { localStorage.setItem(JOURNAL_DATES_KEY, JSON.stringify(map)); } catch(e) {} }
@@ -1339,7 +1352,7 @@ function renderJournal() {
     const cells = dates.map(d => {
       const key = st.name + '||' + subject + '||' + d;
       const val = state.grades[key] || '';
-      const hasNote = Object.keys(state.notes || {}).some(k => { const n = state.notes[k]; return n.student === st.name && n.subject === subject && n.date === d; });
+      const hasNote = Object.keys(state.notes || {}).some(k => { const n = state.notes[k]; return noteStudentName(n, k) === st.name && n.subject === subject && n.date === d; });
       return `<td><button type="button" class="grade-btn ${gradeClass(val)}" data-grade="${escAttr(st.name)}||${escAttr(subject)}||${escAttr(d)}">${esc(val || '—')}</button>${hasNote ? '<span class="note-dot"></span>' : ''}</td>`;
     }).join('');
 
