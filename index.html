@@ -12,6 +12,7 @@
     --input-bg: #fff; --input-border: #cdd7e3;
     --th-bg: #eaf1fd; --sticky-bg: #f5f9ff; --hover-bg: #f4f8ff;
     --nav-bg: rgba(255,255,255,.97); --nav-active: #f2b705; --nav-inactive: #94a3b8;
+    --login-bg: url("login-bg.jpg");
   }
   body.dark {
     --bg1: #0b1220; --bg2: #0f172a; --bg3: #111c33;
@@ -78,7 +79,7 @@
   .ny-snow i:nth-child(20) { left: 97%; font-size: 12px; animation-duration: 22s; animation-delay: 9s; }
   @keyframes nyFall { 0% { transform: translate3d(0, -20px, 0) rotate(0deg); } 100% { transform: translate3d(25px, 105vh, 0) rotate(360deg); } }
 
-  .welcome-overlay { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #0d4cd3 0%, #2b8cff 50%, #6a5cff 100%); color: #fff; text-align: center; opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility .45s ease; }
+  .welcome-overlay { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center; background: var(--login-bg) center/cover no-repeat, linear-gradient(135deg, #0d4cd3 0%, #2b8cff 50%, #6a5cff 100%); color: #fff; text-align: center; opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility .45s ease; }
   .welcome-overlay.show { opacity: 1; visibility: visible; }
   .welcome-box { padding: 24px 34px; transform: scale(.85); transition: transform .55s cubic-bezier(.2,.9,.3,1.2); display: flex; flex-direction: column; align-items: center; position: relative; }
   .welcome-overlay.show .welcome-box { transform: scale(1); }
@@ -114,7 +115,7 @@
   .logo .dot svg { width: 24px; height: 24px; }
 
   .theme-toggle { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--input-border); background: var(--input-bg); color: var(--text); font-size: 1.1rem; cursor: pointer; box-shadow: none; display: inline-flex; align-items: center; justify-content: center; }
-  .login-theme-toggle { position: fixed; top: 44px; right: 16px; z-index: 200; }
+  .login-theme-toggle { position: fixed; top: 44px; right: 16px; z-index: 450; }
 
   h1 { font-size: 1.55rem; text-align: center; margin-bottom: 4px; color: var(--text); }
   .subtitle { text-align: center; color: var(--muted); margin-bottom: 20px; font-size: .95rem; }
@@ -163,7 +164,6 @@
   .grade-popup-grid button { padding: 14px 0; font-size: 1.1rem; font-weight: 700; border-radius: 10px; box-shadow: none; }
   .grade-popup-grid .p5 { background: #d4f5dd; color: #1e7e34; } .grade-popup-grid .p4 { background: #dbeafe; color: #1d4ed8; } .grade-popup-grid .p3 { background: #fff3cd; color: #946c00; } .grade-popup-grid .p2 { background: #fde2e1; color: #b42318; } .grade-popup-grid .pN { background: #e4e6eb; color: #65676b; } .grade-popup-grid .pClear { background: #f1f5f9; color: #64748b; }
 
-  /* ЗАМЕТКИ */
   .note-item { border-left: 4px solid #0d4cd3; background: var(--hover-bg); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; font-size: .9rem; color: var(--text); }
   .note-item.bad { border-left-color: #b42318; background: #fdeceb; color: #7a1a12; }
   .note-item.good { border-left-color: #1e7e34; background: #eaf7ec; color: #14532d; }
@@ -270,6 +270,21 @@
   .tab-page { display: none; }
   .tab-page.active { display: block; }
 
+  #loginScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 400;
+    background: var(--login-bg) center/cover no-repeat, linear-gradient(135deg, #0d4cd3 0%, #2b8cff 50%, #6a5cff 100%);
+    padding: 24px 16px 40px;
+    overflow-y: auto;
+    display: block;
+  }
+  #loginScreen.hidden { display: none !important; }
+  #loginScreen .login-box { background: rgba(255,255,255,.92); backdrop-filter: blur(6px); }
+  body.dark #loginScreen .login-box { background: rgba(20,30,50,.88); }
+  body.login-mode .ny-garland,
+  body.login-mode .ny-snow { display: none; }
+
   @media (max-width: 600px) {
     body { padding: 0 10px 90px; }
     .card { padding: 12px; border-radius: 14px; }
@@ -324,8 +339,8 @@
 </div>
 
 <div id="loginScreen" class="hidden">
-  <h1>Журнал оценок</h1>
-  <p class="subtitle">Вход в систему</p>
+  <h1 style="color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.5)">Журнал оценок</h1>
+  <p class="subtitle" style="color:#eaf2ff;text-shadow:0 2px 10px rgba(0,0,0,.45)">Вход в систему</p>
   <div class="card login-box">
     <div class="login-tabs">
       <button type="button" class="login-tab active-student" id="tabStudentLogin" onclick="switchLoginTab('student')">🎓 Ученик</button>
@@ -741,10 +756,15 @@ const DEFAULT_SCHEDULE = {
 let state = null, currentUser = null, saveTimer = null, savingCount = 0;
 let lastLoginAt = 0;
 
+/* Тайминги сессии */
+const STUDENT_TTL = 4 * 60 * 60 * 1000;   // ученик — 4 часа
+const TEACHER_TTL = 5 * 60 * 60 * 1000;   // учитель — 5 часов
+const SESSION_CHECK_INTERVAL = 5000;      // проверка каждые 5 секунд
+
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 function escAttr(s) { return esc(s).replace(/`/g, '&#96;'); }
 
-/* НАСТРОЙКИ — раздельно для роли и логина */
+/* НАСТРОЙКИ */
 const PREFS_KEY = 'gradebook_prefs';
 function prefsStorageKey() {
   if (!currentUser) return PREFS_KEY;
@@ -814,18 +834,19 @@ function initTheme() {
 
 /* СЕССИЯ */
 const SESSION_KEY = 'gradebook_session';
-const SESSION_TTL = 2 * 60 * 60 * 1000;
-function saveSession(user) { try { localStorage.setItem(SESSION_KEY, JSON.stringify({ user, loginAt: Date.now() })); } catch(e) {} }
+function ttlForRole(role) { return role === 'student' ? STUDENT_TTL : TEACHER_TTL; }
+function saveSession(user) { try { localStorage.setItem(SESSION_KEY, JSON.stringify({ user, loginAt: Date.now() })); lastLoginAt = Date.now(); } catch(e) {} }
 function loadSession() {
   try {
     const raw = localStorage.getItem(SESSION_KEY); if (!raw) return null;
     const data = JSON.parse(raw); if (!data || !data.user || !data.loginAt) return null;
-    if (Date.now() - data.loginAt > SESSION_TTL) { localStorage.removeItem(SESSION_KEY); return null; }
+    const ttl = ttlForRole(data.user.role);
+    if (Date.now() - data.loginAt > ttl) { localStorage.removeItem(SESSION_KEY); return null; }
     lastLoginAt = data.loginAt;
     return data.user;
   } catch(e) { return null; }
 }
-function clearSession() { try { localStorage.removeItem(SESSION_KEY); } catch(e) {} }
+function clearSession() { try { localStorage.removeItem(SESSION_KEY); } catch(e) { lastLoginAt = 0; } }
 
 /* СВОРАЧИВАНИЕ */
 const COLLAPSE_KEY = 'gradebook_collapsed';
@@ -860,14 +881,16 @@ function openSettings() { switchTab('settings'); }
 
 setInterval(() => {
   if (!currentUser) return;
-  if (Date.now() - lastLoginAt > SESSION_TTL) {
-    currentUser = null; closeGradePopup(); closeAllGradesPopup();
+  const ttl = ttlForRole(currentUser.role);
+  if (Date.now() - lastLoginAt > ttl) {
+    currentUser = null; closeGradePopup(); closeAllGradesPopup(); clearSession();
     document.getElementById('appScreen').classList.add('hidden');
     document.getElementById('loginScreen').classList.remove('hidden');
+    document.body.classList.add('login-mode');
     document.getElementById('bottomNav').classList.add('hidden');
     alert('Сессия истекла. Войдите снова.');
   }
-}, 30000);
+}, SESSION_CHECK_INTERVAL);
 
 function showWelcome(fio, cb) {
   const overlay = document.getElementById('welcomeOverlay');
@@ -894,7 +917,10 @@ stateRef.once('value').then(snap => {
     else if (saved.role === 'student') { const st = state.students.find(s => s.name === saved.name && s.login === saved.login); if (st) { pendingUser = { role:'student', name:st.name, login:st.login }; welcomeName = st.name || ''; } }
     if (!pendingUser) clearSession();
   }
-  showWelcome(welcomeName, () => { if (pendingUser) { currentUser = pendingUser; showApp(); } else document.getElementById('loginScreen').classList.remove('hidden'); });
+  showWelcome(welcomeName, () => {
+    if (pendingUser) { currentUser = pendingUser; showApp(); }
+    else { document.getElementById('loginScreen').classList.remove('hidden'); document.body.classList.add('login-mode'); }
+  });
 });
 
 stateRef.on('value', snap => {
@@ -945,18 +971,19 @@ function login() {
   err.classList.add('hidden');
   if (loginTab === 'teacher') {
     const t = state.teachers.find(t => t.login === u && t.pass === p);
-    if (t) { currentUser = { role:'teacher', login:t.login, name:t.name, admin:!!t.admin, subjects:(t.subjects||[]).slice() }; saveSession({role:'teacher',login:t.login,pass:t.pass,name:t.name}); showWelcome(t.name, showApp); return; }
+    if (t) { currentUser = { role:'teacher', login:t.login, name:t.name, admin:!!t.admin, subjects:(t.subjects||[]).slice() }; saveSession({role:'teacher',login:t.login,pass:t.pass,name:t.name}); document.body.classList.remove('login-mode'); showWelcome(t.name, showApp); return; }
     err.textContent = 'Неверный логин или пароль учителя'; err.classList.remove('hidden'); return;
   }
   const uPhone = normalizePhone(u);
   const st = state.students.find(s => (s.login === u || (uPhone && normalizePhone(s.phone) === uPhone)) && s.pass === p);
-  if (st) { currentUser = { role:'student', name:st.name, login:st.login }; saveSession({role:'student',name:st.name,login:st.login}); showWelcome(st.name, showApp); return; }
+  if (st) { currentUser = { role:'student', name:st.name, login:st.login }; saveSession({role:'student',name:st.name,login:st.login}); document.body.classList.remove('login-mode'); showWelcome(st.name, showApp); return; }
   err.textContent = 'Неверный логин/телефон или пароль ученика'; err.classList.remove('hidden');
 }
 
 function logout() {
   if (state) stateRef.set(state);
   currentUser = null; clearSession(); closeGradePopup(); closeAllGradesPopup();
+  document.body.classList.add('login-mode');
   document.getElementById('loginScreen').classList.remove('hidden');
   document.getElementById('appScreen').classList.add('hidden');
   document.getElementById('changeScreen').classList.add('hidden');
@@ -1003,6 +1030,7 @@ function showApp() {
   document.getElementById('loginScreen').classList.add('hidden');
   document.getElementById('changeScreen').classList.add('hidden');
   document.getElementById('appScreen').classList.remove('hidden');
+  document.body.classList.remove('login-mode');
   const isTeacher = currentUser.role === 'teacher';
   document.getElementById('teacherPanel').classList.toggle('hidden', !isTeacher);
   document.getElementById('studentPanel').classList.toggle('hidden', isTeacher);
