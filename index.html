@@ -11,6 +11,7 @@
     --card-bg: rgba(255,255,255,.96); --card-border: #e3ecf7;
     --input-bg: #fff; --input-border: #cdd7e3;
     --th-bg: #eaf1fd; --sticky-bg: #f5f9ff; --hover-bg: #f4f8ff;
+    --nav-bg: rgba(255,255,255,.97); --nav-active: #f2b705; --nav-inactive: #94a3b8;
   }
   body.dark {
     --bg1: #0b1220; --bg2: #0f172a; --bg3: #111c33;
@@ -18,12 +19,13 @@
     --card-bg: rgba(20, 30, 50, .95); --card-border: #24324d;
     --input-bg: #16223a; --input-border: #334155;
     --th-bg: #1a2742; --sticky-bg: #16223a; --hover-bg: #1a2742;
+    --nav-bg: rgba(15,22,38,.97); --nav-active: #f2b705; --nav-inactive: #7a8ba3;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
     font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
     background: linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 35%, var(--bg3) 100%);
-    color: var(--text); min-height: 100vh; padding: 0 16px 60px; max-width: 1300px; margin: 0 auto;
+    color: var(--text); min-height: 100vh; padding: 0 16px 90px; max-width: 1300px; margin: 0 auto;
     position: relative; transition: background .25s ease, color .25s ease;
   }
   body::before {
@@ -55,8 +57,7 @@
   .ny-garland::after {
     content: ""; position: absolute; left: 0; right: 0; top: 0; height: 14px;
     background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,0));
-    border-radius: 0 0 50% 50%;
-    pointer-events: none;
+    border-radius: 0 0 50% 50%; pointer-events: none;
   }
   body.dark .ny-garland::after {
     background: linear-gradient(180deg, rgba(180,210,255,.25), rgba(180,210,255,0));
@@ -132,8 +133,7 @@
   .welcome-box {
     padding: 24px 34px; transform: scale(.85);
     transition: transform .55s cubic-bezier(.2,.9,.3,1.2);
-    display: flex; flex-direction: column; align-items: center;
-    position: relative;
+    display: flex; flex-direction: column; align-items: center; position: relative;
   }
   .welcome-overlay.show .welcome-box { transform: scale(1); }
   .welcome-emblem {
@@ -176,8 +176,7 @@
     content: "❄";
     position: absolute; top: -6px; right: -10px;
     font-size: 14px; color: #7fb2ff; opacity: .8;
-    transform: rotate(-15deg);
-    pointer-events: none;
+    transform: rotate(-15deg); pointer-events: none;
   }
   body.dark .logo::after { color: #b9d4ff; }
 
@@ -193,50 +192,31 @@
 
   .sticker-67 {
     display: inline-flex; align-items: center;
-    margin-left: 10px;
-    font-size: 1.8rem;
-    font-weight: 900;
-    color: #0d4cd3;
-    line-height: 1;
-    user-select: none;
-    text-shadow: 0 3px 10px rgba(13,76,211,.28);
-    padding: 2px 6px;
-    border-radius: 10px;
+    margin-left: 10px; font-size: 1.8rem; font-weight: 900; color: #0d4cd3;
+    line-height: 1; user-select: none;
+    text-shadow: 0 3px 10px rgba(13,76,211,.28); padding: 2px 6px; border-radius: 10px;
   }
   .sticker-67 span { display: inline-block; }
   .sticker-67 .six { animation: move6 1.4s ease-in-out infinite alternate; }
   .sticker-67 .seven { animation: move7 1.4s ease-in-out infinite alternate; }
-  @keyframes move6 {
-    0%   { transform: translateY(-5px); }
-    100% { transform: translateY(5px); }
-  }
-  @keyframes move7 {
-    0%   { transform: translateY(5px); }
-    100% { transform: translateY(-5px); }
-  }
+  @keyframes move6 { 0% { transform: translateY(-5px); } 100% { transform: translateY(5px); } }
+  @keyframes move7 { 0% { transform: translateY(5px); } 100% { transform: translateY(-5px); } }
   body.dark .sticker-67 { color: #8ab4ff; text-shadow: 0 3px 10px rgba(138,180,255,.28); }
 
   .card { position: relative; }
   .card::before {
-    content: "❄";
-    position: absolute; top: 8px; right: 12px;
-    font-size: 13px; color: #bcd6ff; opacity: .7;
-    pointer-events: none;
+    content: "❄"; position: absolute; top: 8px; right: 12px;
+    font-size: 13px; color: #bcd6ff; opacity: .7; pointer-events: none;
   }
   body.dark .card::before { color: #5577aa; opacity: .55; }
   .card::after {
-    content: "";
-    position: absolute; inset: 0;
-    border-radius: 16px;
-    pointer-events: none;
-    box-shadow: inset 0 0 24px rgba(170,210,255,.25);
+    content: ""; position: absolute; inset: 0; border-radius: 16px;
+    pointer-events: none; box-shadow: inset 0 0 24px rgba(170,210,255,.25);
   }
   body.dark .card::after { box-shadow: inset 0 0 24px rgba(100,150,255,.12); }
 
   .welcome-box::before {
-    content: "";
-    position: absolute; inset: -14px;
-    border-radius: 24px;
+    content: ""; position: absolute; inset: -14px; border-radius: 24px;
     background:
       radial-gradient(circle at 0 0, rgba(255,255,255,.45) 0 4px, transparent 5px),
       radial-gradient(circle at 100% 0, rgba(255,255,255,.45) 0 4px, transparent 5px),
@@ -512,8 +492,35 @@
   body.dark .sched-item .sched-del { background: #3a1c1c; color: #ff8b81; }
   .sched-empty { color: var(--muted); font-size: .85rem; font-style: italic; padding: 6px 2px; }
 
+  /* ===== НИЖНЯЯ ПАНЕЛЬ НАВИГАЦИИ ===== */
+  .bottom-nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 500;
+    background: var(--nav-bg);
+    border-top: 1px solid var(--card-border);
+    display: flex; justify-content: space-around; align-items: center;
+    padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 -4px 20px rgba(0,0,0,.08);
+  }
+  .bottom-nav.hidden { display: none !important; }
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 4px; padding: 4px 0; cursor: pointer; user-select: none;
+    color: var(--nav-inactive); font-size: .72rem; font-weight: 600;
+    background: none; border: none; box-shadow: none; border-radius: 10px;
+    transition: color .15s;
+  }
+  .nav-item svg { width: 26px; height: 26px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .nav-item.active { color: var(--nav-active); }
+  .nav-item.active svg { fill: rgba(242,183,5,.18); }
+  .nav-item:active { transform: scale(.96); }
+
+  .tab-page { display: none; }
+  .tab-page.active { display: block; }
+
   @media (max-width: 600px) {
-    body { padding: 0 10px 40px; }
+    body { padding: 0 10px 90px; }
     .card { padding: 12px; border-radius: 14px; }
     h1 { font-size: 1.3rem; }
     .header { padding: 10px 0; }
@@ -611,7 +618,7 @@
   <span class="bulb"></span><span class="bulb"></span>
 </div>
 
-<!-- ГУСТОЙ СНЕГОПАД (20 снежинок) -->
+<!-- ГУСТОЙ СНЕГОПАД -->
 <div class="ny-snow">
   <i>❄</i><i>❄</i><i>❄</i><i>❄</i><i>❄</i>
   <i>❄</i><i>❄</i><i>❄</i><i>❄</i><i>❄</i>
@@ -697,149 +704,222 @@
   </div>
 
   <div id="teacherPanel">
-    <div class="card hidden" id="teachersCard">
-      <div class="collapsible-head" data-collapse="teachersCardBody">
-        <h2>👩‍🏫 Учителя</h2>
-        <span class="collapse-arrow">▼</span>
-      </div>
-      <div class="collapsible-body" id="teachersCardBody">
-        <div class="row" style="margin-bottom:12px">
-          <div style="flex:1;min-width:150px"><label>ФИО</label><input id="teacherName" placeholder="Петрова Анна" style="width:100%"></div>
-          <div style="min-width:110px"><label>Логин</label><input id="teacherLogin" placeholder="anna" style="width:100%"></div>
-          <div style="min-width:110px"><label>Пароль</label><input id="teacherPass" placeholder="12345" style="width:100%"></div>
-          <button type="button" onclick="addTeacher()">Добавить учителя</button>
+    <!-- Лента (главная) -->
+    <div class="tab-page active" data-page="feed">
+      <div class="card hidden" id="teachersCard">
+        <div class="collapsible-head" data-collapse="teachersCardBody">
+          <h2>👩‍🏫 Учителя</h2>
+          <span class="collapse-arrow">▼</span>
         </div>
-        <div style="margin-bottom:12px">
-          <label>Предметы учителя (до 5)</label>
-          <div class="subjects-pick" id="teacherSubjectsPick"></div>
+        <div class="collapsible-body" id="teachersCardBody">
+          <div class="row" style="margin-bottom:12px">
+            <div style="flex:1;min-width:150px"><label>ФИО</label><input id="teacherName" placeholder="Петрова Анна" style="width:100%"></div>
+            <div style="min-width:110px"><label>Логин</label><input id="teacherLogin" placeholder="anna" style="width:100%"></div>
+            <div style="min-width:110px"><label>Пароль</label><input id="teacherPass" placeholder="12345" style="width:100%"></div>
+            <button type="button" onclick="addTeacher()">Добавить учителя</button>
+          </div>
+          <div style="margin-bottom:12px">
+            <label>Предметы учителя (до 5)</label>
+            <div class="subjects-pick" id="teacherSubjectsPick"></div>
+          </div>
+          <div id="teacherList"></div>
         </div>
-        <div id="teacherList"></div>
       </div>
-    </div>
 
-    <div class="card">
-      <div class="collapsible-head" data-collapse="studentsCardBody">
-        <h2>👥 Ученики</h2>
-        <span class="collapse-arrow">▼</span>
-      </div>
-      <div class="collapsible-body" id="studentsCardBody">
-        <div class="row" style="margin-bottom:12px">
-          <div style="flex:1;min-width:150px"><label>ФИО</label><input id="studentName" placeholder="Иванов Иван" style="width:100%"></div>
-          <div style="min-width:130px"><label>Телефон</label><input id="studentPhone" placeholder="+7..." style="width:100%"></div>
-          <div style="min-width:110px"><label>Логин</label><input id="studentLogin" placeholder="ivanov" style="width:100%"></div>
-          <div style="min-width:110px"><label>Пароль</label><input id="studentPass" placeholder="12345" style="width:100%"></div>
-          <button type="button" onclick="addStudent()">Добавить</button>
+      <div class="card">
+        <div class="collapsible-head" data-collapse="studentsCardBody">
+          <h2>👥 Ученики</h2>
+          <span class="collapse-arrow">▼</span>
         </div>
-        <div id="studentList"></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="collapsible-head" data-collapse="subjectsCardBody">
-        <h2>📚 Предметы и уроки</h2>
-        <span class="collapse-arrow">▼</span>
-      </div>
-      <div class="collapsible-body" id="subjectsCardBody">
-        <div class="row" style="margin-bottom:12px">
-          <div style="flex:1;min-width:150px" id="lessonSubjectWrap"><label>Предмет</label><input id="subjectName" placeholder="Алгебра" style="width:100%"></div>
-          <div style="min-width:130px"><label>Дата урока</label><input id="lessonDate" type="date" style="width:100%"></div>
-          <div style="min-width:140px"><label>Тема урока</label><input id="lessonTopic" placeholder="Квадратные уравнения" style="width:100%"></div>
-          <div style="min-width:140px"><label>Домашнее задание</label><input id="lessonHw" placeholder="№ 12–15" style="width:100%"></div>
-          <button type="button" onclick="addLesson()">Добавить урок</button>
-          <button type="button" class="secondary" id="addSubjectBtn" onclick="addSubject()">Добавить предмет</button>
+        <div class="collapsible-body" id="studentsCardBody">
+          <div class="row" style="margin-bottom:12px">
+            <div style="flex:1;min-width:150px"><label>ФИО</label><input id="studentName" placeholder="Иванов Иван" style="width:100%"></div>
+            <div style="min-width:130px"><label>Телефон</label><input id="studentPhone" placeholder="+7..." style="width:100%"></div>
+            <div style="min-width:110px"><label>Логин</label><input id="studentLogin" placeholder="ivanov" style="width:100%"></div>
+            <div style="min-width:110px"><label>Пароль</label><input id="studentPass" placeholder="12345" style="width:100%"></div>
+            <button type="button" onclick="addStudent()">Добавить</button>
+          </div>
+          <div id="studentList"></div>
         </div>
-        <div id="subjectList"></div>
       </div>
-    </div>
 
-    <div class="card">
-      <div class="collapsible-head" data-collapse="scheduleCardBody">
-        <h2>🗓️ Расписание уроков (Пн–Пт)</h2>
-        <span class="collapse-arrow">▼</span>
+      <div class="card">
+        <div class="collapsible-head" data-collapse="subjectsCardBody">
+          <h2>📚 Предметы и уроки</h2>
+          <span class="collapse-arrow">▼</span>
+        </div>
+        <div class="collapsible-body" id="subjectsCardBody">
+          <div class="row" style="margin-bottom:12px">
+            <div style="flex:1;min-width:150px" id="lessonSubjectWrap"><label>Предмет</label><input id="subjectName" placeholder="Алгебра" style="width:100%"></div>
+            <div style="min-width:130px"><label>Дата урока</label><input id="lessonDate" type="date" style="width:100%"></div>
+            <div style="min-width:140px"><label>Тема урока</label><input id="lessonTopic" placeholder="Квадратные уравнения" style="width:100%"></div>
+            <div style="min-width:140px"><label>Домашнее задание</label><input id="lessonHw" placeholder="№ 12–15" style="width:100%"></div>
+            <button type="button" onclick="addLesson()">Добавить урок</button>
+            <button type="button" class="secondary" id="addSubjectBtn" onclick="addSubject()">Добавить предмет</button>
+          </div>
+          <div id="subjectList"></div>
+        </div>
       </div>
-      <div class="collapsible-body" id="scheduleCardBody">
+
+      <div class="card">
+        <h2>🗒️ Заметки (для ученика и родителей)</h2>
         <div class="row" style="margin-bottom:12px">
-          <div style="min-width:160px"><label>День недели</label>
-            <select id="schedDay" style="width:100%">
-              <option value="1">Понедельник</option>
-              <option value="2">Вторник</option>
-              <option value="3">Среда</option>
-              <option value="4">Четверг</option>
-              <option value="5">Пятница</option>
+          <div style="min-width:200px"><label>Ученик</label><select id="noteStudent" style="width:100%"></select></div>
+          <div style="min-width:170px"><label>Предмет / урок</label><select id="noteSubject" style="width:100%"></select></div>
+          <div style="min-width:140px"><label>Дата</label><input id="noteDate" type="date" style="width:100%"></div>
+          <div style="min-width:150px"><label>Тип</label>
+            <select id="noteType" style="width:100%">
+              <option value="bad">Замечание</option>
+              <option value="good">Похвала</option>
+              <option value="info">Информация</option>
             </select>
           </div>
-          <div style="min-width:100px"><label>№ урока</label>
-            <select id="schedNum" style="width:100%">
-              <option>1</option><option>2</option><option>3</option><option>4</option>
-              <option>5</option><option>6</option><option>7</option><option>8</option>
-            </select>
-          </div>
-          <div style="flex:1;min-width:170px" id="schedSubjectWrap">
-            <label>Предмет</label>
-            <select id="schedSubject" style="width:100%"></select>
-          </div>
-          <div style="min-width:110px"><label>Время</label><input id="schedTime" placeholder="08:00–08:40" style="width:100%"></div>
-          <div style="min-width:110px"><label>Кабинет</label><input id="schedRoom" placeholder="каб. 210" style="width:100%"></div>
-          <button type="button" onclick="addScheduleItem()">Добавить в расписание</button>
+          <div style="flex:1;min-width:220px"><label>Текст заметки</label><input id="noteText" placeholder="Например: плохое поведение на уроке" style="width:100%"></div>
+          <button type="button" onclick="addNote()">Добавить заметку</button>
         </div>
-        <div id="scheduleList"></div>
+        <div id="noteList"></div>
+        <p class="hint">Заметку может добавить любой учитель. Предмет и автор сохраняются автоматически.</p>
       </div>
     </div>
 
-    <div class="card">
-      <div class="journal-head">
-        <div class="journal-head-left">
-          <h2>📝 Журнал оценок</h2>
-          <div class="row" style="margin-bottom:0">
-            <div style="min-width:160px"><label>Предмет</label><select id="subjectSelect" onchange="renderJournal()" style="width:100%"></select></div>
-            <div style="min-width:130px"><label>Четверть</label>
-              <select id="quarterSelect" onchange="renderJournal()" style="width:100%">
-                <option value="1">1 четверть</option>
-                <option value="2" selected>2 четверть</option>
-                <option value="3">3 четверть</option>
-                <option value="4">4 четверть</option>
+    <!-- Расписание -->
+    <div class="tab-page" data-page="schedule">
+      <div class="card">
+        <div class="collapsible-head" data-collapse="scheduleCardBody">
+          <h2>🗓️ Расписание уроков (Пн–Пт)</h2>
+          <span class="collapse-arrow">▼</span>
+        </div>
+        <div class="collapsible-body" id="scheduleCardBody">
+          <div class="row" style="margin-bottom:12px">
+            <div style="min-width:160px"><label>День недели</label>
+              <select id="schedDay" style="width:100%">
+                <option value="1">Понедельник</option>
+                <option value="2">Вторник</option>
+                <option value="3">Среда</option>
+                <option value="4">Четверг</option>
+                <option value="5">Пятница</option>
               </select>
             </div>
+            <div style="min-width:100px"><label>№ урока</label>
+              <select id="schedNum" style="width:100%">
+                <option>1</option><option>2</option><option>3</option><option>4</option>
+                <option>5</option><option>6</option><option>7</option><option>8</option>
+              </select>
+            </div>
+            <div style="flex:1;min-width:170px" id="schedSubjectWrap">
+              <label>Предмет</label>
+              <select id="schedSubject" style="width:100%"></select>
+            </div>
+            <div style="min-width:110px"><label>Время</label><input id="schedTime" placeholder="08:00–08:40" style="width:100%"></div>
+            <div style="min-width:110px"><label>Кабинет</label><input id="schedRoom" placeholder="каб. 210" style="width:100%"></div>
+            <button type="button" onclick="addScheduleItem()">Добавить в расписание</button>
           </div>
-        </div>
-        <div class="journal-summary" id="journalSummary">
-          <div class="summary-title" id="summaryTitle"></div>
-          <div class="summary-badges" id="summaryBadges"></div>
-          <button type="button" class="summary-open-btn" onclick="openAllGradesPopup()">Все оценки</button>
+          <div id="scheduleList"></div>
         </div>
       </div>
-      <div class="table-wrap" id="journalWrap"></div>
-      <p class="hint">Нажмите на ячейку, чтобы выбрать оценку (2–5 или Н). Н не идёт в средний. Оранжевый кружок — есть заметка.</p>
     </div>
 
-    <div class="card">
-      <h2>🗒️ Заметки (для ученика и родителей)</h2>
-      <div class="row" style="margin-bottom:12px">
-        <div style="min-width:200px"><label>Ученик</label><select id="noteStudent" style="width:100%"></select></div>
-        <div style="min-width:170px"><label>Предмет / урок</label><select id="noteSubject" style="width:100%"></select></div>
-        <div style="min-width:140px"><label>Дата</label><input id="noteDate" type="date" style="width:100%"></div>
-        <div style="min-width:150px"><label>Тип</label>
-          <select id="noteType" style="width:100%">
-            <option value="bad">Замечание</option>
-            <option value="good">Похвала</option>
-            <option value="info">Информация</option>
-          </select>
-        </div>
-        <div style="flex:1;min-width:220px"><label>Текст заметки</label><input id="noteText" placeholder="Например: плохое поведение на уроке" style="width:100%"></div>
-        <button type="button" onclick="addNote()">Добавить заметку</button>
+    <!-- Задания (заглушка) -->
+    <div class="tab-page" data-page="tasks">
+      <div class="card">
+        <h2>📚 Задания</h2>
+        <p class="empty">Здесь будут домашние задания и темы уроков.</p>
       </div>
-      <div id="noteList"></div>
-      <p class="hint">Заметку может добавить любой учитель. Предмет и автор сохраняются автоматически.</p>
+    </div>
+
+    <!-- Оценки -->
+    <div class="tab-page" data-page="grades">
+      <div class="card">
+        <div class="journal-head">
+          <div class="journal-head-left">
+            <h2>📝 Журнал оценок</h2>
+            <div class="row" style="margin-bottom:0">
+              <div style="min-width:160px"><label>Предмет</label><select id="subjectSelect" onchange="renderJournal()" style="width:100%"></select></div>
+              <div style="min-width:130px"><label>Четверть</label>
+                <select id="quarterSelect" onchange="renderJournal()" style="width:100%">
+                  <option value="1">1 четверть</option>
+                  <option value="2" selected>2 четверть</option>
+                  <option value="3">3 четверть</option>
+                  <option value="4">4 четверть</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="journal-summary" id="journalSummary">
+            <div class="summary-title" id="summaryTitle"></div>
+            <div class="summary-badges" id="summaryBadges"></div>
+            <button type="button" class="summary-open-btn" onclick="openAllGradesPopup()">Все оценки</button>
+          </div>
+        </div>
+        <div class="table-wrap" id="journalWrap"></div>
+        <p class="hint">Нажмите на ячейку, чтобы выбрать оценку (2–5 или Н). Н не идёт в средний. Оранжевый кружок — есть заметка.</p>
+      </div>
+    </div>
+
+    <!-- Профиль -->
+    <div class="tab-page" data-page="profile">
+      <div class="card">
+        <h2>👤 Профиль</h2>
+        <p class="hint">Вы вошли как <b id="profileName"></b></p>
+        <div class="row" style="margin-top:12px">
+          <button type="button" class="secondary" onclick="openChange()">Сменить логин/пароль</button>
+          <button type="button" class="secondary" onclick="logout()">Выйти</button>
+        </div>
+      </div>
     </div>
   </div>
 
   <div id="studentPanel" class="hidden">
-    <h1>Мой дневник</h1>
-    <p class="subtitle" id="studentTitle"></p>
-    <div class="card" id="studentSchedule"></div>
-    <div class="card" id="studentNotes"></div>
-    <div class="card" id="studentJournal"></div>
+    <div class="tab-page active" data-page="feed">
+      <h1>Мой дневник</h1>
+      <p class="subtitle" id="studentTitle"></p>
+    </div>
+    <div class="tab-page" data-page="schedule">
+      <div class="card" id="studentSchedule"></div>
+    </div>
+    <div class="tab-page" data-page="tasks">
+      <div class="card" id="studentTasks">
+        <h2>📚 Задания</h2>
+        <p class="empty">Здесь будут домашние задания.</p>
+      </div>
+    </div>
+    <div class="tab-page" data-page="grades">
+      <div class="card" id="studentJournal"></div>
+    </div>
+    <div class="tab-page" data-page="profile">
+      <div class="card">
+        <h2>👤 Профиль</h2>
+        <p class="hint">Вы вошли как <b id="studentProfileName"></b></p>
+        <div class="row" style="margin-top:12px">
+          <button type="button" class="secondary" onclick="logout()">Выйти</button>
+        </div>
+      </div>
+    </div>
   </div>
+</div>
+
+<!-- НИЖНЯЯ НАВИГАЦИЯ -->
+<div class="bottom-nav hidden" id="bottomNav">
+  <button type="button" class="nav-item active" data-tab="feed" onclick="switchTab('feed')">
+    <svg viewBox="0 0 24 24"><path d="M3 7h18v10H3z"/><path d="M3 7l4-4h10l4 4"/></svg>
+    Лента
+  </button>
+  <button type="button" class="nav-item" data-tab="schedule" onclick="switchTab('schedule')">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    Расписание
+  </button>
+  <button type="button" class="nav-item" data-tab="tasks" onclick="switchTab('tasks')">
+    <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h6"/></svg>
+    Задания
+  </button>
+  <button type="button" class="nav-item" data-tab="grades" onclick="switchTab('grades')">
+    <svg viewBox="0 0 24 24"><polygon points="12 2 15 8 22 9 17 14 18 21 12 18 6 21 7 14 2 9 9 8 12 2"/></svg>
+    Оценки
+  </button>
+  <button type="button" class="nav-item" data-tab="profile" onclick="switchTab('profile')">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg>
+    <span id="navUserName">Профиль</span>
+  </button>
 </div>
 
 <div id="gradePopupOverlay" class="grade-popup-overlay hidden">
@@ -889,7 +969,7 @@ const DEFAULT_SCHEDULE = {
   v1: { day: '2', num: '1', subject: 'География', time: '08:00–08:40', room: '301' },
   v2: { day: '2', num: '2', subject: 'Алгебра', time: '08:50–09:30', room: '303' },
   v3: { day: '2', num: '3', subject: 'Русский язык', time: '09:50–10:30', room: '210' },
-  v4: { day: '2', num: '4', subject: 'Литература', time: '10:50–11:30', room: '210' },
+  v4: { day: '2', num: '4', subject: 'Литература', time: '10:50–11:30', room:210' },
   v5: { day: '2', num: '5', subject: 'Геометрия', time: '11:50–12:30', room: '303' },
   v6: { day: '2', num: '6', subject: 'Музыка', time: '12:40–13:20', room: '310' },
   s1: { day: '3', num: '1', subject: 'Русский язык', time: '08:00–08:40', room: '210' },
@@ -995,6 +1075,28 @@ function initCollapsibles() {
       setCollapsed(cur);
     });
   });
+}
+
+/* ---------- ВКЛАДКИ ---------- */
+let activeTab = 'feed';
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.nav-item').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === tab);
+  });
+  const panel = currentUser && currentUser.role === 'teacher'
+    ? document.getElementById('teacherPanel')
+    : document.getElementById('studentPanel');
+  if (!panel) return;
+  panel.querySelectorAll('.tab-page').forEach(page => {
+    page.classList.toggle('active', page.dataset.page === tab);
+  });
+  // при переходе на оценки — перерисовать
+  if (tab === 'grades' && currentUser && currentUser.role === 'teacher') renderJournal();
+  if (tab === 'schedule') {
+    if (currentUser && currentUser.role === 'teacher') { renderSchedule(); }
+    if (currentUser && currentUser.role === 'student') { renderStudentSchedule(); }
+  }
 }
 
 setInterval(() => {
@@ -1180,6 +1282,7 @@ function logout() {
   document.getElementById('loginScreen').classList.remove('hidden');
   document.getElementById('appScreen').classList.add('hidden');
   document.getElementById('changeScreen').classList.add('hidden');
+  document.getElementById('bottomNav').classList.add('hidden');
 }
 
 function openChange() {
@@ -1226,6 +1329,17 @@ function showApp() {
   document.getElementById('teacherPanel').classList.toggle('hidden', !isTeacher);
   document.getElementById('studentPanel').classList.toggle('hidden', isTeacher);
   document.getElementById('changeCredsBtn').style.display = isTeacher ? 'inline-block' : 'none';
+  document.getElementById('bottomNav').classList.remove('hidden');
+
+  // Имя пользователя в профиле/навигации
+  const name = currentUser.name || currentUser.login || '';
+  const firstName = String(name).split(' ')[0] || 'Профиль';
+  const navName = document.getElementById('navUserName');
+  if (navName) navName.textContent = firstName;
+  const profT = document.getElementById('profileName');
+  if (profT) profT.textContent = name;
+  const profS = document.getElementById('studentProfileName');
+  if (profS) profS.textContent = name;
 
   if (isTeacher) {
     document.getElementById('whoAmI').textContent = '👩‍🏫 ' + (currentUser.admin ? 'Администратор' : 'Учитель') + ' (' + currentUser.login + ')';
@@ -1246,6 +1360,7 @@ function showApp() {
     document.getElementById('whoAmI').textContent = '🎓 ' + currentUser.name;
     renderStudent();
   }
+  switchTab('feed');
 }
 
 /* ---------- УЧИТЕЛЯ ---------- */
@@ -1721,21 +1836,23 @@ function renderStudent() {
 
   const nkeys = Object.keys(state.notes || {}).filter(k => k.startsWith(name + '||'))
     .sort((a,b) => b.split('||')[1].localeCompare(a.split('||')[1]));
-  if (!nkeys.length) {
-    notesBox.innerHTML = '<h2>🗒️ Заметки учителя</h2><p class="empty">Заметок нет.</p>';
-  } else {
-    notesBox.innerHTML = '<h2>🗒️ Заметки учителя</h2>' + nkeys.map(k => {
-      const [, date] = k.split('||');
-      const n = state.notes[k];
-      const cls = n.type === 'bad' ? 'bad' : n.type === 'good' ? 'good' : '';
-      const t = n.type === 'bad' ? 'Замечание' : n.type === 'good' ? 'Похвала' : 'Информация';
-      const author = n.author ? ' • ' + esc(n.author) : '';
-      const subj = n.subject ? `<span class="note-subject">${esc(n.subject)}</span>` : '';
-      return `<div class="note-item ${cls}">
-        <div class="note-meta"><b>${fmtDate(date)}</b> — ${t}${subj}${author}</div>
-        <div class="note-text">${esc(n.text)}</div>
-      </div>`;
-    }).join('');
+  if (notesBox) {
+    if (!nkeys.length) {
+      notesBox.innerHTML = '<h2>🗒️ Заметки учителя</h2><p class="empty">Заметок нет.</p>';
+    } else {
+      notesBox.innerHTML = '<h2>🗒️ Заметки учителя</h2>' + nkeys.map(k => {
+        const [, date] = k.split('||');
+        const n = state.notes[k];
+        const cls = n.type === 'bad' ? 'bad' : n.type === 'good' ? 'good' : '';
+        const t = n.type === 'bad' ? 'Замечание' : n.type === 'good' ? 'Похвала' : 'Информация';
+        const author = n.author ? ' • ' + esc(n.author) : '';
+        const subj = n.subject ? `<span class="note-subject">${esc(n.subject)}</span>` : '';
+        return `<div class="note-item ${cls}">
+          <div class="note-meta"><b>${fmtDate(date)}</b> — ${t}${subj}${author}</div>
+          <div class="note-text">${esc(n.text)}</div>
+        </div>`;
+      }).join('');
+    }
   }
 
   if (!state.subjects.length) { box.innerHTML = '<p class="empty">Предметов нет.</p>'; return; }
